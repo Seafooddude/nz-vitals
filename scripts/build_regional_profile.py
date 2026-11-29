@@ -26,7 +26,10 @@ GROUPS = {
     "Nelson/Tasman/Marlborough/West Coast": ["Nelson", "Tasman", "Marlborough", "West Coast"],
     "Canterbury": ["Canterbury"], "Otago": ["Otago"], "Southland": ["Southland"],
 }
+# The migration tables have no row for the Manawatu-Wanganui region itself, so it is the sum of its districts there.
+MW_DISTRICTS = ["Horowhenua", "Manawatu", "Palmerston North", "Rangitikei", "Ruapehu", "Tararua", "Wanganui"]
 COUNCILS = {c for cs in GROUPS.values() for c in cs} | {"New Zealand"}
+KEEP_AREAS = COUNCILS | set(MW_DISTRICTS)
 TOP_INDUSTRIES = 6
 # Not industries in the usual sense: taxes on products, and the rent owner-occupiers are assumed to pay themselves.
 NOT_INDUSTRIES = ("GST on production", "owner-occupied property")
@@ -37,9 +40,13 @@ def main(path):
     pc = defaultdict(dict)        # area -> year -> GDP per capita, dollars
     biz = defaultdict(lambda: defaultdict(float))   # area -> year -> business units (all size bands)
     ind = defaultdict(lambda: defaultdict(dict))    # area -> year -> industry -> $ million
+    retail = defaultdict(dict)      # area -> year (to June) -> retail sales, $ million
+    dwell = defaultdict(dict)       # area -> year (to August) -> new dwelling consents per 10,000 people
+    mig_int = defaultdict(dict)     # area -> year (to June) -> net international migration
+    mig_dom = defaultdict(dict)     # area -> year (to June) -> net internal (between regions) migration
     with open(path, newline="", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
-            if r["area"] not in COUNCILS or r["transform"] != "original" or not r["value"]:
+            if r["area"] not in KEEP_AREAS or r["transform"] != "original" or not r["value"]:
                 continue
             a, y, v = r["area"], int(r["year"]), float(r["value"])
             if r["indicator"] == "GDP totals":
@@ -50,6 +57,14 @@ def main(path):
                 biz[a][y] += v
             elif r["indicator"] == "GDP by industry":
                 ind[a][y][r["feature"]] = v
+            elif r["indicator"] == "retail trade":
+                retail[a][y] = v
+            elif r["indicator"] == "new dwellings":
+                dwell[a][y] = v
+            elif r["indicator"] == "international migration":
+                mig_int[a][y] = v
+            elif r["indicator"] == "internal migration":
+                mig_dom[a][y] = v
     if not gdp or not pc:
         sys.exit("No regional GDP rows found: is this the MBIE all-data.csv?")
 
@@ -89,7 +104,41 @@ def main(path):
         if abs(s / nz[key][i] - 1) > 0.03:
             print(f"WARNING: regions add up to {s}, New Zealand is {nz[key][i]} ({key}); check the mapping.", file=sys.stderr)
 
+    # ---- extras: latest figures for the regional map (retail sales, new dwelling consents, net migration) ----
+    pop = {c: gdp[c][latest] * 1e6 / pc[c][latest] for c in COUNCILS}   # implied population, used to weight rates for merged regions
+
+    def newest(table, councils, need=1):
+        """Latest year that every council has, and the (year, ...) values back to `need` years earlier."""
+        ys = set.intersection(*[set(table[c]) for c in councils])
+        return max(ys) if ys else None
+
+    def sum_series(table, councils, y):
+        return sum(table[c][y] for c in councils)
+
+    extras = {}
+    ry = max(set.intersection(*[set(retail[c]) for c in COUNCILS]))
+    extras["retail"] = {"year": ry, "yearEnd": "June", "back": 5,
+        "national": {"value": retail["New Zealand"][ry], "before": retail["New Zealand"][ry - 5]},
+        "regions": {n: {"value": round(sum_series(retail, cs, ry), 1), "before": round(sum_series(retail, cs, ry - 5), 1)} for n, cs in GROUPS.items()}}
+    dy = max(set.intersection(*[set(dwell[c]) for c in COUNCILS]))
+
+    def rate(cs, y):
+        w = sum(pop[c] for c in cs)
+        return sum(dwell[c][y] * pop[c] for c in cs) / w
+    extras["dwellings"] = {"year": dy, "yearEnd": "August",
+        "national": {"value": round(dwell["New Zealand"][dy], 1), "before": round(dwell["New Zealand"][dy - 1], 1)},
+        "regions": {n: {"value": round(rate(cs, dy), 1), "before": round(rate(cs, dy - 1), 1)} for n, cs in GROUPS.items()}}
+    def mig_councils(cs):
+        return MW_DISTRICTS if cs == ["Manawatu-Wanganui"] else cs
+    all_mig = {c for cs in GROUPS.values() for c in mig_councils(cs)} | {"New Zealand"}
+    my = max(set.intersection(*[set(mig_int[c]) & set(mig_dom[c]) for c in all_mig]))
+    extras["migration"] = {"year": my, "yearEnd": "June",
+        "national": {"international": mig_int["New Zealand"][my]},
+        "regions": {n: {"international": round(sum_series(mig_int, mig_councils(cs), my)), "internal": round(sum_series(mig_dom, mig_councils(cs), my)),
+                        "population": round(sum(pop[c] for c in cs))} for n, cs in GROUPS.items()}}
+
     out = {
+        "extras": extras,
         "updated": date.today().isoformat(),
         "title": "Regional economic profile",
         "source": "Ministry of Business, Innovation & Employment (Regional Economic Activity), from Stats NZ data",

@@ -195,5 +195,12 @@ published (around March each year):
    earnings data and checks that the regions add up to New Zealand.
 3. Commit the new `data/regional_profile.json`.
 
-Dollar figures are in current prices. The home page and region pages still work without the file; the section is simply hidden.
+Dollar figures are in current prices. The same file also holds the latest retail sales, new dwelling consents and net migration by region (under `extras`). The home page and region pages still work without the file; the Economy tab is simply hidden.
 Infometrics' regional profile site is linked from each region page but its data is not copied (it is a commercial product).
+
+## Home page layout
+
+- **Key Indicators** shows the NZ dollar as the trade-weighted index (TWI); NZD/USD is still charted under Trends.
+- **Regions** is one section with three tabs: Economy (first), Earnings and Population. Old links such as `index.html#population` open the right tab.
+- **Trends** shows one category at a time (Growth and jobs, Prices, Confidence, Interest rates and markets, The NZ dollar and trade) with an All button. Categories are set in `GROUPS` in `js/app.js`.
+- Chart ranges are 1Y, 5Y and Show all.

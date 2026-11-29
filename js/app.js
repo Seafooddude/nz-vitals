@@ -52,9 +52,9 @@
     { title: "Is monetary policy tightening or easing?", link: "ocr",
       rows: [["Official Cash Rate", "ocr", "latest"], ["Change since 31 Dec {y}", "ocr", "ytd"], ["Last change", "ocr", "lastchange"]],
       note: "Raising the OCR makes borrowing dearer and cools spending and inflation. Cutting it does the opposite." },
-    { title: "What is the NZ dollar doing?", link: "nzdusd",
-      rows: [["NZD/USD", "nzdusd", "latest"], ["Change since 31 Dec {y}", "nzdusd", "ytd"], ["12-month range (month-ends)", "nzdusd", "range"]],
-      note: "A weaker NZ dollar makes imports dearer and tends to lift inflation. A stronger one does the opposite." }
+    { title: "What is the NZ dollar doing?", link: "twi",
+      rows: [["NZ dollar (TWI)", "twi", "latest"], ["Change since 31 Dec {y}", "twi", "ytd"], ["12-month range (month-ends)", "twi", "range"]],
+      note: "The TWI measures the NZ dollar against a basket of trading partners' currencies. A weaker NZ dollar makes imports dearer and tends to lift inflation. A stronger one does the opposite." }
   ];
 
   // Plain-English notes for each indicator's own page.
@@ -93,7 +93,7 @@
 
   // The Key Indicators tiles, in reading order: economy and prices on the first row, rates and sentiment on the second.
   var KEY_TILES = ["gdp", "unemployment", "wages", "cpi", "nontradables", "houses",
-                   "ocr", "bond10", "nzdusd", "gdt", "consumer_conf", "business_conf"];
+                   "ocr", "bond10", "twi", "gdt", "consumer_conf", "business_conf"];
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
   var GROUPS = [
@@ -782,7 +782,7 @@
 
   function renderEconomy(P, host, geo) {
     var gy = P.gdpYears, gk = gy.length - 1, last = gy[gk], by = P.businessYears, bk = by.length - 1, lastB = by[bk];
-    var names = Object.keys(P.regions), nz = P.national;
+    var names = Object.keys(P.regions), nz = P.national, X = P.extras || null;
     var pct = function (v) { return pctText(v); };
     var chg = function (a, i, back) { return (a[i] / a[i - back] - 1) * 100; };
     var src = ' Source: <a href="' + esc(P.url) + '">' + esc(P.source) + "</a>. " + esc(P.licence) + ". Dollar figures are in current prices, so they are not adjusted for inflation. " +
@@ -797,9 +797,11 @@
     regionView(host, geo, {
       initial: "pc",
       group: "Regional economy measure",
-      modes: [{ id: "pc", label: "GDP per person" }, { id: "g5", label: "Per-person growth, 5 yrs" }, { id: "gdp", label: "Total GDP" }, { id: "biz", label: "Business units" }],
+      modes: [{ id: "pc", label: "GDP per person" }, { id: "g5", label: "Growth, 5 yrs" }, { id: "gdp", label: "Total GDP" }, { id: "biz", label: "Business units" }]
+        .concat(X ? [{ id: "retail", label: "Retail sales" }, { id: "dwell", label: "New dwellings" }, { id: "mig", label: "Net migration" }] : []),
       mapLabel: function (m) {
-        return { pc: "Map of GDP per person by region", g5: "Map of five-year growth in GDP per person by region", gdp: "Map of total GDP by region", biz: "Map of business units by region" }[m];
+        return { pc: "Map of GDP per person by region", g5: "Map of five-year growth in GDP per person by region", gdp: "Map of total GDP by region", biz: "Map of business units by region",
+          retail: "Map of retail sales by region", dwell: "Map of new dwelling consents per 10,000 people by region", mig: "Map of net migration by region" }[m];
       },
       build: function (mode) {
         if (mode === "pc") {
@@ -822,6 +824,41 @@
             rows: rowsFor(function (r) { return r.gdp[gk]; }, g, function (r, v) { return (v / nz.gdp[gk] * 100).toFixed(1) + "% of New Zealand's " + fmt(nz.gdp[gk], "NZ$m"); }),
             note: "Total regional GDP, year to March " + esc(last) + ". New Zealand: " + esc(fmt(nz.gdp[gk], "NZ$m")) + "." + src };
         }
+        if (mode === "retail") {
+          var R = X.retail, rf = function (v) { return fmt(v, "NZ$m"); }, gr = function (o) { return (o.value / o.before - 1) * 100; };
+          return { fmt: rf, nat: null,
+            rows: names.map(function (n) {
+              var o = R.regions[n];
+              return { name: n, v: o.value, val: rf(o.value), aria: n + ": " + rf(o.value) + " of retail sales",
+                tip: "<span>" + esc(n) + " · year to " + esc(R.yearEnd + " " + R.year) + "</span><strong>" + esc(rf(o.value)) + "</strong><span>" +
+                  esc((o.value / R.national.value * 100).toFixed(1) + "% of New Zealand · " + pct(gr(o)) + " since " + (R.year - R.back) + " (New Zealand " + pct(gr(R.national)) + ")") + "</span>" };
+            }),
+            note: "Retail sales, year to " + esc(R.yearEnd + " " + R.year) + ", in current prices (not adjusted for inflation). New Zealand: " + esc(rf(R.national.value)) + ". The regions add up to a little less than that because some sales are not assigned to a region." + src };
+        }
+        if (mode === "dwell") {
+          var D = X.dwellings, df = function (v) { return Math.round(v).toLocaleString("en-NZ"); };
+          return { fmt: df, nat: D.national.value,
+            rows: names.map(function (n) {
+              var o = D.regions[n];
+              return { name: n, v: o.value, val: df(o.value), aria: n + ": " + df(o.value) + " new dwelling consents per 10,000 people",
+                tip: "<span>" + esc(n) + " · year to " + esc(D.yearEnd + " " + D.year) + "</span><strong>" + esc(df(o.value) + " per 10,000 people") + "</strong><span>" +
+                  esc("Year earlier: " + df(o.before) + " (New Zealand " + df(D.national.value) + ")") + "</span>" };
+            }),
+            note: "Building consents for new dwellings per 10,000 residents, year to " + esc(D.yearEnd + " " + D.year) + ". Dashed line: New Zealand overall (" + esc(df(D.national.value)) + "). " +
+              "Stats NZ rounds this to a whole number, and consents are approvals, not completed homes." + src };
+        }
+        if (mode === "mig") {
+          var M = X.migration, nf = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("en-NZ"); };
+          return { fmt: nf, nat: null,
+            rows: names.map(function (n) {
+              var o = M.regions[n], tot = o.international + o.internal;
+              return { name: n, v: tot, val: nf(tot), aria: n + ": net migration " + nf(tot) + " people",
+                tip: "<span>" + esc(n) + " · year to " + esc(M.yearEnd + " " + M.year) + "</span><strong>" + esc(nf(tot) + " people") + "</strong><span>" +
+                  esc("From overseas " + nf(o.international) + " · from other regions " + nf(o.internal) + " · " + nf(tot / o.population * 1000) + " per 1,000 residents") + "</span>" };
+            }),
+            note: "Net migration into each region, year to " + esc(M.yearEnd + " " + M.year) + ": people arriving from overseas (permanent and long-term) plus the net number moving in from other regions, rounded by Stats NZ. " +
+              "Bars show gains only; a region with a net loss has an empty bar and a minus sign." + src };
+        }
         var u = function (v) { return fmt(v, "units"); };
         return { fmt: u, nat: null,
           rows: rowsFor(function (r) { return r.businesses[bk]; }, u, function (r, v) { return (v / nz.businesses[bk] * 100).toFixed(1) + "% of New Zealand · " + pct(chg(r.businesses, bk, 5)) + " in 5 years (New Zealand " + pct(chg(nz.businesses, bk, 5)) + ")"; }),
@@ -830,7 +867,38 @@
     });
   }
 
+  // ---- Regions section tabs (Economy, Earnings, Population) ----------------------
+
+  function setupRegionTabs(tabs) {
+    var bar = $("rtabs");
+    if (!bar) return;
+    var panes = { economy: $("pane-economy"), earnings: $("pane-earnings"), population: $("pane-population") };
+    bar.innerHTML = tabs.map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="false">' + esc(t[1]) + "</button>"; }).join("");
+    var show = function (id, scroll) {
+      if (!panes[id] || !tabs.some(function (t) { return t[0] === id; })) return false;
+      Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== id; });
+      [].forEach.call(bar.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-t") === id)); });
+      charts.forEach(function (f) { f(); });
+      if (scroll) $("regions").scrollIntoView();
+      return true;
+    };
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-t]");
+      if (b) show(b.getAttribute("data-t"));
+    });
+    var fromHash = function () {
+      var h = location.hash.replace("#", "");
+      if (h === "regions") return;                  // leave the browser's own scroll alone
+      show(h, true);                                 // #economy, #earnings or #population (old links keep working)
+    };
+    show(tabs[0][0]);
+    window.addEventListener("hashchange", fromHash);
+    if (/^#(economy|earnings|population)$/.test(location.hash)) fromHash();
+  }
+
   // ---- trend sections -----------------------------------------------------------
+
+  var showTrendGroup = function () {};
 
   function renderTrends(data) {
     var by = {}, used = {}, grid = $("grid");
@@ -842,7 +910,12 @@
     if (rest.length) groups.push({ id: "more", title: "More", inds: rest });
     groups = groups.filter(function (g) { return g.inds.length; });
 
-    if ($("jump")) $("jump").innerHTML = groups.map(function (g) { return '<a href="#g-' + g.id + '">' + esc(g.title) + "</a>"; }).join("");
+    if ($("jump")) {
+      $("jump").className = "seg jumpseg";
+      $("jump").setAttribute("role", "group");
+      $("jump").innerHTML = groups.map(function (g, i) { return '<button type="button" data-g="' + g.id + '" aria-pressed="' + (i === 0) + '">' + esc(g.title) + "</button>"; }).join("") +
+        '<button type="button" data-g="all" aria-pressed="false">All</button>';
+    }
     groups.forEach(function (g) {
       var sec = document.createElement("section");
       sec.className = "tgroup";
@@ -859,8 +932,21 @@
           if (sb) sb.addEventListener("click", function () { saveChart(host, ind, ind.source); });
         }
       });
+      sec.hidden = g !== groups[0];
       grid.appendChild(sec);
     });
+    if ($("jump")) {
+      var showGroup = function (id) {
+        [].forEach.call($("jump").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-g") === id)); });
+        [].forEach.call(grid.querySelectorAll(".tgroup"), function (sec) { sec.hidden = !(id === "all" || sec.id === "g-" + id); });
+        charts.forEach(function (f) { f(); });   // charts drawn while hidden have no width yet
+      };
+      $("jump").addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-g]");
+        if (b) showGroup(b.getAttribute("data-g"));
+      });
+      showTrendGroup = showGroup;
+    }
   }
 
   function setupRange() {
@@ -935,7 +1021,7 @@
         '<div class="seg" id="range" role="group" aria-label="Chart time range">' +
           '<button type="button" data-y="1" aria-pressed="false">1Y</button>' +
           '<button type="button" data-y="5" aria-pressed="false">5Y</button>' +
-          '<button type="button" data-y="0" aria-pressed="true">Max</button></div></div>' +
+          '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
       '<article class="card bigchart"><div class="chart-host" data-h="340"></div></article>' +
       '<div class="stats" id="stats"></div>' +
       about +
@@ -1157,7 +1243,7 @@
         '<div class="seg" id="range" role="group" aria-label="Chart time range">' +
           '<button type="button" data-y="5" aria-pressed="false">5Y</button>' +
           '<button type="button" data-y="10" aria-pressed="false">10Y</button>' +
-          '<button type="button" data-y="0" aria-pressed="true">Max</button></div></div>' +
+          '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
       '<article class="card bigchart"><div class="chart-host" data-h="320" id="ch-earn"></div></article>' +
       '<p class="hint">Years to June. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall. Hover over (or tap) the chart to see the values.</p></section>" +
 
@@ -1397,17 +1483,13 @@
         $("releases-body").innerHTML = releasesHtml(4);
         $("releases").hidden = false;
       }
-      renderRegions(data.regions, $("regions-body"), geo);
-      // Population is optional: the section stays hidden if the data file doesn't have it yet.
-      if (data.population && $("population")) {
-        renderPopulation(data.population, $("population-body"), geo);
-        $("population").hidden = false;
-      }
-      // The regional economy section is optional too: it stays hidden without data/regional_profile.json.
-      if (profile && profile.regions && $("economy")) {
-        renderEconomy(profile, $("economy-body"), geo);
-        $("economy").hidden = false;
-      }
+      // One Regions section with a tab for each view. Economy and Population are optional: their tabs only appear
+      // when the data is there (data/regional_profile.json, and population in data.json).
+      var tabs = [];
+      if (profile && profile.regions && $("economy-body")) { renderEconomy(profile, $("economy-body"), geo); tabs.push(["economy", "Economy"]); }
+      renderRegions(data.regions, $("regions-body"), geo); tabs.push(["earnings", "Earnings"]);
+      if (data.population && $("population-body")) { renderPopulation(data.population, $("population-body"), geo); tabs.push(["population", "Population"]); }
+      setupRegionTabs(tabs);
       renderTrends(data);
 
       // "As of" = the date of the newest real (non-placeholder) observation.

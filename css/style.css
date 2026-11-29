@@ -336,3 +336,16 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .rel small { font-weight: 400; color: var(--grey); font-size: 0.8rem; }
 @media (max-width: 600px) { .rel { grid-template-columns: 1fr; padding: 10px 14px; } }
 @media print { .rels { border-color: #999; } .rel { break-inside: avoid; } }
+
+/* Trends category tabs (replaces the old row of jump links) */
+.jumpseg { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; margin-bottom: 14px; }
+.jumpseg button { flex: 0 1 auto; }
+#rtabs { margin-bottom: 14px; }
+[hidden] { display: none !important; }
+
+/* Phones: segmented switches wrap onto more than one row as separate buttons instead of running off the screen */
+@media (max-width: 600px) {
+  .seg, .jumpseg { display: flex; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; width: auto; max-width: 100%; }
+  .seg button { border: 1px solid var(--black); border-radius: 6px; flex: 0 1 auto; }
+  .seg button + button { border-left: 1px solid var(--black); }
+}

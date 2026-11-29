@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NZ Vitals | New Zealand Economy Dashboard</title>
-  <meta name="description" content="Dashboard of New Zealand's economy: inflation, unemployment, the Official Cash Rate and NZD/USD, updated automatically from Stats NZ and the RBNZ.">
+  <meta name="description" content="Dashboard of New Zealand's economy: inflation, unemployment, the Official Cash Rate and the NZ dollar, updated automatically from Stats NZ and the RBNZ.">
   <meta name="theme-color" content="#006bb6">
   <link rel="canonical" href="https://nz-vitals.pages.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NZ Vitals">
   <meta property="og:title" content="NZ Vitals | New Zealand Economy Dashboard">
-  <meta property="og:description" content="Inflation, unemployment, the Official Cash Rate and NZD/USD on one page.">
+  <meta property="og:description" content="Inflation, unemployment, the Official Cash Rate and the NZ dollar on one page.">
   <meta property="og:url" content="https://nz-vitals.pages.dev/">
   <meta property="og:locale" content="en_NZ">
   <meta property="og:image" content="https://nz-vitals.pages.dev/og-image.png">
@@ -68,21 +68,20 @@
     </section>
 
     <section id="regions">
-      <h2 class="section-title">Earnings by Region</h2>
-      <p class="hint">Hover over a region on the map or in the list for the details, or click it for its full history.</p>
-      <div id="regions-body"></div>
-    </section>
-
-    <section id="population" hidden>
-      <h2 class="section-title">Population by Region</h2>
-      <p class="hint">Population by region in the 2023 base year, and Stats NZ's projections to 2053. Hover over a region on the map or in the list for the details, or click it for its projections and earnings history.</p>
-      <div id="population-body"></div>
-    </section>
-
-    <section id="economy" hidden>
-      <h2 class="section-title">Regional Economy</h2>
-      <p class="hint">GDP per person, total GDP and business units for each region. Hover over a region on the map or in the list for the details, or click it for its full profile.</p>
-      <div id="economy-body"></div>
+      <h2 class="section-title">Regions</h2>
+      <div class="seg" id="rtabs" role="group" aria-label="Regional data"></div>
+      <div id="pane-economy" hidden>
+        <p class="hint">GDP per person, total GDP and business units for each region. Hover over a region on the map or in the list for the details, or click it for its full profile.</p>
+        <div id="economy-body"></div>
+      </div>
+      <div id="pane-earnings" hidden>
+        <p class="hint">Median earnings by region. Hover over a region on the map or in the list for the details, or click it for its full history.</p>
+        <div id="regions-body"></div>
+      </div>
+      <div id="pane-population" hidden>
+        <p class="hint">Population by region in the 2023 base year, and Stats NZ's projections to 2053. Hover over a region on the map or in the list for the details, or click it for its projections and earnings history.</p>
+        <div id="population-body"></div>
+      </div>
     </section>
 
     <section id="trends">
@@ -92,7 +91,7 @@
         <div class="seg" id="range" role="group" aria-label="Chart time range">
           <button type="button" data-y="1" aria-pressed="false">1Y</button>
           <button type="button" data-y="5" aria-pressed="true">5Y</button>
-          <button type="button" data-y="0" aria-pressed="false">Max</button>
+          <button type="button" data-y="0" aria-pressed="false">Show all</button>
         </div>
       </div>
       <nav id="jump" class="jump" aria-label="Chart groups"></nav>
