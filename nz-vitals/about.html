@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About and Methodology | NZ Vitals</title>
+  <meta name="description" content="How NZ Vitals works: which New Zealand economic indicators it tracks, where the data comes from and its limitations.">
+  <meta name="theme-color" content="#006bb6">
+  <link rel="canonical" href="https://nz-vitals.pages.dev/about.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">NZ</span><span class="brand-name">NZ Vitals</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html#key-indicators">Key indicators</a>
+        <a href="index.html#questions">Questions</a>
+        <a href="index.html#regions">Regions</a>
+        <a href="index.html#population">Population</a>
+        <a href="index.html#trends">Trends</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap prose">
+    <h1>About &amp; methodology</h1>
+
+    <h2>What this is</h2>
+    <p>NZ Vitals is a one-page check-up on the New Zealand economy: growth, jobs, prices, interest rates and the exchange rate. It is a static website that rebuilds itself from official data every day, so the numbers stay current without anyone updating them by hand. It is a New Zealand take on the US site Econvitals.</p>
+
+    <h2>Indicators</h2>
+    <p>Two indicators are not connected to official data yet: wage growth and non-tradables inflation. They show on the dashboard as greyed-out tiles marked "Coming soon".</p>
+
+    <h3>Growth and jobs</h3>
+    <p><strong>Real GDP (quarterly growth).</strong> How much more, or less, New Zealand produced this quarter than last, after removing the effect of price changes. It is the broadest gauge of whether the economy is growing or shrinking. Source: OECD (seasonally adjusted), distributed by FRED, the St. Louis Fed's data service.</p>
+    <p><strong>Unemployment rate.</strong> The share of the labour force that has no job and is actively looking for one, taken from the Household Labour Force Survey. It is a lagging indicator: it usually rises after the economy has already slowed. Source: OECD (seasonally adjusted), distributed by FRED, so it can differ slightly from Stats NZ's own headline figure.</p>
+    <p><strong>Wage growth.</strong> The annual change in the Labour Cost Index, which follows what employers pay for the same job over time. Fast wage growth can keep inflation high, while slow growth squeezes household budgets. Source: Stats NZ.</p>
+
+    <h3>Prices</h3>
+    <p><strong>CPI inflation.</strong> The annual change in the Consumers Price Index, the main measure of inflation. The Reserve Bank aims to keep it between 1% and 3% over the medium term, with 2% as the midpoint it focuses on. The shaded band on the chart is that 1&ndash;3% range. Source: OECD (Consumer price indices, New Zealand, growth over one year), which republishes Stats NZ's figures.</p>
+    <p><strong>Non-tradables inflation.</strong> Price growth for goods and services that are not traded across borders, such as rents, rates, insurance and local services. Because it is driven by domestic demand and costs rather than the exchange rate, the Reserve Bank watches it closely as a sign of underlying inflation pressure. Source: Stats NZ.</p>
+    <p><strong>House prices.</strong> The annual change in house prices. Housing is the biggest asset for most New Zealand households, so price swings affect wealth, spending and borrowing. Source: Bank for International Settlements residential property price index, distributed by FRED. It is published quarterly and with a delay, so it runs a few months behind the other indicators.</p>
+    <p><strong>Current account balance.</strong> New Zealand's dealings with the rest of the world: trade in goods and services, investment income paid and received, and transfers. A lasting deficit means the country relies on foreign funding, which can leave the NZ dollar more exposed. Shown in NZ$ billion per quarter, seasonally adjusted. Source: OECD balance of payments.</p>
+
+    <h3>Confidence</h3>
+    <p><strong>Consumer and business confidence.</strong> OECD composite indices built from household and business surveys and scaled so that 100 is the long-run average. Confidence tends to lead the economy, because spending and hiring decisions often follow how people feel. Source: OECD (amplitude adjusted).</p>
+
+    <h3>Interest rates and markets</h3>
+    <p><strong>Official Cash Rate (OCR).</strong> The Reserve Bank's policy interest rate, reviewed on a set schedule through the year. Raising it makes borrowing dearer and cools spending and inflation; cutting it does the opposite. The chart draws every change as a step, plus the latest day. Before 2018 the figures come from the Bank for International Settlements, which publishes the same policy rate. Source: Reserve Bank of New Zealand (table B2).</p>
+    <p><strong>10-year government bond yield.</strong> The interest rate the government pays to borrow for ten years, taken from the secondary-market closing yield. It reflects expectations for inflation and the OCR, and it influences longer-term fixed mortgage rates. The chart shows the last observation of each month, plus the latest day. Before 2018 it uses the OECD's monthly series for the same yield. Source: Reserve Bank of New Zealand (table B2).</p>
+
+    <h3>The NZ dollar and trade</h3>
+    <p><strong>NZ dollar (TWI).</strong> The trade-weighted index compares the NZ dollar with a basket of 17 currencies, weighted by how much New Zealand trades with each country. It gives a fuller picture than any single exchange rate. Source: Reserve Bank of New Zealand (table B1).</p>
+
+    <h3>Regions</h3>
+    <p><strong>Earnings by region.</strong> Median hourly and weekly earnings of people in paid employment in each region, with the New Zealand figure as a benchmark. Hourly earnings are the fairer way to compare regions because they do not depend on how many hours people work. The figures cover paid employment only, not benefits or investment income, and they are survey estimates, so smaller regions are noisier. Some regions are grouped together in the source data. Source: Stats NZ, Aotearoa Data Explorer (dataset INC_INC_001), updated once a year.</p>
+    <p><strong>Population by region.</strong> How many people live in each region at 30 June 2023, the newest figure in Stats NZ's subnational population projections (2023 is their base year), and the projected population every ten years to 2053. The projections use Stats NZ's medium scenario. They show what would happen if the assumptions about births, deaths and migration hold, so they are not forecasts, and they become less certain the further ahead they look. Stats NZ rounds them to the nearest hundred. The 16 regional councils are combined into the same 12 regions as the earnings map: Nelson, Tasman, Marlborough and the West Coast form one region, and so do Gisborne and Hawke's Bay.</p>
+    <p><strong>Region pages.</strong> Click any region on a map or in a list to open its own page. It shows that region's earnings back to 1998 beside the New Zealand figure, how far above or below New Zealand it has been over time, its population now and projected for 2053, and where it ranks among the 12 regions. Earnings are for people in paid employment, for the year to June, and come from a Stats NZ survey, so small regions can jump around from year to year.</p>
+
+    <p><strong>Regional economy.</strong> GDP per person, total GDP and the number of business units in each region. GDP per person is regional GDP divided by the region's population, for the year to March, in current prices, so it is not adjusted for inflation. It shows how much output a region produces for each resident. It is not household income: a region with big capital-intensive industries or many commuters can score high without its residents being better off. Business units are Stats NZ's count of businesses by region. The biggest industries are shown as a share of each region's GDP beside the New Zealand share, leaving out taxes on products and the imputed rent owner-occupiers pay themselves, which are not industries. Source: Ministry of Business, Innovation &amp; Employment (Regional Economic Activity), which compiles Stats NZ regional GDP and business demography data and releases it under a Creative Commons Attribution 4.0 licence. These figures are updated by hand once a year, when new regional GDP is published, not by the daily job.</p>
+    <p><strong>Retail sales, new dwellings and net migration by region.</strong> Three more views in the Regions section, from the same MBIE download. Retail sales are annual retail sales in current prices (Stats NZ retail trade survey). New dwellings are building consents for new homes per 10,000 residents, to the end of August (Stats NZ). Net migration is people arriving from overseas plus the net number moving in from other regions, to the end of June (Stats NZ). Consents are approvals, not completed homes, and the migration figures are rounded and run about a year behind.</p>
+
+    <h2>How the data is handled</h2>
+    <ul>
+      <li>A scheduled job downloads the official files, checks that each value is plausible, and rebuilds the site. If a download or a check fails, the last good data stays on the page.</li>
+      <li>Daily series are summarised as the last observation of each month, plus the latest day.</li>
+      <li>Each update replaces a series in full, so revisions by the source agencies flow through.</li>
+    </ul>
+
+    <h2>Sources and licensing</h2>
+    <ul>
+      <li>Reserve Bank of New Zealand statistical tables B1 (exchange rates) and B2 (wholesale interest rates), used under the terms on the Reserve Bank's copyright page.</li>
+      <li>Stats NZ releases, which are generally available under a Creative Commons Attribution licence.</li>
+      <li>Ministry of Business, Innovation &amp; Employment, Regional Economic Activity data (regional GDP, GDP per person and business units, compiled from Stats NZ), licensed CC BY 4.0. Independent regional profiles are also published by Infometrics, which this site links to but does not copy.</li>
+      <li>Regional map outlines: Natural Earth (public domain), merged and simplified.</li>
+      <li>OECD data distributed by FRED, the Federal Reserve Bank of St. Louis. This site uses the FRED&reg; API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</li>
+    </ul>
+    <p>This site summarises and rearranges source data. It is independent and is not endorsed by any of these organisations.</p>
+
+    <h2>Limitations</h2>
+    <p>Source agencies revise their data, and releases can arrive later than the date shown. If the page cannot refresh, a notice appears once the newest figure is more than ten days old. This site is for general information only and is not financial advice.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p><a href="index.html">Back to dashboard</a> · <a href="briefing.html">Printable briefing</a></p></div>
+  </footer>
+  <script src="js/menu.js"></script>
+</body>
+</html>
