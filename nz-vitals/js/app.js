@@ -16,6 +16,10 @@
            tip: "The Reserve Bank's policy interest rate. It sets the tone for mortgage and savings rates." },
     gdp: { label: "Real GDP", suffix: "q/q", change: "prev", changeNote: "vs prev. qtr",
            tip: "Quarterly growth in the volume of goods and services produced in New Zealand, adjusted for inflation." },
+    participation: { label: "Participation rate", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Share of working-age people who are employed or looking for work, seasonally adjusted. A high rate means more of the population is in the labour market." },
+    employment: { label: "Employment growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Annual change in the number of people employed, from the Household Labour Force Survey." },
     wages: { label: "Wage growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
            tip: "Annual growth in the Labour Cost Index: what employers pay for the same job. Feeds into inflation." },
     nontradables: { label: "Non-tradables", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
@@ -57,6 +61,10 @@
           "It is the broadest measure of whether the economy is growing or shrinking. Two negative quarters in a row is a common rule of thumb for a recession. Quarterly figures jump around, so the trend matters more than any single quarter."],
     wages: ["Annual growth in the Labour Cost Index, which tracks what employers pay for the same job over time.",
             "Fast wage growth can keep inflation high, while slow growth squeezes household budgets. The Reserve Bank watches it for signs of pressure on prices."],
+    participation: ["The share of the working-age population that is either employed or actively looking for work, seasonally adjusted, from the Household Labour Force Survey.",
+                    "It shows how much of the population is taking part in the labour market. A rising rate can mean people are being drawn back into work, and it changes how to read the unemployment rate: unemployment can rise simply because more people start looking."],
+    employment: ["The annual change in the number of people in work, from the Household Labour Force Survey.",
+                 "It shows whether the economy is adding or losing jobs, and it moves with population growth, so it is best read alongside the unemployment and participation rates."],
     unemployment: ["The share of the labour force that has no job and is actively looking for one, from the Household Labour Force Survey.",
                    "It lags the economy: it tends to rise after growth has already slowed and fall after it has recovered. The Reserve Bank reads it as a gauge of spare capacity in the labour market."],
     cpi: ["The annual change in the Consumers Price Index, the main measure of inflation in New Zealand.",
@@ -85,7 +93,7 @@
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
   var GROUPS = [
-    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "wages"] },
+    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "participation", "employment", "wages"] },
     { id: "prices", title: "Prices", ids: ["cpi", "nontradables", "houses"] },
     { id: "confidence", title: "Confidence", ids: ["consumer_conf", "business_conf"] },
     { id: "rates", title: "Interest rates and markets", ids: ["ocr", "bond10"] },

@@ -33,6 +33,15 @@ SITEMAP_FILE = ROOT / "sitemap.xml"
 RBNZ_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/"
 B2_URL = RBNZ_BASE + "b2/hb2-daily-close.xlsx"   # daily wholesale interest rates
 B1_URL = RBNZ_BASE + "b1/hb1-daily.xlsx"         # daily exchange rates and TWI
+# Tables M1 (prices) and M9 (labour market) are quarterly. They are republished Stats NZ figures (CPI, Labour Cost Index, Household Labour Force Survey).
+M_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/m/"
+M1_URL = M_BASE + "m1/hm1.xlsx"   # URL is a best guess from the B-table pattern; if it fails the copy in data/raw/ is used
+M9_URL = M_BASE + "m9/hm9.xlsx"
+NONTRADABLES_SERIES_ID = "CPIN.Q.C.iay"       # non-tradable inflation, y/y %
+LCI_SERIES_ID = "LCI.Q.W1S0T0.iay"            # Labour Cost Index, y/y %
+UNEMPLOYMENT_SERIES_ID = "HLFS.Q.L06G001.ns"   # unemployment rate, % seasonally adjusted
+PARTICIPATION_SERIES_ID = "HLFS.Q.L05G001.ns"  # labour force participation rate, % seasonally adjusted
+EMPLOYED_YY_SERIES_ID = "HLFS.Q.L01G001.nay"   # employed people, y/y %
 OCR_SERIES_ID = "INM.DP1.N"      # Official Cash Rate (OCR), %pa
 TWI_SERIES_ID = "EXRT.DS41.NZB17"  # Trade-weighted index, 17 currency basket
 BOND10_SERIES_ID = "INM.DG110.NZZCF"  # Govt bond closing yield, 10 year, %pa
@@ -116,15 +125,9 @@ def get_file(url, env_var, allow_raw=True):
         return fallback.read_bytes()
 
 
-def rbnz_points(url, env_var, series_id, allow_raw=True):
-    """Return [(datetime, float), ...] for one series in an RBNZ 'Data' sheet.
-
-    The column is found by its Series Id, so a reordered file doesn't break us.
-    """
-    raw = get_file(url, env_var, allow_raw)
-    wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+def _find_series(raw, series_id, read_only):
+    wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=read_only, data_only=True)
     rows = wb["Data"].iter_rows(values_only=True)
-
     col = None
     for row in rows:
         if row and row[0] == "Series Id":
@@ -133,10 +136,24 @@ def rbnz_points(url, env_var, series_id, allow_raw=True):
             col = row.index(series_id)
             break
     if col is None:
-        raise ValueError("'Series Id' row not found: file layout has changed")
+        return None
+    return [(r[0], float(r[col])) for r in rows
+            if isinstance(r[0], datetime) and isinstance(r[col], (int, float))]
 
-    points = [(r[0], float(r[col])) for r in rows
-              if isinstance(r[0], datetime) and isinstance(r[col], (int, float))]
+
+def rbnz_points(url, env_var, series_id, allow_raw=True):
+    """Return [(datetime, float), ...] for one series in an RBNZ 'Data' sheet.
+
+    The column is found by its Series Id, so a reordered file doesn't break us.
+    Some Reserve Bank files (the M tables) have no size header, which makes openpyxl's fast reader see an empty sheet,
+    so if the fast reader finds nothing we read the file again in normal mode.
+    """
+    raw = get_file(url, env_var, allow_raw)
+    points = _find_series(raw, series_id, True)
+    if points is None:
+        points = _find_series(raw, series_id, False)
+    if points is None:
+        raise ValueError("'Series Id' row not found: file layout has changed")
     if not points:
         raise ValueError(f"no observations found for {series_id}")
     return points
@@ -159,10 +176,12 @@ def _ind(id, name, unit, freq, source, url, lo, hi):
 # Order here = order of the tiles on the page. Only the series is fetched.
 INDICATORS = [
     _ind("gdp", "Real GDP growth (q/q)", "%", "Quarterly", "OECD via FRED", "https://fred.stlouisfed.org/series/NAEXKP01NZQ657S", -15, 15),
-    _ind("wages", "Wage growth (annual)", "%", "Quarterly", "Stats NZ", STATS, -2, 10),
-    _ind("unemployment", "Unemployment rate", "%", "Quarterly", "OECD via FRED", "https://fred.stlouisfed.org/series/LRUNTTTTNZQ156S", 0, 20),
+    _ind("wages", "Wage growth (annual)", "%", "Quarterly", "Stats NZ Labour Cost Index, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", -2, 12),
+    _ind("participation", "Labour force participation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", 50, 80),
+    _ind("employment", "Employment growth (annual)", "%", "Quarterly", "Stats NZ Household Labour Force Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", -10, 12),
+    _ind("unemployment", "Unemployment rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", 0, 20),
     _ind("cpi", "Annual CPI inflation", "%", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -5, 25),
-    _ind("nontradables", "Non-tradables inflation (annual)", "%", "Quarterly", "Stats NZ", STATS, -5, 15),
+    _ind("nontradables", "Non-tradables inflation (annual)", "%", "Quarterly", "Stats NZ, via the Reserve Bank (table M1)", "https://www.rbnz.govt.nz/statistics/m1", -5, 15),
     _ind("houses", "House price growth (annual)", "%", "Quarterly", "BIS via FRED", "https://fred.stlouisfed.org/series/QNZN628BIS", -30, 40),
     _ind("consumer_conf", "Consumer confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("business_conf", "Business confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
@@ -329,6 +348,14 @@ def month_ends(points, months=HIST_M):
 
 
 
+def rbnz_quarterly(url, env_var, series_id):
+    """A quarterly Reserve Bank series as stored points: the live file if it can be downloaded, otherwise the copy in data/raw/."""
+    out = []
+    for d, v in rbnz_points(url, env_var, series_id):
+        out.append({"date": d.date().isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(v, 2)})
+    return out
+
+
 def fetch_twi():
     # No like-for-like backup exists (other trade-weighted indexes use a different currency basket).
     return month_ends(rbnz_series(B1_URL, "NZV_B1_FILE", TWI_SERIES_ID, "twi"))
@@ -394,7 +421,14 @@ def fetch_gdp():
 
 
 def fetch_unemployment():
-    return quarterly(fred_points("LRUNTTTTNZQ156S"))
+    """Stats NZ's own unemployment rate (via Reserve Bank table M9); the OECD's copy on FRED is the fallback."""
+    try:
+        return rbnz_quarterly(M9_URL, "NZV_M9_FILE", UNEMPLOYMENT_SERIES_ID)
+    except Exception as exc:
+        print(f"WARNING: unemployment from Reserve Bank table M9 failed ({exc}); trying FRED.", file=sys.stderr)
+        pts = quarterly(fred_points("LRUNTTTTNZQ156S"))
+        SOURCE_NOTES["unemployment"] = ("OECD via FRED (Reserve Bank table M9 unavailable)", "https://fred.stlouisfed.org/series/LRUNTTTTNZQ156S")
+        return pts
 
 
 def fetch_houses(quarters=HIST_Q):
@@ -560,7 +594,10 @@ def fetch_statsnz(ind_id):
     return parse_statsnz_series(text, cfg)
 
 
-FETCHERS = {"wages": lambda: fetch_statsnz("wages"), "nontradables": lambda: fetch_statsnz("nontradables"),
+FETCHERS = {"wages": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID),
+            "nontradables": lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID),
+            "participation": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", PARTICIPATION_SERIES_ID),
+            "employment": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", EMPLOYED_YY_SERIES_ID),
             "cpi": fetch_cpi, "houses": fetch_houses, "current_account": fetch_current_account, "consumer_conf": fetch_consumer_conf, "business_conf": fetch_business_conf, "gdp": fetch_gdp, "unemployment": fetch_unemployment,
             "ocr": fetch_ocr,
             "twi": fetch_twi, "bond10": fetch_bond10}

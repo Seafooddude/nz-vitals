@@ -15,7 +15,7 @@ js/app.js             renders cards + SVG charts from data/data.json
 js/menu.js            hamburger menu for the header on phones
 data/data.json        the main data file the site reads
 data/releases.json    upcoming release dates shown under "Coming Up" (edited by hand)
-data/statsnz_series.json  which Stats NZ dataflow and filters give wage growth and non-tradables inflation
+data/statsnz_series.json  (no longer used: wage growth and non-tradables now come from RBNZ tables M9 and M1)
 data/nz-regions.json  simplified outlines of the 12 regions, for the earnings map (from Natural Earth, public domain)
 data/raw/             fallback copies of the source files (RBNZ spreadsheets, Stats NZ earnings and population CSVs)
 favicon.svg, og-image.png, sitemap.xml, robots.txt, _headers   site extras
@@ -38,9 +38,9 @@ scripts/discover_statsnz.py  lists Stats NZ dataflows so you can fill in statsnz
 
 Most indicators are connected. Still to do:
 
-1. Wage growth and non-tradables inflation: run the "Discover Stats NZ dataflows" action, then fill in `data/statsnz_series.json`
-   (see "Wage growth and non-tradables" below). The NZX 50, the GDT dairy price and a standalone NZD/USD indicator were dropped
-   on purpose: the site is now a longer-term picture of the economy, and the NZ dollar is shown as the TWI.
+1. Wage growth, non-tradables inflation, participation and employment now come from Reserve Bank tables M1 and M9 (see
+   "Prices and labour market from Reserve Bank tables M1 and M9" below). The NZX 50, the GDT dairy price and a standalone NZD/USD
+   indicator were dropped on purpose: the site is now a longer-term picture of the economy, and the NZ dollar is shown as the TWI.
 2. Keep the indicator notes in `about.html` in step with what is actually connected.
 3. Review attribution and licence wording for each source.
 
@@ -87,17 +87,23 @@ in-page links such as `#regions` from hiding behind the header, so change those 
 - Tiles and pages show the period of the latest reading and the date the site data was last refreshed. Official release dates are not
   stored, so they are not shown.
 
-## Wage growth and non-tradables (Stats NZ)
+## Prices and labour market from Reserve Bank tables M1 and M9
 
-Both come from the Aotearoa Data Explorer, using the same `STATSNZ_API_KEY`. The dataflow IDs and the dimension codes that pick out the
-right series are not known yet, so `data/statsnz_series.json` has `"dataflow": null` and the tiles stay "Coming soon".
-1. GitHub > Actions > "Discover Stats NZ dataflows" > Run workflow. Open the run's log (or download the `statsnz-dataflows` artifact).
-   It lists dataflows whose names mention labour cost, price indexes, wages or tradables, with a few rows of each one's data.
-2. Choose the dataflow and the rows you want (for wages, the headline Labour Cost Index annual % change; for non-tradables, the
-   annual % change in non-tradables prices). Put the dataflow ID in `statsnz_series.json`, and in `filters` give each dimension column
-   and the code to keep, for example `{"MEASURE_XYZ": "ANN_PC", "SECTOR_XYZ": "ALL"}`. Use `"kind": "index"` if the dataflow only has an
-   index level (the script then works out the annual % change).
-3. Run "Update data". If the filters leave more than one value for a period the script stops with an error rather than guess.
+Wage growth (Labour Cost Index, y/y), non-tradables inflation (y/y), the participation rate, employment growth (y/y) and the
+unemployment rate are Stats NZ figures that the Reserve Bank republishes in table M1 (prices) and table M9 (labour market). They are
+read the same way as B1 and B2: the script tries the Reserve Bank download, and when the Reserve Bank refuses it uses the copies in
+`data/raw/hm1.xlsx` and `data/raw/hm9.xlsx`. The series are picked out by Series Id (`CPIN.Q.C.iay`, `LCI.Q.W1S0T0.iay`,
+`HLFS.Q.L05G001.ns`, `HLFS.Q.L01G001.nay`, `HLFS.Q.L06G001.ns`).
+
+**These two files need refreshing by hand each quarter** while the Reserve Bank blocks downloads: open https://www.rbnz.govt.nz/statistics/m1
+and /statistics/m9, download the Excel files, and upload them over `data/raw/hm1.xlsx` and `data/raw/hm9.xlsx`. The download URLs in
+`M1_URL` and `M9_URL` are a best guess from the B-table pattern, so if the live download ever works, check the log.
+Unemployment falls back to the OECD's series on FRED if M9 cannot be read. The Labour Cost Index tracks pay for the same job, while
+the Reserve Bank's table also has average hourly earnings (`QESS21.Q.E03S0.nay`) if you ever want the broader measure.
+
+The old Stats NZ Data Explorer route for wages and non-tradables (`data/statsnz_series.json`, `scripts/discover_statsnz.py` and the
+"Discover Stats NZ dataflows" action) is no longer used: that API has census, population, income and business tables, but not the
+Labour Cost Index, CPI or labour force survey. It is still used for the earnings and population by region.
 
 ## Release calendar
 
@@ -124,11 +130,11 @@ One-off setup:
 If the key is missing or the API call fails, the script uses `data/raw/INC_INC_001.csv` and prints a NOTE or WARNING in the
 Actions log. The figures only change once a year, so that copy is fine until the next release.
 
-## GDP growth and unemployment (FRED)
+## GDP growth (FRED)
 
-These two come from the OECD's series on FRED (St. Louis Fed). Add a second repo secret named `FRED_API_KEY`
+GDP growth comes from the OECD's series on FRED (St. Louis Fed). Add a second repo secret named `FRED_API_KEY`
 (free key from https://fred.stlouisfed.org > My Account > API Keys). The workflow must pass it to the job (see `update.yml`).
-Without it the script uses `data/raw/NAEXKP01NZQ657S.csv` and `data/raw/LRUNTTTTNZQ156S.csv`.
+Without it the script uses `data/raw/NAEXKP01NZQ657S.csv` (and `data/raw/LRUNTTTTNZQ156S.csv` if the unemployment fallback is needed).
 FRED's NZ CPI series ended in 2023, so CPI is not connected from there.
 
 ## CPI inflation (OECD API, automatic)
