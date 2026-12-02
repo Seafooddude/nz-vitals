@@ -186,6 +186,7 @@ INDICATORS = [
     _ind("consumer_conf", "Consumer confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("business_conf", "Business confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("current_account", "Current account balance", "NZ$bn", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -20, 15),
+    _ind("gini", "Income inequality (Gini coefficient)", "Gini", "Annual", "OECD Income Distribution Database", "https://data-explorer.oecd.org/", 0.1, 0.7),
     _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", 0, 10),
     _ind("bond10", "10-year government bond yield", "%", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", 0, 20),
     _ind("twi", "NZ dollar (TWI)", "index", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
@@ -204,6 +205,35 @@ def _oecd_csv(text):
         if re.fullmatch(r"\d{4}-Q[1-4]", q) and v not in ("", "NaN"):
             out[q] = float(v)
     return out
+
+
+# Income inequality: the Gini coefficient of household disposable income (0 = everyone has the same, 1 = one household has everything),
+# from the OECD Income Distribution Database, current income definition (2012 methodology), all ages. Annual, and published with a
+# lag of about two to three years. Earlier years use an older income definition, so they are not mixed in.
+OECD_GINI_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,1.0/"
+                 "NZL.A.INC_DISP_GINI..._T.METH2012.D_CUR.?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+
+
+def _gini_rows(text):
+    out = {}
+    for row in csv.DictReader(io.StringIO(text)):
+        y, v = (row.get("TIME_PERIOD") or "").strip(), (row.get("OBS_VALUE") or "").strip()
+        if row.get("MEASURE", "INC_DISP_GINI") != "INC_DISP_GINI" or row.get("METHODOLOGY", "METH2012") != "METH2012":
+            continue
+        if re.fullmatch(r"\d{4}", y) and v not in ("", "NaN"):
+            out[int(y)] = float(v)
+    return out
+
+
+def fetch_gini():
+    try:
+        data = _gini_rows(http_get(OECD_GINI_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))
+        if len(data) < 5:
+            raise ValueError("too few rows")
+    except Exception as exc:
+        print(f"WARNING: OECD Gini download failed ({type(exc).__name__}: {exc}); using data/raw/OECD_Gini_NZL.csv.", file=sys.stderr)
+        data = _gini_rows((RAW_DIR / "OECD_Gini_NZL.csv").read_text(encoding="utf-8-sig"))
+    return [{"date": f"{y}-12-31", "label": str(y), "value": round(data[y], 3)} for y in sorted(data)]
 
 
 def fetch_cpi(quarters=HIST_Q):
@@ -501,7 +531,7 @@ def fetch_business_conf():
 
 
 OECD_CA_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_BOP@DF_BOP,1.0/"
-               "NZL..CA...Q.XDC.Y?startPeriod=2015-Q1&dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+               "NZL..CA...Q.XDC.Y?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
 
 
 def fetch_current_account(quarters=HIST_Q):
@@ -596,6 +626,7 @@ def fetch_statsnz(ind_id):
 
 FETCHERS = {"wages": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID),
             "nontradables": lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID),
+            "gini": fetch_gini,
             "participation": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", PARTICIPATION_SERIES_ID),
             "employment": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", EMPLOYED_YY_SERIES_ID),
             "cpi": fetch_cpi, "houses": fetch_houses, "current_account": fetch_current_account, "consumer_conf": fetch_consumer_conf, "business_conf": fetch_business_conf, "gdp": fetch_gdp, "unemployment": fetch_unemployment,

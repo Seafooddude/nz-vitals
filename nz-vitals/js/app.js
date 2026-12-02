@@ -16,6 +16,8 @@
            tip: "The Reserve Bank's policy interest rate. It sets the tone for mortgage and savings rates." },
     gdp: { label: "Real GDP", suffix: "q/q", change: "prev", changeNote: "vs prev. qtr",
            tip: "Quarterly growth in the volume of goods and services produced in New Zealand, adjusted for inflation." },
+    gini: { label: "Income inequality", change: "prev", changeNote: "vs prev. year",
+           tip: "The Gini coefficient of household disposable income: 0 means everyone has the same income, 1 means one household has it all. A lower number is a more equal distribution." },
     participation: { label: "Participation rate", change: "prev", changeNote: "vs prev. qtr",
            tip: "Share of working-age people who are employed or looking for work, seasonally adjusted. A high rate means more of the population is in the labour market." },
     employment: { label: "Employment growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
@@ -61,6 +63,8 @@
           "It is the broadest measure of whether the economy is growing or shrinking. Two negative quarters in a row is a common rule of thumb for a recession. Quarterly figures jump around, so the trend matters more than any single quarter."],
     wages: ["Annual growth in the Labour Cost Index, which tracks what employers pay for the same job over time.",
             "Fast wage growth can keep inflation high, while slow growth squeezes household budgets. The Reserve Bank watches it for signs of pressure on prices."],
+    gini: ["The Gini coefficient measures how evenly household disposable income (after tax and transfers, adjusted for household size) is spread. It runs from 0, where everyone has the same income, to 1, where one household has everything.",
+           "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition (from 2012), so it is not directly comparable with older published figures."],
     participation: ["The share of the working-age population that is either employed or actively looking for work, seasonally adjusted, from the Household Labour Force Survey.",
                     "It shows how much of the population is taking part in the labour market. A rising rate can mean people are being drawn back into work, and it changes how to read the unemployment rate: unemployment can rise simply because more people start looking."],
     employment: ["The annual change in the number of people in work, from the Household Labour Force Survey.",
@@ -95,6 +99,7 @@
   var GROUPS = [
     { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "participation", "employment", "wages"] },
     { id: "prices", title: "Prices", ids: ["cpi", "nontradables", "houses"] },
+    { id: "households", title: "Households", ids: ["gini"] },
     { id: "confidence", title: "Confidence", ids: ["consumer_conf", "business_conf"] },
     { id: "rates", title: "Interest rates and markets", ids: ["ocr", "bond10"] },
     { id: "dollar", title: "The NZ dollar and trade", ids: ["twi", "current_account"] }
@@ -139,6 +144,7 @@
     if (unit === "NZ$/wk") return "$" + Math.round(v).toLocaleString("en-NZ");
     if (unit === "people") return Math.round(v).toLocaleString("en-NZ");
     if (unit === "000") return Math.round(v * 1000).toLocaleString("en-NZ");
+    if (unit === "Gini") return Number(v).toFixed(3);
     if (unit === "index") return v >= 1000 ? Math.round(v).toLocaleString("en-NZ") : Number(v).toFixed(1);
     var n = Number(v).toFixed(2).replace(/0$/, ""); // 2.75, 2.5, 5.0
     return unit === "%" ? n + "%" : n;
@@ -170,6 +176,7 @@
     var text = ind.unit === "%"
       ? (mode === "ytd" ? sign + Math.round(abs * 100) + " bp" : sign + Number(abs.toFixed(2)) + " pp")
       : ind.unit === "NZ$bn" ? sign + "NZ$" + abs.toFixed(2) + "bn"
+      : ind.unit === "Gini" ? sign + abs.toFixed(3)
       : sign + (abs / Math.abs(ref.value) * 100).toFixed(1) + "%";
     return { text: text, dir: diff > 0 ? "up" : diff < 0 ? "down" : "flat" };
   }

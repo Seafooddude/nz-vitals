@@ -147,6 +147,13 @@ If the download fails the script uses `data/raw/OECD_CPI_NZL.csv` and prints a W
 Fetched from the OECD's public API (dataflow DF_CLI, no key). If it fails the script uses
 `data/raw/OECD_confidence_NZL.csv` and prints a WARNING.
 
+## Income inequality (OECD API, automatic)
+
+`fetch_gini()` reads the OECD Income Distribution Database (Gini of household disposable income, New Zealand, all ages, current
+income definition from 2012) with no key. If the download fails it uses `data/raw/OECD_Gini_NZL.csv`. The data is annual and runs two to
+three years behind, so the card is labelled by year. It sits in a new "Households" category in `GROUPS` in `js/app.js`; add other
+household measures (such as child poverty, if you find a source) to that group.
+
 ## Current account (OECD API, automatic, no fallback file)
 
 Fetched from the OECD balance of payments dataflow (no key). If the download fails the tile keeps its last good data;
