@@ -15,7 +15,7 @@ js/app.js             renders cards + SVG charts from data/data.json
 js/menu.js            hamburger menu for the header on phones
 data/data.json        the main data file the site reads
 data/releases.json    upcoming release dates shown under "Coming Up" (edited by hand)
-data/statsnz_series.json  which Stats NZ dataflow and filters give wage growth and non-tradables inflation
+data/statsnz_series.json  (no longer used: wage growth and non-tradables now come from RBNZ tables M9 and M1)
 data/nz-regions.json  simplified outlines of the 12 regions, for the earnings map (from Natural Earth, public domain)
 data/raw/             fallback copies of the source files (RBNZ spreadsheets, Stats NZ earnings and population CSVs)
 favicon.svg, og-image.png, sitemap.xml, robots.txt, _headers   site extras
@@ -38,9 +38,9 @@ scripts/discover_statsnz.py  lists Stats NZ dataflows so you can fill in statsnz
 
 Most indicators are connected. Still to do:
 
-1. Wage growth and non-tradables inflation: run the "Discover Stats NZ dataflows" action, then fill in `data/statsnz_series.json`
-   (see "Wage growth and non-tradables" below). NZX 50 and the GDT dairy price are held back for licensing reasons: both are
-   commercial data, so they need permission from NZX / Global Dairy Trade, or should be shown as links rather than figures.
+1. Wage growth, non-tradables inflation, participation and employment now come from Reserve Bank tables M1 and M9 (see
+   "Prices and labour market from Reserve Bank tables M1 and M9" below). The NZX 50, the GDT dairy price and a standalone NZD/USD
+   indicator were dropped on purpose: the site is now a longer-term picture of the economy, and the NZ dollar is shown as the TWI.
 2. Keep the indicator notes in `about.html` in step with what is actually connected.
 3. Review attribution and licence wording for each source.
 
@@ -48,8 +48,7 @@ Most indicators are connected. Still to do:
 
 The Reserve Bank's site often refuses automated downloads. For each Reserve Bank series the script tries, in order:
 1. the Reserve Bank download;
-2. a backup source: BIS policy rate (OCR), OECD 10-year yield via FRED, monthly (`IRLTLT01NZM156N`), Federal Reserve NZD/USD via FRED
-   (`DEXUSNZ`). The TWI has no like-for-like backup. The FRED backups need `FRED_API_KEY`;
+2. a backup source: BIS policy rate (OCR), OECD 10-year yield via FRED, monthly (`IRLTLT01NZM156N`). The TWI has no like-for-like backup. The FRED backups need `FRED_API_KEY`;
 3. the copy in `data/raw/`.
 Whichever of steps 2 and 3 has the newer figure is used. When a backup is used, the tile's source line says so. **The three backup
 sources have not been tested against the live services**, and the BIS and FRED series codes are unverified: a failure shows as a WARNING in
@@ -78,7 +77,7 @@ in-page links such as `#regions` from hiding behind the header, so change those 
 
 - **"Highest since..." notes** (tiles, indicator pages, briefing) come from `context()` in `js/app.js`. It finds the last time the series was
   above or below the latest value and reports the longer look-back, or "Highest in N+ years" when the latest reading is the extreme of
-  all the history held (about ten years, see `HIST_Q` / `HIST_M`). Nothing is shown if the look-back is under a year.
+  all the history held (everything the sources have, see `HIST_Q` / `HIST_M`). Nothing is shown if the look-back is under a year.
 - **Recession bands** (grey) are worked out from the real GDP series in `data.json` by `findRecessions()`: two or more quarters in a row of
   falling real GDP. Nothing is hard-coded, so they update with the data. Region charts do not use them.
 - **Chart images:** "Save chart" on each trend card and "Download chart (PNG)" on indicator and region pages call `saveChart()`, which
@@ -88,17 +87,23 @@ in-page links such as `#regions` from hiding behind the header, so change those 
 - Tiles and pages show the period of the latest reading and the date the site data was last refreshed. Official release dates are not
   stored, so they are not shown.
 
-## Wage growth and non-tradables (Stats NZ)
+## Prices and labour market from Reserve Bank tables M1 and M9
 
-Both come from the Aotearoa Data Explorer, using the same `STATSNZ_API_KEY`. The dataflow IDs and the dimension codes that pick out the
-right series are not known yet, so `data/statsnz_series.json` has `"dataflow": null` and the tiles stay "Coming soon".
-1. GitHub > Actions > "Discover Stats NZ dataflows" > Run workflow. Open the run's log (or download the `statsnz-dataflows` artifact).
-   It lists dataflows whose names mention labour cost, price indexes, wages or tradables, with a few rows of each one's data.
-2. Choose the dataflow and the rows you want (for wages, the headline Labour Cost Index annual % change; for non-tradables, the
-   annual % change in non-tradables prices). Put the dataflow ID in `statsnz_series.json`, and in `filters` give each dimension column
-   and the code to keep, for example `{"MEASURE_XYZ": "ANN_PC", "SECTOR_XYZ": "ALL"}`. Use `"kind": "index"` if the dataflow only has an
-   index level (the script then works out the annual % change).
-3. Run "Update data". If the filters leave more than one value for a period the script stops with an error rather than guess.
+Wage growth (Labour Cost Index, y/y), non-tradables inflation (y/y), the participation rate, employment growth (y/y) and the
+unemployment rate are Stats NZ figures that the Reserve Bank republishes in table M1 (prices) and table M9 (labour market). They are
+read the same way as B1 and B2: the script tries the Reserve Bank download, and when the Reserve Bank refuses it uses the copies in
+`data/raw/hm1.xlsx` and `data/raw/hm9.xlsx`. The series are picked out by Series Id (`CPIN.Q.C.iay`, `LCI.Q.W1S0T0.iay`,
+`HLFS.Q.L05G001.ns`, `HLFS.Q.L01G001.nay`, `HLFS.Q.L06G001.ns`).
+
+**These two files need refreshing by hand each quarter** while the Reserve Bank blocks downloads: open https://www.rbnz.govt.nz/statistics/m1
+and /statistics/m9, download the Excel files, and upload them over `data/raw/hm1.xlsx` and `data/raw/hm9.xlsx`. The download URLs in
+`M1_URL` and `M9_URL` are a best guess from the B-table pattern, so if the live download ever works, check the log.
+Unemployment falls back to the OECD's series on FRED if M9 cannot be read. The Labour Cost Index tracks pay for the same job, while
+the Reserve Bank's table also has average hourly earnings (`QESS21.Q.E03S0.nay`) if you ever want the broader measure.
+
+The old Stats NZ Data Explorer route for wages and non-tradables (`data/statsnz_series.json`, `scripts/discover_statsnz.py` and the
+"Discover Stats NZ dataflows" action) is no longer used: that API has census, population, income and business tables, but not the
+Labour Cost Index, CPI or labour force survey. It is still used for the earnings and population by region.
 
 ## Release calendar
 
@@ -112,7 +117,6 @@ which indicator pages show that release as their next one.
 
 Indicators with `"placeholder": true` in `data/data.json` show as greyed-out boxes with no figures. To connect one,
 write its fetcher in `scripts/update_data.py` and add it to the `FETCHERS` list; the flag clears itself.
-Check the licence terms for NZX and Global Dairy Trade data before connecting those two.
 
 ## Earnings by region (Stats NZ API)
 
@@ -126,11 +130,11 @@ One-off setup:
 If the key is missing or the API call fails, the script uses `data/raw/INC_INC_001.csv` and prints a NOTE or WARNING in the
 Actions log. The figures only change once a year, so that copy is fine until the next release.
 
-## GDP growth and unemployment (FRED)
+## GDP growth (FRED)
 
-These two come from the OECD's series on FRED (St. Louis Fed). Add a second repo secret named `FRED_API_KEY`
+GDP growth comes from the OECD's series on FRED (St. Louis Fed). Add a second repo secret named `FRED_API_KEY`
 (free key from https://fred.stlouisfed.org > My Account > API Keys). The workflow must pass it to the job (see `update.yml`).
-Without it the script uses `data/raw/NAEXKP01NZQ657S.csv` and `data/raw/LRUNTTTTNZQ156S.csv`.
+Without it the script uses `data/raw/NAEXKP01NZQ657S.csv` (and `data/raw/LRUNTTTTNZQ156S.csv` if the unemployment fallback is needed).
 FRED's NZ CPI series ended in 2023, so CPI is not connected from there.
 
 ## CPI inflation (OECD API, automatic)
@@ -143,16 +147,28 @@ If the download fails the script uses `data/raw/OECD_CPI_NZL.csv` and prints a W
 Fetched from the OECD's public API (dataflow DF_CLI, no key). If it fails the script uses
 `data/raw/OECD_confidence_NZL.csv` and prints a WARNING.
 
+## Income inequality (OECD API, automatic)
+
+`fetch_gini()` reads the OECD Income Distribution Database (Gini of household disposable income, New Zealand, all ages, current
+income definition from 2012) with no key. If the download fails it uses `data/raw/OECD_Gini_NZL.csv`. The data is annual and runs two to
+three years behind, so the card is labelled by year. It sits in a new "Households" category in `GROUPS` in `js/app.js`; add other
+household measures (such as child poverty, if you find a source) to that group.
+
 ## Current account (OECD API, automatic, no fallback file)
 
 Fetched from the OECD balance of payments dataflow (no key). If the download fails the tile keeps its last good data;
 the Actions log lists what went wrong.
 
-## Chart history and the 1Y / 5Y / Max switch
+## Chart history and the range switch
 
-`HIST_Q` (quarters) and `HIST_M` (months) near the top of `scripts/update_data.py` set how much history is kept (40 quarters,
-120 months, about ten years). The RBNZ spreadsheets in `data/raw/` only go back to 2018, so the OCR, bond and exchange-rate
-charts start there. Target bands and reference lines (CPI 1-3%, confidence 100) are set per indicator in `CFG` in `js/app.js`.
+The charts keep everything the sources have and open on **Show all**, with 1Y, 3Y, 5Y and 10Y buttons. A button is hidden when no
+chart has that much history (so 10Y only appears once a series is longer than ten years). `HIST_Q` and `HIST_M` near the top of
+`scripts/update_data.py` are only a safety cap of about a century.
+
+The Reserve Bank spreadsheets (live download and the copies in `data/raw/`) start in January 2018. For the OCR and the 10-year bond
+yield the job fills in the older years from the backup source (BIS and the OECD via FRED), and logs a NOTE when it does. **The TWI has no
+backup, so it starts in 2018 unless you add an older Reserve Bank file** (the Reserve Bank's B1 page may offer a historical download; if
+it does, `NZV_B1_FILE` can point at it). Target bands and reference lines (CPI 1-3%, confidence 100) are set per indicator in `CFG` in `js/app.js`.
 
 ## Regional map
 
@@ -163,7 +179,7 @@ about 20 KB. Region names in `data/nz-regions.json` must match the names in `REG
 
 Every connected indicator tile, trend chart title and "Four Questions" link opens `indicator.html?id=<id>` (for example
 `indicator.html?id=cpi`). The page is built in the browser by `renderDetail()` in `js/app.js` from `data/data.json`: a large chart
-with the 1Y / 5Y / Max switch, summary figures, a "what it measures / why it matters" note (the `NOTES` list in `app.js`),
+with the range switch, summary figures, a "what it measures / why it matters" note (the `NOTES` list in `app.js`),
 a table of past values and a CSV download. To add text for a new indicator, add an entry to `NOTES`. The update script lists
 each page in `sitemap.xml`.
 
@@ -179,7 +195,7 @@ projections at 5-year steps. The section hides itself if `data.json` has no `pop
 
 Clicking a region on either map, or in either list, opens `region.html?r=<region name>` (for example `region.html?r=Auckland`).
 `renderRegion()` in `js/app.js` builds the page from `data.json`: the region's earnings against New Zealand since 1998 (median
-hourly or weekly, with a 5Y / 10Y / Max switch), the gap to New Zealand over time, the population base year and projections,
+hourly or weekly, with a 5Y / 10Y / Show all switch), the gap to New Zealand over time, the population base year and projections,
 ranks among the 12 regions, a table and a CSV download. The history comes from the `history` block that `fetch_regions()` writes
 under `regions` in `data.json`. The update script lists every region page in `sitemap.xml`.
 
@@ -200,7 +216,7 @@ Infometrics' regional profile site is linked from each region page but its data 
 
 ## Home page layout
 
-- **Key Indicators** shows the NZ dollar as the trade-weighted index (TWI); NZD/USD is still charted under Trends.
+- **Key Indicators** shows the NZ dollar as the trade-weighted index (TWI). There is no separate NZD/USD indicator, nor NZX 50 or dairy price. If an old `data/data.json` still holds them, the page hides them and the next daily update removes them.
 - **Regions** is one section with three tabs: Economy (first), Earnings and Population. Old links such as `index.html#population` open the right tab.
 - **Trends** shows one category at a time (Growth and jobs, Prices, Confidence, Interest rates and markets, The NZ dollar and trade) with an All button. Categories are set in `GROUPS` in `js/app.js`.
-- Chart ranges are 1Y, 5Y and Show all.
+- Charts open on Show all; ranges are 1Y, 3Y, 5Y, 10Y and Show all (hidden where there is not enough history).

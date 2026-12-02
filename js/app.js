@@ -14,10 +14,14 @@
            tip: "Share of the labour force without a job and actively looking for one." },
     ocr: { label: "Official Cash Rate", change: "ytd", changeNote: "YTD", step: true,
            tip: "The Reserve Bank's policy interest rate. It sets the tone for mortgage and savings rates." },
-    nzdusd: { label: "NZD / USD", change: "ytd", changeNote: "YTD",
-           tip: "US dollars per New Zealand dollar. A higher number means a stronger NZ dollar." },
     gdp: { label: "Real GDP", suffix: "q/q", change: "prev", changeNote: "vs prev. qtr",
            tip: "Quarterly growth in the volume of goods and services produced in New Zealand, adjusted for inflation." },
+    gini: { label: "Income inequality", change: "prev", changeNote: "vs prev. year",
+           tip: "The Gini coefficient of household disposable income: 0 means everyone has the same income, 1 means one household has it all. A lower number is a more equal distribution." },
+    participation: { label: "Participation rate", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Share of working-age people who are employed or looking for work, seasonally adjusted. A high rate means more of the population is in the labour market." },
+    employment: { label: "Employment growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Annual change in the number of people employed, from the Household Labour Force Survey." },
     wages: { label: "Wage growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
            tip: "Annual growth in the Labour Cost Index: what employers pay for the same job. Feeds into inflation." },
     nontradables: { label: "Non-tradables", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
@@ -33,10 +37,6 @@
            tip: "OECD composite index of firms' views on output, orders and the outlook. 100 is the long-run average; above 100 is more upbeat than usual." },
     bond10: { label: "10-year govt bond", change: "ytd", changeNote: "YTD",
            tip: "The interest rate the government pays to borrow for 10 years. It anchors long-term fixed mortgage rates." },
-    nzx50: { label: "NZX 50", change: "ytd", changeNote: "YTD",
-           tip: "Index of the 50 largest companies listed on the New Zealand sharemarket." },
-    gdt: { label: "Dairy price (GDT)", change: "ytd", changeNote: "YTD",
-           tip: "Global Dairy Trade whole milk powder price in US dollars per tonne. Dairy is New Zealand's biggest export, so this drives farm incomes and the NZ dollar." },
     twi: { label: "NZ dollar (TWI)", change: "ytd", changeNote: "YTD",
            tip: "Trade-weighted index: the NZ dollar against a basket of our main trading partners' currencies." }
   };
@@ -63,6 +63,12 @@
           "It is the broadest measure of whether the economy is growing or shrinking. Two negative quarters in a row is a common rule of thumb for a recession. Quarterly figures jump around, so the trend matters more than any single quarter."],
     wages: ["Annual growth in the Labour Cost Index, which tracks what employers pay for the same job over time.",
             "Fast wage growth can keep inflation high, while slow growth squeezes household budgets. The Reserve Bank watches it for signs of pressure on prices."],
+    gini: ["The Gini coefficient measures how evenly household disposable income (after tax and transfers, adjusted for household size) is spread. It runs from 0, where everyone has the same income, to 1, where one household has everything.",
+           "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition (from 2012), so it is not directly comparable with older published figures."],
+    participation: ["The share of the working-age population that is either employed or actively looking for work, seasonally adjusted, from the Household Labour Force Survey.",
+                    "It shows how much of the population is taking part in the labour market. A rising rate can mean people are being drawn back into work, and it changes how to read the unemployment rate: unemployment can rise simply because more people start looking."],
+    employment: ["The annual change in the number of people in work, from the Household Labour Force Survey.",
+                 "It shows whether the economy is adding or losing jobs, and it moves with population growth, so it is best read alongside the unemployment and participation rates."],
     unemployment: ["The share of the labour force that has no job and is actively looking for one, from the Household Labour Force Survey.",
                    "It lags the economy: it tends to rise after growth has already slowed and fall after it has recovered. The Reserve Bank reads it as a gauge of spare capacity in the labour market."],
     cpi: ["The annual change in the Consumers Price Index, the main measure of inflation in New Zealand.",
@@ -81,32 +87,35 @@
           "Raising the OCR makes borrowing dearer and cools spending and inflation. Cutting it does the opposite. It sets the tone for mortgage and savings rates."],
     bond10: ["The interest rate the government pays to borrow for ten years, taken from the secondary-market closing yield.",
              "It reflects expectations for inflation and the OCR, and it anchors longer-term fixed mortgage rates."],
-    nzx50: ["An index of the 50 largest companies listed on the New Zealand sharemarket.",
-            "A quick read on investor confidence and on how the market is pricing the outlook for company profits."],
-    gdt: ["The Global Dairy Trade whole milk powder price in US dollars per tonne.",
-          "Dairy is New Zealand's largest export, so this price influences farm incomes, export earnings and the NZ dollar."],
-    nzdusd: ["US dollars per New Zealand dollar.",
-             "A weaker NZ dollar makes imports dearer, which tends to lift inflation, and helps exporters. A stronger one does the opposite."],
     twi: ["The trade-weighted index measures the NZ dollar against a basket of 17 currencies, weighted by trade with each country.",
           "It gives a fuller picture than any single exchange rate, because it reflects the partners New Zealand actually trades with."]
   };
 
   // The Key Indicators tiles, in reading order: economy and prices on the first row, rates and sentiment on the second.
   var KEY_TILES = ["gdp", "unemployment", "wages", "cpi", "nontradables", "houses",
-                   "ocr", "bond10", "twi", "gdt", "consumer_conf", "business_conf"];
+                   "ocr", "bond10", "twi", "current_account", "consumer_conf", "business_conf"];
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
   var GROUPS = [
-    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "wages"] },
+    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "participation", "employment", "wages"] },
     { id: "prices", title: "Prices", ids: ["cpi", "nontradables", "houses"] },
+    { id: "households", title: "Households", ids: ["gini"] },
     { id: "confidence", title: "Confidence", ids: ["consumer_conf", "business_conf"] },
-    { id: "rates", title: "Interest rates and markets", ids: ["ocr", "bond10", "nzx50"] },
-    { id: "dollar", title: "The NZ dollar and trade", ids: ["nzdusd", "twi", "current_account", "gdt"] }
+    { id: "rates", title: "Interest rates and markets", ids: ["ocr", "bond10"] },
+    { id: "dollar", title: "The NZ dollar and trade", ids: ["twi", "current_account"] }
   ];
 
   // Chart time range (years back from the newest point; 0 = everything we hold).
-  var rangeYears = 5;
+  var rangeYears = 0;   // charts open on their full history; the buttons narrow it
   var charts = [];
+
+  // Indicators the site no longer carries. An older data.json can still hold them until the next daily update drops them.
+  var RETIRED = { gdt: 1, nzx50: 1, nzdusd: 1 };
+  function retire(data) {
+    if (data && data.indicators) data.indicators = data.indicators.filter(function (i) { return !RETIRED[i.id]; });
+    if (data) data.placeholder = (data.indicators || []).some(function (i) { return i.placeholder; });
+    return data;
+  }
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -130,12 +139,12 @@
     if (unit === "NZ$") return "$" + Math.round(v).toLocaleString("en-NZ");
     if (unit === "NZ$m") return v >= 1000 ? "$" + (v / 1000).toFixed(1) + " billion" : "$" + Math.round(v).toLocaleString("en-NZ") + " million";
     if (unit === "units") return Math.round(v).toLocaleString("en-NZ");
-    if (unit === "NZD/USD") return Number(v).toFixed(4);
     if (unit === "US$/t") return "US$" + Math.round(v).toLocaleString("en-NZ");
     if (unit === "NZ$/h") return "$" + Number(v).toFixed(2);
     if (unit === "NZ$/wk") return "$" + Math.round(v).toLocaleString("en-NZ");
     if (unit === "people") return Math.round(v).toLocaleString("en-NZ");
     if (unit === "000") return Math.round(v * 1000).toLocaleString("en-NZ");
+    if (unit === "Gini") return Number(v).toFixed(3);
     if (unit === "index") return v >= 1000 ? Math.round(v).toLocaleString("en-NZ") : Number(v).toFixed(1);
     var n = Number(v).toFixed(2).replace(/0$/, ""); // 2.75, 2.5, 5.0
     return unit === "%" ? n + "%" : n;
@@ -167,6 +176,7 @@
     var text = ind.unit === "%"
       ? (mode === "ytd" ? sign + Math.round(abs * 100) + " bp" : sign + Number(abs.toFixed(2)) + " pp")
       : ind.unit === "NZ$bn" ? sign + "NZ$" + abs.toFixed(2) + "bn"
+      : ind.unit === "Gini" ? sign + abs.toFixed(3)
       : sign + (abs / Math.abs(ref.value) * 100).toFixed(1) + "%";
     return { text: text, dir: diff > 0 ? "up" : diff < 0 ? "down" : "flat" };
   }
@@ -644,21 +654,29 @@
           el.classList.toggle("on", name !== null && el.getAttribute("data-r") === name);
         });
       }
+      var hideT = null, tipName = null;
+      function hideTip() { clearTimeout(hideT); hideT = setTimeout(function () { if (mtip) mtip.className = "maptip"; light(null); }, 250); }
+      if (mtip) {
+        mtip.addEventListener("pointerenter", function () { clearTimeout(hideT); if (tipName) light(tipName); });
+        mtip.addEventListener("pointerleave", hideTip);
+        mtip.addEventListener("click", function () { if (tipName) location.href = rurl(tipName); });
+      }
       function place(name, x, y) {
         if (!mtip) return;
+        clearTimeout(hideT); tipName = name;
         var it = byName[name];
         if (!it) { mtip.className = "maptip"; return; }
         var bx = mapEl.getBoundingClientRect();
         mtip.innerHTML = it.tip + GO;
         mtip.style.left = Math.min(Math.max(x - bx.left, 90), bx.width - 90) + "px";
-        mtip.style.top = (y - bx.top - 12) + "px";
+        mtip.style.top = (y - bx.top - 4) + "px";
         mtip.className = "maptip on";
       }
       host.querySelectorAll("[data-r]").forEach(function (el) {
         var name = el.getAttribute("data-r"), isPath = el.classList.contains("rpath");
         el.addEventListener("pointerenter", function (e) { light(name); if (isPath) place(name, e.clientX, e.clientY); });
         el.addEventListener("pointermove", function (e) { if (isPath) place(name, e.clientX, e.clientY); });
-        el.addEventListener("pointerleave", function () { light(null); if (mtip) mtip.className = "maptip"; });
+        el.addEventListener("pointerleave", function () { if (isPath) hideTip(); else light(null); });
         el.addEventListener(isPath ? "focus" : "focusin", function () {
           light(name);
           if (isPath) { var r = el.getBoundingClientRect(); place(name, r.left + r.width / 2, r.top + r.height / 2); }
@@ -949,9 +967,27 @@
     }
   }
 
-  function setupRange() {
+  // Hide range buttons that would show the same as "Show all" because no chart has that much history.
+  function trimRange(box, inds) {
+    var span = 0;
+    inds.forEach(function (i) {
+      if (i.placeholder || !i.series || i.series.length < 2) return;
+      var a = new Date(i.series[0].date), b = new Date(i.series[i.series.length - 1].date);
+      span = Math.max(span, (b - a) / (365.25 * 86400000));
+    });
+    [].forEach.call(box.querySelectorAll("button[data-y]"), function (b) {
+      var y = parseInt(b.getAttribute("data-y"), 10);
+      b.hidden = y > 0 && span > 0 && y >= span;
+    });
+  }
+
+  function setupRange(data) {
     var box = $("range");
     if (!box) return;
+    if (data && data.indicators) {
+      var want = new URLSearchParams(location.search).get("id");   // an indicator page only counts its own series
+      trimRange(box, want ? data.indicators.filter(function (i) { return i.id === want; }) : data.indicators);
+    }
     box.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-y]");
       if (!b) return;
@@ -1020,7 +1056,9 @@
       '<div class="trend-bar"><p class="hint">Hover over (or tap) the chart to see the values. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>' +
         '<div class="seg" id="range" role="group" aria-label="Chart time range">' +
           '<button type="button" data-y="1" aria-pressed="false">1Y</button>' +
+          '<button type="button" data-y="3" aria-pressed="false">3Y</button>' +
           '<button type="button" data-y="5" aria-pressed="false">5Y</button>' +
+          '<button type="button" data-y="10" aria-pressed="false">10Y</button>' +
           '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
       '<article class="card bigchart"><div class="chart-host" data-h="340"></div></article>' +
       '<div class="stats" id="stats"></div>' +
@@ -1080,9 +1118,9 @@
     fetch("data/data.json", { cache: "no-cache" })
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
+        return r.json().then(retire);
       })
-      .then(function (data) { return loadReleases().then(function () { findRecessions(data); renderDetail(data); setupRange(); }); })
+      .then(function (data) { return loadReleases().then(function () { findRecessions(data); renderDetail(data); setupRange(data); }); })
       .catch(function (err) {
         $("detail").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
       });
@@ -1235,8 +1273,12 @@
         '<div class="hero-meta">Median hourly earnings, ' + esc(R.periodLabel) + " · " + pctHtml(hourlyGap) + " vs New Zealand</div></div>" +
       '<p class="lede">' + esc(lede) + "</p>" +
       '<div class="stats ' + (pi ? "s4" : "s3") + '">' + stats + "</div>" +
-
-      '<section><h2 class="section-title">Earnings over time</h2>' +
+      '<div class="seg rptabs" id="ptabs" role="group" aria-label="Sections of this page">' +
+        '<button type="button" data-p="earn" aria-pressed="true">Earnings</button>' +
+        (econ ? '<button type="button" data-p="econ" aria-pressed="false">Economy</button>' : "") +
+        (popInd ? '<button type="button" data-p="pop" aria-pressed="false">Population</button>' : "") +
+        '<button type="button" data-p="data" aria-pressed="false">Data</button></div>' +
+      '<div id="pp-earn"><section><h2 class="section-title">Earnings over time</h2>' +
       '<div class="ctrl"><div class="seg" id="metric" role="group" aria-label="Earnings measure">' +
         '<button type="button" data-k="hourly" aria-pressed="true">Median hourly</button>' +
         '<button type="button" data-k="weekly" aria-pressed="false">Median weekly</button></div>' +
@@ -1249,19 +1291,19 @@
 
       '<section><h2 class="section-title">Compared with New Zealand</h2>' +
       '<article class="card bigchart"><div class="chart-host" data-h="240" id="ch-rel"></div></article>' +
-      '<p class="hint" id="relhint"></p></section>' +
+      '<p class="hint" id="relhint"></p></section></div>' +
 
-      econ +
+      (econ ? '<div id="pp-econ" hidden>' + econ + "</div>" : "") +
 
-      (popInd ? '<section><h2 class="section-title">Population</h2>' +
+      (popInd ? '<div id="pp-pop" hidden><section><h2 class="section-title">Population</h2>' +
         '<article class="card bigchart"><div class="chart-host" data-h="260" id="ch-pop"></div></article>' +
         '<p class="hint">' + esc(P.baseYear) + " is the base year of Stats NZ's projections (30 June). Later points are the " + esc(P.projection.toLowerCase()) +
-        " scenario at five-year steps. They are projections, not forecasts.</p></section>" : "") +
+        " scenario at five-year steps. They are projections, not forecasts.</p></section></div>" : "") +
 
-      '<section><h2 class="section-title">Data</h2><div class="data-actions"><button type="button" class="btn" id="csv">Download earnings CSV</button>' +
+      '<div id="pp-data" hidden><section><h2 class="section-title">Data</h2><div class="data-actions"><button type="button" class="btn" id="csv">Download earnings CSV</button>' +
         '<button type="button" class="btn" id="png">Download earnings chart (PNG)</button>' +
         '<button type="button" class="btn" id="more"></button></div><div id="dtable"></div>' +
-        (popInd ? '<div id="ptable"></div>' : "") + "</section>" +
+        (popInd ? '<div id="ptable"></div>' : "") + "</section></div>" +
 
       '<p class="source">Source: <a href="' + esc(R.url) + '">Stats NZ</a>, earnings for people in paid employment by region (years to June)' +
         (pi ? ' and <a href="' + esc(P.url) + '">subnational population projections</a>' : "") + ". Earnings are survey estimates. Benefits and investment income are not included. " +
@@ -1279,6 +1321,15 @@
     if (popInd) mountChart($("ch-pop"), popInd);
     if (gdpInd) { mountChart($("ch-gdp"), gdpInd); mountChart($("ch-biz"), bizInd); }
     $("png").addEventListener("click", function () { saveChart($("ch-earn"), earn, "Stats NZ"); });
+
+    $("ptabs").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-p]");
+      if (!b) return;
+      var id = b.getAttribute("data-p");
+      [].forEach.call($("ptabs").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      ["earn", "econ", "pop", "data"].forEach(function (k) { var el = $("pp-" + k); if (el) el.hidden = k !== id; });
+      charts.forEach(function (f) { f(); });
+    });
 
     function relHint() {
       $("relhint").textContent = "100 means the same as New Zealand overall. Above 100, " + name + " is higher; below 100, it is lower. Based on median " +
@@ -1342,7 +1393,7 @@
     var profile = fetch("data/regional_profile.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     Promise.all([fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
+        return r.json().then(retire);
       }), profile])
       .then(function (res) { renderRegion(res[0], res[1]); setupRange(); })
       .catch(function (err) {
@@ -1444,7 +1495,7 @@
     fetch("data/data.json", { cache: "no-cache" })
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
+        return r.json().then(retire);
       })
       .then(function (data) { return loadReleases().then(function () { renderBriefing(data); }); })
       .catch(function (err) {
@@ -1462,7 +1513,7 @@
     loadReleases(),
     fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
+      return r.json().then(retire);
     }),
     // The map is optional: if it fails to load, the bars still show.
     fetch("data/nz-regions.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
@@ -1491,6 +1542,7 @@
       if (data.population && $("population-body")) { renderPopulation(data.population, $("population-body"), geo); tabs.push(["population", "Population"]); }
       setupRegionTabs(tabs);
       renderTrends(data);
+      trimRange($("range"), data.indicators);
 
       // "As of" = the date of the newest real (non-placeholder) observation.
       var real = data.indicators.filter(function (i) { return !i.placeholder; })

@@ -147,7 +147,7 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .rpath.on { stroke: var(--black); stroke-width: 2; }
 .rpath:focus-visible { stroke: var(--black); stroke-width: 2.5; }
 .rmap:has(.rpath.on) .rpath:not(.on) { opacity: 0.55; }
-.maptip { display: none; position: absolute; pointer-events: none; background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, -100%); z-index: 3; }
+.maptip { display: none; position: absolute; background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; white-space: nowrap; cursor: pointer; transform: translate(-50%, -100%); z-index: 3; }
 .maptip.on { display: block; }
 .maptip span, .maptip strong { display: block; }
 .maptip span { opacity: 0.75; }
@@ -166,7 +166,7 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .rbar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 3px; }
 .rnat { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--black); }
 .rval { font-weight: 700; text-align: right; font-size: 0.9rem; }
-.rtip { display: none; position: absolute; left: 240px; bottom: calc(100% - 2px); background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; z-index: 3; white-space: nowrap; pointer-events: none; }
+.rtip { display: none; position: absolute; left: 240px; bottom: calc(100% - 2px); background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; z-index: 3; white-space: nowrap; cursor: pointer; }
 .rtip span, .rtip strong { display: block; }
 .rtip span { opacity: 0.75; }
 .rrow:hover .rtip, .rrow:focus-within .rtip { display: block; }
@@ -349,3 +349,6 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
   .seg button { border: 1px solid var(--black); border-radius: 6px; flex: 0 1 auto; }
   .seg button + button { border-left: 1px solid var(--black); }
 }
+
+.rptabs { margin: 20px 0 0; }
+@media (max-width: 700px) { .rptabs { display: flex; flex-wrap: wrap; } }
