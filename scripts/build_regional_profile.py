@@ -18,6 +18,90 @@ from datetime import date
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "data" / "regional_profile.json"
+OUT_METRICS = Path(__file__).resolve().parent.parent / "data" / "regional_metrics.json"
+
+# Further series from the same download. agg: "sum" adds the councils (counts, dollars); "wavg" is a population-weighted
+# average (rates, indices, averages); "gdp" weights by regional GDP. feature: use only that feature, else add all features.
+# "unit" is the name the site's formatter uses. Every group and metric here becomes a tab or a chart on the site.
+METRIC_GROUPS = [
+    {"id": "housing", "title": "Housing", "blurb": "Rents, affordability and new homes for each region."},
+    {"id": "work", "title": "Work and income", "blurb": "Jobs, household incomes and living standards for each region."},
+    {"id": "visitors", "title": "Visitors and farming", "blurb": "Tourism and farming for each region."},
+]
+METRICS = [
+    # housing
+    dict(id="rent", ind="mean weekly rent", group="housing", label="Mean weekly rent", unit="NZ$/wk", agg="wavg",
+         note="The average weekly rent on new tenancy bonds lodged during the year (year to August), from the Ministry of Business, Innovation & Employment's bond database. It reflects what new tenants pay, so it moves faster than rents across all existing tenancies.",
+         why="Rent is the biggest regular cost for about a third of households. Rising rents faster than incomes squeeze budgets and push people out of high-cost regions."),
+    dict(id="consents", ind="new building consents", feature="dwelling units", group="housing", label="New dwelling consents", unit="units", agg="sum",
+         note="The number of new homes (houses, flats, apartments, townhouses and retirement village units) given a building consent in the year to August, from Stats NZ. A consent is an approval, not a completed home.",
+         why="Consents are the leading indicator of new housing supply. They fall in downturns and rise as credit and confidence recover, and supply is central to housing affordability."),
+    dict(id="dwellings", ind="new dwellings", group="housing", label="New dwellings per 10,000 people", unit="units", agg="wavg",
+         note="New dwelling consents per 10,000 residents, year to August. Dividing by population makes regions of different sizes comparable and goes back to 1966 for New Zealand.",
+         why="It shows how fast the housing stock is being added to relative to population. Long swings in this rate line up with the housing booms and slumps of the past 60 years."),
+    dict(id="rent_aff", ind="rent affordability index", group="housing", label="Rent affordability index", unit="ratio", agg="wavg",
+         note="An index of how affordable renting is compared with local incomes, year to March, from the Ministry of Housing and Urban Development. Higher values mean renting is more affordable. Check the Ministry's definition for the exact baseline.",
+         why="It adjusts rents for incomes, so it shows whether renting is getting easier or harder in each region, not just whether rents are rising."),
+    dict(id="mort_aff", ind="mortgage affordability index", group="housing", label="Mortgage affordability index", unit="ratio", agg="wavg",
+         note="An index of how affordable mortgage repayments on a typical home are compared with local incomes, year to March, from the Ministry of Housing and Urban Development. Higher values mean repayments are more affordable. Check the Ministry's definition for the exact baseline.",
+         why="It combines house prices, mortgage rates and incomes, so it responds to the OCR and shows where buying is out of reach."),
+    dict(id="dep_aff", ind="deposit affordability index", group="housing", label="Deposit affordability index", unit="ratio", agg="wavg",
+         note="An index of how affordable saving a deposit for a typical home is compared with local incomes, year to March, from the Ministry of Housing and Urban Development. Higher values mean a deposit is easier to save. Check the Ministry's definition for the exact baseline.",
+         why="For first home buyers the deposit is often a bigger barrier than the repayments."),
+    # work and income
+    dict(id="employment_rate", ind="employment rate", group="work", label="Employment rate", unit="%", agg="wavg",
+         note="The share of the working-age population in a job, annual average to June, from Stats NZ's Household Labour Force Survey. Regional figures are survey estimates, so small differences are not meaningful.",
+         why="It shows how much of the population is working, which depends on both jobs and the age mix of a region."),
+    dict(id="participation_rate", ind="labour force participation rate", group="work", label="Labour force participation rate", unit="%", agg="wavg",
+         note="The share of the working-age population in a job or looking for one, annual average to June, from Stats NZ's Household Labour Force Survey.",
+         why="Low participation can mean an older population, or discouraged workers who have stopped looking."),
+    dict(id="unemployment_rate", ind="unemployment rate", group="work", label="Unemployment rate", unit="%", agg="wavg",
+         note="The share of the labour force without a job and looking for one, annual average to June, from Stats NZ's Household Labour Force Survey. Stats NZ does not publish this for every region, so some regions are left blank.",
+         why="It is the clearest regional gauge of a weak labour market."),
+    dict(id="underutilisation", ind="underutilisation rate", group="work", label="Underutilisation rate", unit="%", agg="wavg",
+         note="Unemployed people, people who want more hours and people available for work but not looking, as a share of the extended labour force. Annual average to June, from Stats NZ.",
+         why="It is a broader measure of spare labour capacity than unemployment alone."),
+    dict(id="neet", ind="NEET rate", group="work", label="Young people not in work or study", unit="%", agg="wavg",
+         note="The share of 15-24 year olds not in employment, education or training (the NEET rate), annual average to June, from Stats NZ. Stats NZ does not publish this for every region.",
+         why="Long spells outside work and study early in life can reduce lifetime earnings, so it is watched as a sign of lost potential."),
+    dict(id="income_median", ind="household income (median)", group="work", label="Median household income", unit="NZ$", agg="wavg",
+         note="The middle annual household income, year to June, estimated by the Ministry of Business, Innovation & Employment from Stats NZ's income survey and census. In current prices, so it is not adjusted for inflation.",
+         why="It shows what a typical household has to spend, which GDP per person cannot."),
+    dict(id="income_mean", ind="household income (mean)", group="work", label="Average household income", unit="NZ$", agg="wavg",
+         note="The average annual household income, year to June, estimated by the Ministry of Business, Innovation & Employment. In current prices. The average is pulled up by high earners, so compare it with the median.",
+         why="A gap between the average and the median shows how unequal incomes are within a region."),
+    dict(id="deprivation", ind="deprivation index", group="work", label="Deprivation index", unit="dec1", agg="wavg",
+         note="The population-weighted average of the New Zealand Index of Deprivation, which scores small areas from 1 (least deprived) to 10 (most deprived), from census data. A higher number means more deprivation. It is updated after each census.",
+         why="It combines income, jobs, housing, education and other measures into one picture of disadvantage."),
+    dict(id="internet", ind="internet", group="work", label="Households with internet", unit="%", agg="wavg",
+         note="The share of households with internet access at home, from the census. It is updated after each census.",
+         why="Home internet access is increasingly needed for work, study and services."),
+    dict(id="cars", ind="new car registrations", group="work", label="New car registrations", unit="units", agg="sum",
+         note="The number of new cars first registered in the year to December, from NZTA.",
+         why="Car purchases are a big-ticket spending decision, so they are an early sign of household and business confidence."),
+    # visitors and farming
+    dict(id="guest_nights", ind="guest nights per capita", group="visitors", label="Guest nights per resident", unit="dec1", agg="wavg",
+         note="Nights spent in commercial accommodation per resident, year to August, from Stats NZ's accommodation survey. A high figure shows a region that depends on visitors.",
+         why="It shows how much visitors matter to a regional economy, and how far tourism has recovered since the border closures of 2020."),
+    dict(id="occupancy", ind="accommodation occupancy rate", group="visitors", label="Accommodation occupancy rate", unit="%", agg="wavg",
+         note="The share of available accommodation capacity that was occupied, year to August, from Stats NZ's accommodation survey.",
+         why="Occupancy tells operators and investors whether there is room for more beds or whether capacity is being wasted."),
+    dict(id="tourism_spend", ind="tourism spend", group="visitors", label="Tourism spend", unit="NZ$m", agg="sum",
+         note="Spending by visitors in each region, year to August, from the Ministry of Business, Innovation & Employment's Monthly Regional Tourism Estimates. It includes both domestic and international visitors.",
+         why="It is a direct measure of how much visitors add to a regional economy."),
+    dict(id="intl_visits", ind="international visits", group="visitors", label="International visits", unit="units", agg="sum",
+         note="The number of visits by international visitors to each region, year to June, from the International Visitor Survey. One visitor can visit several regions, so regions do not add up to the national total of arrivals.",
+         why="It shows which regions benefit most from overseas visitors."),
+    dict(id="ag_share", ind="agricultural share of regional GDP", group="visitors", label="Agriculture's share of GDP", unit="%", agg="gdp",
+         note="Agriculture's share of regional GDP, year to March, from Stats NZ's regional GDP. It shows how much a region's economy rides on farm incomes and commodity prices.",
+         why="Regions that rely on farming feel dairy and meat price swings far more than the rest of the country."),
+    dict(id="farm_area", ind="area in farms", group="visitors", label="Area in farms", unit="ha", agg="sum",
+         note="The land area in farms (in hectares), year to June, from Stats NZ's agricultural production statistics.",
+         why="Changes in farmland show the shift between farming, forestry and urban growth."),
+]
+SHORT = {'rent': 'Rent', 'consents': 'Consents', 'dwellings': 'Dwellings per 10,000', 'rent_aff': 'Rent affordability', 'mort_aff': 'Mortgage affordability', 'dep_aff': 'Deposit affordability', 'employment_rate': 'Employment', 'participation_rate': 'Participation', 'unemployment_rate': 'Unemployment', 'underutilisation': 'Underutilisation', 'neet': 'NEET', 'income_median': 'Median income', 'income_mean': 'Average income', 'deprivation': 'Deprivation', 'internet': 'Internet access', 'cars': 'New cars', 'guest_nights': 'Guest nights', 'occupancy': 'Occupancy', 'tourism_spend': 'Tourism spend', 'intl_visits': 'Overseas visits', 'ag_share': 'Agriculture share', 'farm_area': 'Farm area'}
+METRIC_INDICATORS = {m["ind"] for m in METRICS}
+END_MONTH = {"jun": "June", "mar": "March", "aug": "August", "dec": "December", "": "census year"}
 
 GROUPS = {
     "Northland": ["Northland"], "Auckland": ["Auckland"], "Waikato": ["Waikato"], "Bay of Plenty": ["Bay of Plenty"],
@@ -44,6 +128,8 @@ def main(path):
     dwell = defaultdict(dict)       # area -> year (to August) -> new dwelling consents per 10,000 people
     mig_int = defaultdict(dict)     # area -> year (to June) -> net international migration
     mig_dom = defaultdict(dict)     # area -> year (to June) -> net internal (between regions) migration
+    other = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))   # indicator -> area -> year -> feature -> value
+    end_month = {}
     with open(path, newline="", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             if r["area"] not in KEEP_AREAS or r["transform"] != "original" or not r["value"]:
@@ -65,6 +151,9 @@ def main(path):
                 mig_int[a][y] = v
             elif r["indicator"] == "internal migration":
                 mig_dom[a][y] = v
+            if r["indicator"] in METRIC_INDICATORS:
+                other[r["indicator"]][a][y][r["feature"]] = v
+                end_month[r["indicator"]] = r["year_end_month"]
     if not gdp or not pc:
         sys.exit("No regional GDP rows found: is this the MBIE all-data.csv?")
 
@@ -137,6 +226,8 @@ def main(path):
         "regions": {n: {"international": round(sum_series(mig_int, mig_councils(cs), my)), "internal": round(sum_series(mig_dom, mig_councils(cs), my)),
                         "population": round(sum(pop[c] for c in cs))} for n, cs in GROUPS.items()}}
 
+    write_metrics(other, end_month, gdp, pop)
+
     out = {
         "extras": extras,
         "updated": date.today().isoformat(),
@@ -150,6 +241,56 @@ def main(path):
     }
     OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {OUT} ({OUT.stat().st_size // 1024} KB): GDP {years[0]}-{latest}, business units {byears[0]}-{blatest}, industries {iyear}.")
+
+
+def write_metrics(other, end_month, gdp, pop):
+    """data/regional_metrics.json: housing, work, income, visitors and farming series for New Zealand and the 12 regions."""
+    out_metrics = {}
+    for m in METRICS:
+        table = other.get(m["ind"])
+        if not table:
+            print(f"WARNING: no rows for {m['ind']}", file=sys.stderr)
+            continue
+
+        def value(area, y):
+            f = table.get(area, {}).get(y)
+            if not f:
+                return None
+            if m.get("feature"):
+                return f.get(m["feature"])
+            return sum(f.values())
+
+        all_years = sorted({y for a in table for y in table[a]})
+
+        def combine(councils, y):
+            vals = [value(c, y) for c in councils]
+            if any(v is None for v in vals):
+                return None                      # a region is only shown when every council in it has a figure
+            if m["agg"] == "sum":
+                return sum(vals)
+            if m["agg"] == "gdp":
+                w = [gdp[c].get(y) or gdp[c][max(gdp[c])] for c in councils]
+            else:
+                w = [pop[c] for c in councils]
+            return sum(v * x for v, x in zip(vals, w)) / sum(w)
+
+        def rnd(v):
+            return None if v is None else (round(v) if abs(v) >= 1000 else round(v, 2))
+
+        national = [rnd(value("New Zealand", y)) for y in all_years]
+        regions = {n: [rnd(combine(cs, y)) for y in all_years] for n, cs in GROUPS.items()}
+        # trim leading years in which New Zealand has no figure
+        first = next((i for i, v in enumerate(national) if v is not None), 0)
+        out_metrics[m["id"]] = {
+            "label": m["label"], "short": SHORT[m["id"]], "group": m["group"], "unit": m["unit"], "agg": m["agg"], "note": m["note"], "why": m["why"],
+            "yearEnd": END_MONTH.get(end_month.get(m["ind"], ""), ""), "years": all_years[first:], "national": national[first:],
+            "regions": {n: v[first:] for n, v in regions.items()},
+        }
+    out = {"updated": date.today().isoformat(), "title": "Regional housing, work, income, visitors and farming",
+           "source": "Ministry of Business, Innovation & Employment (Regional Economic Activity), from Stats NZ, HUD, NZTA and other data",
+           "url": "https://webrear.mbie.govt.nz/", "licence": "CC BY 4.0", "groups": METRIC_GROUPS, "metrics": out_metrics}
+    OUT_METRICS.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Wrote {OUT_METRICS} ({OUT_METRICS.stat().st_size // 1024} KB): {len(out_metrics)} series.")
 
 
 if __name__ == "__main__":

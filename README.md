@@ -220,3 +220,12 @@ Infometrics' regional profile site is linked from each region page but its data 
 - **Regions** is one section with three tabs: Economy (first), Earnings and Population. Old links such as `index.html#population` open the right tab.
 - **Trends** shows one category at a time (Growth and jobs, Prices, Confidence, Interest rates and markets, The NZ dollar and trade) with an All button. Categories are set in `GROUPS` in `js/app.js`.
 - Charts open on Show all; ranges are 1Y, 3Y, 5Y, 10Y and Show all (hidden where there is not enough history).
+
+### Regional housing, work, income, visitors and farming (`data/regional_metrics.json`)
+
+`scripts/build_regional_profile.py` writes this second file in the same run as `regional_profile.json`, from the same MBIE `all-data.csv`.
+It holds 22 annual series (rent, consents, affordability indices, labour market rates, household income, deprivation, tourism, farming and more) for New Zealand and the 12 regions.
+The metric list, units and plain-English notes live in `METRICS` at the top of the script: add a metric there and rebuild, and it appears as a mode on the matching Regions tab and as a chart on each region page.
+Add its id to `M_NATIONAL` in `js/app.js` to put the New Zealand series under Trends as well (and to a group in `GROUPS`).
+Rules: counts are summed across the councils in a region, rates and averages are population-weighted, and a region is blank for a year if any of its councils has no figure.
+The affordability indices are published by the Ministry of Housing and Urban Development: the notes say higher means more affordable, so check that against their definition when you next refresh.

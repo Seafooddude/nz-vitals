@@ -97,9 +97,10 @@
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
   var GROUPS = [
-    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "participation", "employment", "wages"] },
+    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "participation", "employment", "wages", "m_underutilisation", "m_neet"] },
     { id: "prices", title: "Prices", ids: ["cpi", "nontradables", "houses"] },
-    { id: "households", title: "Households", ids: ["gini"] },
+    { id: "housing", title: "Housing", ids: ["m_rent", "m_consents", "m_dwellings", "m_rent_aff", "m_mort_aff", "m_dep_aff"] },
+    { id: "households", title: "Households", ids: ["gini", "m_income_median", "m_income_mean"] },
     { id: "confidence", title: "Confidence", ids: ["consumer_conf", "business_conf"] },
     { id: "rates", title: "Interest rates and markets", ids: ["ocr", "bond10"] },
     { id: "dollar", title: "The NZ dollar and trade", ids: ["twi", "current_account"] }
@@ -118,6 +119,33 @@
   }
 
   var $ = function (id) { return document.getElementById(id); };
+
+  // ---- MBIE regional metrics (data/regional_metrics.json) -------------------------------
+  // The New Zealand series become ordinary indicators (ids start "m_") so they get Trends cards and their own pages.
+  var M_NATIONAL = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean", "underutilisation", "neet"];
+  var M_END = { June: "-06-30", March: "-03-31", August: "-08-31", December: "-12-31", "census year": "-03-31" };
+
+  function loadMetrics() {
+    return fetch("data/regional_metrics.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function mPeriod(m, y) { return m.yearEnd === "census year" ? "census " + y : "year to " + m.yearEnd + " " + y; }
+  function mDate(m, y) { return y + (M_END[m.yearEnd] || "-06-30"); }
+
+  function addMbie(data, M) {
+    if (!M || !M.metrics || !data) return;
+    M_NATIONAL.forEach(function (id) {
+      var m = M.metrics[id];
+      if (!m) return;
+      var series = [];
+      m.years.forEach(function (y, i) {
+        if (m.national[i] != null) series.push({ date: mDate(m, y), label: m.yearEnd === "census year" ? "Census " + y : "Year to " + m.yearEnd + " " + y, value: m.national[i] });
+      });
+      if (series.length < 2) return;
+      CFG["m_" + id] = { label: m.label, tip: m.why };
+      NOTES["m_" + id] = [m.note, m.why];
+      data.indicators.push({ id: "m_" + id, name: m.label, unit: m.unit === "dec1" ? "dec1" : m.unit, frequency: "Annual", source: M.source, url: M.url, series: series });
+    });
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -145,6 +173,9 @@
     if (unit === "people") return Math.round(v).toLocaleString("en-NZ");
     if (unit === "000") return Math.round(v * 1000).toLocaleString("en-NZ");
     if (unit === "Gini") return Number(v).toFixed(3);
+    if (unit === "ratio") return Number(v).toFixed(2);
+    if (unit === "dec1") return Number(v).toFixed(1);
+    if (unit === "ha") return v >= 1e6 ? (v / 1e6).toFixed(2) + " million ha" : Math.round(v).toLocaleString("en-NZ") + " ha";
     if (unit === "index") return v >= 1000 ? Math.round(v).toLocaleString("en-NZ") : Number(v).toFixed(1);
     var n = Number(v).toFixed(2).replace(/0$/, ""); // 2.75, 2.5, 5.0
     return unit === "%" ? n + "%" : n;
@@ -206,7 +237,7 @@
     var s = ind.series;
     if (s.length < 2) return "";
     var last = s[s.length - 1], prev = s[s.length - 2], diff = last.value - prev.value;
-    var when = function (p) { return p.label ? "in " + p.label : "on " + isoToText(p.date); };
+    var when = function (p) { return p.label ? (/^Year to /.test(p.label) ? "in the year to " + p.label.slice(8) : "in " + p.label) : "on " + isoToText(p.date); };
     var base = ind.name + " was " + fmt(last.value, ind.unit) + " " + when(last);
     if (diff === 0) return base + ", unchanged since " + fmtDate(prev) + ".";
     return base + ", " + (diff > 0 ? "up" : "down") + " from " + fmt(prev.value, ind.unit) + " " + when(prev) + ".";
@@ -294,7 +325,7 @@
   // ---- context notes ("highest since...") and recession bands --------------------------
 
   // "Mar 2019", or the point's own label ("2022 Q3").
-  function monthYear(p) { return p.label || (MON[parseInt(p.date.slice(5, 7), 10) - 1] + " " + p.date.slice(0, 4)); }
+  function monthYear(p) { return p.label ? (/^Year to /.test(p.label) ? "the y" + p.label.slice(1) : p.label) : (MON[parseInt(p.date.slice(5, 7), 10) - 1] + " " + p.date.slice(0, 4)); }
 
   // Finds the last time the series was above (or below) its latest value and reports the longer look-back.
   // Returns null when that is less than a year ago, since a short look-back says little.
@@ -430,6 +461,8 @@
     if (unit === "people") return v >= 1e6 ? (v / 1e6).toFixed(step >= 1e6 ? 0 : step >= 1e5 ? 1 : 2) + "m" : v >= 1e3 ? Math.round(v / 1e3) + "k" : String(Math.round(v));
     if (unit === "000") return Math.round(v) + "k";
     if (unit === "NZ$") return "$" + (Math.abs(v) >= 1000 ? Math.round(v / 1000) + "k" : String(Math.round(v)));
+    if (unit === "NZ$m") return "$" + (Math.abs(v) >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "bn" : Math.round(v) + "m");
+    if (unit === "ha") return v >= 1e6 ? (v / 1e6).toFixed(1) + "m" : v >= 1e3 ? Math.round(v / 1e3) + "k" : String(Math.round(v));
     return unit === "%" ? n + "%" : unit === "US$/t" ? "US$" + n : (unit === "NZ$/h" || unit === "NZ$/wk") ? "$" + n : n;
   }
 
@@ -466,7 +499,7 @@
   function drawChart(host, ind) {
     var cfg = CFG[ind.id] || {}, step = cfg.step;
     var s = windowed(ind, step);
-    var W = Math.max(host.clientWidth, 220), H = parseInt(host.getAttribute("data-h"), 10) || 200, L = (ind.unit === "NZ$/wk" || ind.unit === "people" || ind.unit === "NZ$") ? 50 : 40, R = 12, T = 14, B = 26;
+    var W = Math.max(host.clientWidth, 220), H = parseInt(host.getAttribute("data-h"), 10) || 200, L = (ind.unit === "units" || ind.unit === "NZ$m") ? 56 : (ind.unit === "NZ$/wk" || ind.unit === "people" || ind.unit === "NZ$") ? 50 : 40, R = 12, T = 14, B = 26;
     var t = s.map(function (p) { return Date.parse(p.date); });
     var span = (t[t.length - 1] - t[0]) || 1;
     var vals = s.map(function (p) { return p.value; });
@@ -600,6 +633,21 @@
 
   // ---- regional map + bars (shared by earnings and population) --------------------
 
+  // A pane for a Regions tab that index.html does not already hold. Returns the element to draw into.
+  function ensurePane(id, blurb) {
+    var pane = $("pane-" + id);
+    if (!pane) {
+      var after = $("pane-population") || $("pane-earnings");
+      if (!after) return null;
+      pane = document.createElement("div");
+      pane.id = "pane-" + id; pane.hidden = true;
+      pane.innerHTML = '<p class="hint">' + esc(blurb || "") + " Hover over a region on the map or in the list for the details, or click it for its full profile.</p>" +
+        '<div id="' + id + '-body"></div>';
+      after.parentNode.insertBefore(pane, after);
+    }
+    return $(id + "-body");
+  }
+
   var GO = '<span class="go">Click for full history →</span>';
   var RAMP = ["#dbe9f5", "#a9cbe6", "#6aa6d3", "#2e80bd", "#0a4f86"];
 
@@ -622,7 +670,8 @@
       var map = "";
       if (geo) {
         map = '<div class="rmap"><svg viewBox="0 0 ' + geo.width + " " + geo.height + '" role="group" aria-label="' + esc(cfg.mapLabel(mode)) + '">' +
-          Object.keys(geo.regions).filter(function (n) { return byName[n]; }).map(function (n) {
+          Object.keys(geo.regions).map(function (n) {
+            if (!byName[n]) return '<path class="rpath nodata" d="' + geo.regions[n] + '" fill="#e3e3e3"><title>' + esc(n + ": no figure published") + "</title></path>";
             return '<path class="rpath" data-r="' + esc(n) + '" d="' + geo.regions[n] + '" fill="' + shade(byName[n].v) +
               '" tabindex="0" role="link" aria-label="' + esc(byName[n].aria + ". Open the " + n + " page") + '"/>';
           }).join("") + '</svg><div class="maptip" role="tooltip"></div>' +
@@ -798,6 +847,70 @@
 
   function capFirst(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
 
+  // ---- Regions tabs built from data/regional_metrics.json (Housing, Work and income, Visitors and farming) ----
+
+  function mTxt(m, v) {
+    if (v == null) return "–";
+    return m.unit === "%" ? Number(v).toFixed(1) + "%" : fmt(v, m.unit);
+  }
+  // The newest year that has a New Zealand figure and at least six regions.
+  function mLast(m, names) {
+    for (var i = m.years.length - 1; i >= 0; i--) {
+      if (m.national[i] == null) continue;
+      if (names.filter(function (n) { return m.regions[n][i] != null; }).length >= 6) return i;
+    }
+    return -1;
+  }
+  function mFirst(arr) { for (var i = 0; i < arr.length; i++) if (arr[i] != null) return i; return -1; }
+  // Change between two values: points for percentages, plain differences for indices, % otherwise.
+  function mChange(m, now, then) {
+    if (now == null || then == null) return null;
+    var d = now - then, sign = d > 0.0005 ? "+" : d < -0.0005 ? "−" : "", a = Math.abs(d);
+    if (m.unit === "%") return sign + a.toFixed(1) + " pp";
+    if (m.unit === "ratio") return sign + a.toFixed(2);
+    if (m.unit === "dec1") return sign + a.toFixed(1);
+    return then ? pctText((now / then - 1) * 100) : null;
+  }
+  // How a region compares with New Zealand: as a gap in points for rates, otherwise as a percentage.
+  function mVsNz(m, v, nat) {
+    if (v == null || nat == null) return null;
+    return m.unit === "%" || m.unit === "ratio" || m.unit === "dec1" ? mChange(m, v, nat) : pctText((v / nat - 1) * 100);
+  }
+
+  function renderMetricGroup(M, g, host, geo) {
+    var ids = Object.keys(M.metrics).filter(function (k) { return M.metrics[k].group === g.id; });
+    if (!ids.length) return false;
+    var names = Object.keys(M.metrics[ids[0]].regions);
+    var src = ' Source: <a href="' + esc(M.url) + '">' + esc(M.source) + "</a>. " + esc(M.licence) + ". Regions are combined the same way as the earnings and population data.";
+    regionView(host, geo, {
+      initial: ids[0],
+      group: g.title + " measure",
+      modes: ids.map(function (id) { return { id: id, label: M.metrics[id].short || M.metrics[id].label }; }),
+      mapLabel: function (id) { return "Map of " + M.metrics[id].label.toLowerCase() + " by region"; },
+      build: function (id) {
+        var m = M.metrics[id], i = mLast(m, names), isSum = m.agg === "sum", yr = m.years[i], nat = m.national[i];
+        var first = mFirst(m.national), back = Math.min(5, i - first), then = back > 0 ? m.years[i - back] : null;
+        var share = isSum && id !== "intl_visits";
+        var missing = names.filter(function (n) { return m.regions[n][i] == null; });
+        var rows = names.filter(function (n) { return m.regions[n][i] != null; }).map(function (n) {
+          var v = m.regions[n][i], parts = [];
+          if (share && nat) parts.push((v / nat * 100).toFixed(1) + "% of New Zealand");
+          if (!isSum) { var vs = mVsNz(m, v, nat); if (vs) parts.push(vs + " vs New Zealand"); }
+          var c = back > 0 ? mChange(m, v, m.regions[n][i - back]) : null;
+          if (c) parts.push(c + " since " + then);
+          return { name: n, v: v, val: mTxt(m, v), aria: n + ": " + m.label + " " + mTxt(m, v),
+            tip: "<span>" + esc(n + " · " + mPeriod(m, yr)) + "</span><strong>" + esc(mTxt(m, v)) + "</strong><span>" + esc(parts.join(" · ")) + "</span>" };
+        });
+        return { fmt: function (v) { return mTxt(m, v); }, nat: isSum ? null : nat, rows: rows,
+          note: esc(m.note) + " Latest: " + esc(mPeriod(m, yr)) + "." + (isSum || nat == null ? "" : " Dashed line: New Zealand overall (" + esc(mTxt(m, nat)) + ").") +
+            (isSum && nat != null && id !== "intl_visits" ? " New Zealand: " + esc(mTxt(m, nat)) + "." : "") +
+            (missing.length ? " No figure is published for " + esc(missing.join(", ")) + " (shown in grey)." : "") +
+            (m.agg === "wavg" ? " Regions made up of more than one council are population-weighted averages." : "") + src };
+      }
+    });
+    return true;
+  }
+
   function renderEconomy(P, host, geo) {
     var gy = P.gdpYears, gk = gy.length - 1, last = gy[gk], by = P.businessYears, bk = by.length - 1, lastB = by[bk];
     var names = Object.keys(P.regions), nz = P.national, X = P.extras || null;
@@ -890,7 +1003,8 @@
   function setupRegionTabs(tabs) {
     var bar = $("rtabs");
     if (!bar) return;
-    var panes = { economy: $("pane-economy"), earnings: $("pane-earnings"), population: $("pane-population") };
+    var panes = {};
+    tabs.forEach(function (t) { panes[t[0]] = $("pane-" + t[0]); });
     bar.innerHTML = tabs.map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="false">' + esc(t[1]) + "</button>"; }).join("");
     var show = function (id, scroll) {
       if (!panes[id] || !tabs.some(function (t) { return t[0] === id; })) return false;
@@ -911,7 +1025,7 @@
     };
     show(tabs[0][0]);
     window.addEventListener("hashchange", fromHash);
-    if (/^#(economy|earnings|population)$/.test(location.hash)) fromHash();
+    if (tabs.some(function (t) { return "#" + t[0] === location.hash; })) fromHash();
   }
 
   // ---- trend sections -----------------------------------------------------------
@@ -1120,6 +1234,7 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json().then(retire);
       })
+      .then(function (data) { return loadMetrics().then(function (M) { addMbie(data, M); return data; }); })
       .then(function (data) { return loadReleases().then(function () { findRecessions(data); renderDetail(data); setupRange(data); }); })
       .catch(function (err) {
         $("detail").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
@@ -1136,7 +1251,7 @@
   function pctText(v, dp) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(dp == null ? 1 : dp) + "%"; }
   function pctHtml(v) { return '<span class="chg ' + (v > 0.05 ? "up" : v < -0.05 ? "down" : "flat") + '">' + esc(pctText(v)) + "</span>"; }
 
-  function renderRegion(data, prof) {
+  function renderRegion(data, prof, M) {
     var root = $("rpage"), name = new URLSearchParams(location.search).get("r");
     var R = data.regions, items = R && R.items ? R.items : [];
     var it = items.filter(function (i) { return i.name === name; })[0];
@@ -1268,16 +1383,46 @@
           'More on this region elsewhere: <a href="https://webrear.mbie.govt.nz/">MBIE Regional Economic Activity tool</a> · <a href="https://regions.infometrics.co.nz/new-zealand">Infometrics Regional Economic Profile</a> (an independent site, not part of NZ Vitals).</p></section>';
     }
 
+    // ---- housing, work and income, visitors and farming (data/regional_metrics.json) ----
+    var mPanes = [], mCharts = [];
+    if (M && M.metrics) M.groups.forEach(function (g) {
+      var ids = Object.keys(M.metrics).filter(function (k) { return M.metrics[k].group === g.id && M.metrics[k].regions[name]; });
+      if (!ids.length) return;
+      var blocks = ids.map(function (id) {
+        var m = M.metrics[id], rv = m.regions[name], first = mFirst(rv), li = -1, k2;
+        for (k2 = rv.length - 1; k2 >= 0; k2--) if (rv[k2] != null) { li = k2; break; }
+        var title = '<h3 class="group-title">' + esc(m.label) + "</h3>";
+        if (li < 0) return '<div class="mblock">' + title + '<p class="msum">Not published for this region.</p></div>';
+        var yr = m.years[li], v = rv[li], nat = m.national[li], isSum = m.agg === "sum", parts = [];
+        var back = Math.min(5, li - first), then = back > 0 ? m.years[li - back] : null;
+        var bits = [mTxt(m, v) + " (" + mPeriod(m, yr) + ")"];
+        if (!isSum) { var vs = mVsNz(m, v, nat); if (vs) bits.push(vs + " vs New Zealand (" + mTxt(m, nat) + ")"); }
+        else if (id !== "intl_visits" && nat) bits.push((v / nat * 100).toFixed(1) + "% of New Zealand");
+        var c = back > 0 ? mChange(m, v, rv[li - back]) : null;
+        if (c) bits.push(c + " since " + then);
+        var rid = "mc-" + id;
+        var series = function (arr) { var o = []; m.years.forEach(function (y, i) { if (arr[i] != null) o.push({ date: mDate(m, y), label: m.yearEnd === "census year" ? "Census " + y : "Year to " + m.yearEnd + " " + y, value: arr[i] }); }); return o; };
+        var ind = { id: "region_" + id, name: name + " " + m.label.toLowerCase(), unit: m.unit, fullRange: true, series: series(rv) };
+        if (!isSum) ind.compare = { name: "New Zealand", series: series(m.national) };
+        mCharts.push([rid, ind]);
+        return '<div class="mblock">' + title + '<p class="msum">' + esc(bits.join(" · ")) + "</p>" +
+          '<article class="card bigchart"><div class="chart-host" data-h="200" id="' + rid + '"></div></article>' +
+          '<p class="hint">' + esc(m.why) + (isSum ? "" : " Dashed line: New Zealand overall.") + "</p></div>";
+      }).join("");
+      mPanes.push({ id: g.id, title: g.title, html: '<section><h2 class="section-title">' + esc(g.title) + "</h2>" + '<div class="mgrid">' + blocks + "</div>" +
+        '<p class="source">Source: <a href="' + esc(M.url) + '">' + esc(M.source) + "</a>. " + esc(M.licence) + ". " +
+        (/\//.test(name) ? "This region combines more than one regional council, so averages are weighted by population. " : "") + "</p></section>" });
+    });
+    var tabBtns = [["earn", "Earnings"]].concat(econ ? [["econ", "Economy"]] : [])
+      .concat(mPanes.map(function (x) { return [x.id, x.title]; })).concat(popInd ? [["pop", "Population"]] : []).concat([["data", "Data"]]);
+
     var body = head +
       '<div class="hero"><div class="big">' + esc(fmt(it.median_hourly, "NZ$/h")) + " <small>per hour</small></div>" +
         '<div class="hero-meta">Median hourly earnings, ' + esc(R.periodLabel) + " · " + pctHtml(hourlyGap) + " vs New Zealand</div></div>" +
       '<p class="lede">' + esc(lede) + "</p>" +
       '<div class="stats ' + (pi ? "s4" : "s3") + '">' + stats + "</div>" +
       '<div class="seg rptabs" id="ptabs" role="group" aria-label="Sections of this page">' +
-        '<button type="button" data-p="earn" aria-pressed="true">Earnings</button>' +
-        (econ ? '<button type="button" data-p="econ" aria-pressed="false">Economy</button>' : "") +
-        (popInd ? '<button type="button" data-p="pop" aria-pressed="false">Population</button>' : "") +
-        '<button type="button" data-p="data" aria-pressed="false">Data</button></div>' +
+        tabBtns.map(function (t, i) { return '<button type="button" data-p="' + esc(t[0]) + '" aria-pressed="' + (i === 0) + '">' + esc(t[1]) + "</button>"; }).join("") + "</div>" +
       '<div id="pp-earn"><section><h2 class="section-title">Earnings over time</h2>' +
       '<div class="ctrl"><div class="seg" id="metric" role="group" aria-label="Earnings measure">' +
         '<button type="button" data-k="hourly" aria-pressed="true">Median hourly</button>' +
@@ -1294,6 +1439,7 @@
       '<p class="hint" id="relhint"></p></section></div>' +
 
       (econ ? '<div id="pp-econ" hidden>' + econ + "</div>" : "") +
+      mPanes.map(function (x) { return '<div id="pp-' + esc(x.id) + '" hidden>' + x.html + "</div>"; }).join("") +
 
       (popInd ? '<div id="pp-pop" hidden><section><h2 class="section-title">Population</h2>' +
         '<article class="card bigchart"><div class="chart-host" data-h="260" id="ch-pop"></div></article>' +
@@ -1320,6 +1466,7 @@
     mountChart($("ch-rel"), relInd);
     if (popInd) mountChart($("ch-pop"), popInd);
     if (gdpInd) { mountChart($("ch-gdp"), gdpInd); mountChart($("ch-biz"), bizInd); }
+    mCharts.forEach(function (c) { mountChart($(c[0]), c[1]); });
     $("png").addEventListener("click", function () { saveChart($("ch-earn"), earn, "Stats NZ"); });
 
     $("ptabs").addEventListener("click", function (e) {
@@ -1327,7 +1474,7 @@
       if (!b) return;
       var id = b.getAttribute("data-p");
       [].forEach.call($("ptabs").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      ["earn", "econ", "pop", "data"].forEach(function (k) { var el = $("pp-" + k); if (el) el.hidden = k !== id; });
+      tabBtns.forEach(function (t) { var el = $("pp-" + t[0]); if (el) el.hidden = t[0] !== id; });
       charts.forEach(function (f) { f(); });
     });
 
@@ -1394,8 +1541,8 @@
     Promise.all([fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json().then(retire);
-      }), profile])
-      .then(function (res) { renderRegion(res[0], res[1]); setupRange(); })
+      }), profile, loadMetrics()])
+      .then(function (res) { renderRegion(res[0], res[1], res[2]); setupRange(); })
       .catch(function (err) {
         $("rpage").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
       });
@@ -1517,10 +1664,12 @@
     }),
     // The map is optional: if it fails to load, the bars still show.
     fetch("data/nz-regions.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-    fetch("data/regional_profile.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    fetch("data/regional_profile.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    loadMetrics()
   ])
     .then(function (res) {
-      var data = res[1], geo = res[2], profile = res[3];
+      var data = res[1], geo = res[2], profile = res[3], metrics = res[4];
+      addMbie(data, metrics);
       var by = {};
       data.indicators.forEach(function (ind) { by[ind.id] = ind; });
 
@@ -1538,6 +1687,10 @@
       // when the data is there (data/regional_profile.json, and population in data.json).
       var tabs = [];
       if (profile && profile.regions && $("economy-body")) { renderEconomy(profile, $("economy-body"), geo); tabs.push(["economy", "Economy"]); }
+      if (metrics && metrics.metrics) metrics.groups.forEach(function (g) {
+        var host = ensurePane(g.id, g.blurb);
+        if (host && renderMetricGroup(metrics, g, host, geo)) tabs.push([g.id, g.title]);
+      });
       renderRegions(data.regions, $("regions-body"), geo); tabs.push(["earnings", "Earnings"]);
       if (data.population && $("population-body")) { renderPopulation(data.population, $("population-body"), geo); tabs.push(["population", "Population"]); }
       setupRegionTabs(tabs);

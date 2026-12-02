@@ -156,17 +156,17 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .ramp i { display: block; width: 26px; height: 10px; box-shadow: inset 0 0 0 1px #5b7791; }
 .rlist { display: grid; gap: 2px; }
 .rrow.on { background: #f2f7fb; }
-.rrow { position: relative; display: grid; grid-template-columns: minmax(120px, 230px) 1fr 64px; align-items: center; gap: 12px; padding: 5px 6px; border-radius: 6px; }
+.rrow { position: relative; display: grid; grid-template-columns: 270px 1fr 104px; align-items: center; gap: 12px; padding: 0 6px; min-height: 42px; border-radius: 6px; }
 .rrow:hover, .rrow:focus-within { background: #f2f7fb; }
 .rname a::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
 .rname a:focus-visible { outline: none; }
 .rname a:focus-visible::after { outline: 2px solid var(--blue); }
-.rname { font-size: 0.9rem; }
+.rname { font-size: 0.9rem; line-height: 1.25; }
 .rtrack { position: relative; height: 18px; background: #f0f0f0; border-radius: 3px; }
 .rbar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 3px; }
 .rnat { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--black); }
-.rval { font-weight: 700; text-align: right; font-size: 0.9rem; }
-.rtip { display: none; position: absolute; left: 240px; bottom: calc(100% - 2px); background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; z-index: 3; white-space: nowrap; cursor: pointer; }
+.rval { font-weight: 700; text-align: right; font-size: 0.9rem; white-space: nowrap; }
+.rtip { display: none; position: absolute; left: 280px; bottom: calc(100% - 2px); background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; z-index: 3; white-space: nowrap; cursor: pointer; }
 .rtip span, .rtip strong { display: block; }
 .rtip span { opacity: 0.75; }
 .rrow:hover .rtip, .rrow:focus-within .rtip { display: block; }
@@ -176,7 +176,7 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
   .rmap { max-width: 240px; margin: 0 auto 8px; }
 }
 @media (max-width: 600px) {
-  .rrow { grid-template-columns: 1fr 60px; row-gap: 4px; }
+  .rrow { grid-template-columns: 1fr 96px; row-gap: 4px; padding: 6px; }
   .rname { grid-column: 1 / -1; }
   .rtip { left: 6px; white-space: normal; max-width: calc(100% - 12px); }
 }
@@ -352,3 +352,8 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 
 .rptabs { margin: 20px 0 0; }
 @media (max-width: 700px) { .rptabs { display: flex; flex-wrap: wrap; } }
+
+.mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+.mblock .group-title { margin: 20px 0 4px; }
+.msum { margin: 0 0 8px; color: var(--grey); font-size: 0.9rem; }
+@media (max-width: 800px) { .mgrid { grid-template-columns: 1fr; } }
