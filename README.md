@@ -64,7 +64,6 @@ The daily job tries to download the RBNZ spreadsheets. If that fails it falls ba
 2. Keep the file names exactly as above and upload them into `data/raw/` on GitHub (same name = replaces the old file).
 3. In GitHub, go to Actions > Update data > Run workflow. The site redeploys with the new figures.
 
-If the data goes more than 10 days without updating, the site shows a "may have stopped" notice automatically.
 
 ## Header
 

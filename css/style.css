@@ -373,3 +373,11 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .totop:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
 .totop[hidden] { display: none !important; }
 @media print { .totop, .finder { display: none !important; } }
+
+.ctitle { margin: 0 0 6px; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.ctitle .csub { font-weight: 400; color: var(--grey); font-size: 0.9rem; }
+.jobpick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+.jobpick label { font-weight: 700; font-size: 0.9rem; }
+.jobpick select { font: inherit; font-size: 1rem; min-height: 44px; padding: 8px 12px; border: 1px solid var(--black); border-radius: 6px; background: var(--white); color: var(--black); max-width: 100%; }
+.jobpick select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.jobs { display: contents; }

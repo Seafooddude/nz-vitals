@@ -165,6 +165,9 @@
 
   // ---- MBIE regional metrics (data/regional_metrics.json) -------------------------------
   // The New Zealand series become ordinary indicators (ids start "m_") so they get Trends cards and their own pages.
+  var JOBS = ["unemployment", "participation", "employment", "m_underutilisation", "m_neet", "wages"];
+  var JOBS_LABEL = { unemployment: "Unemployment rate", participation: "Participation rate", employment: "Employment growth", m_underutilisation: "Underutilisation rate",
+                     m_neet: "Young people not in work or study", wages: "Wage growth" };
   var M_NATIONAL = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean", "underutilisation", "neet", "cp_bhc", "cp_ahc", "cp_hardship", "cp_severe"];
   var M_END = { June: "-06-30", March: "-03-31", August: "-08-31", December: "-12-31", "census year": "-03-31" };
 
@@ -673,6 +676,9 @@
   }
 
   // Draw now and redraw whenever the card changes width (rotation, resize) or the range changes.
+  // Every large chart carries its own title inside its box.
+  function ctitle(text, sub) { return '<h3 class="ctitle">' + esc(text) + (sub ? ' <span class="csub">' + esc(sub) + "</span>" : "") + "</h3>"; }
+
   function mountChart(host, ind) {
     var lastW = 0;
     function render(force) {
@@ -1103,6 +1109,36 @@
       $("jump").innerHTML = groups.map(function (g, i) { return '<button type="button" data-g="' + g.id + '" aria-pressed="' + (i === 0) + '">' + esc(g.title) + "</button>"; }).join("") +
         '<button type="button" data-g="all" aria-pressed="false">All</button>';
     }
+    // All the jobs measures share one card with a drop-down, so Trends is not cluttered with six separate labour charts.
+    var jobsAll = [];
+    data.indicators.forEach(function (i) { if (JOBS.indexOf(i.id) >= 0 && !i.placeholder) jobsAll.push(i); });
+    jobsAll.sort(function (a, b) { return JOBS.indexOf(a.id) - JOBS.indexOf(b.id); });
+    function addJobs(gg) {
+      var wrap = document.createElement("div");
+      wrap.className = "jobs";
+      var keys = jobsAll.map(function (i) { return i.name + " " + ((CFG[i.id] || {}).label || ""); }).join(" ").toLowerCase() + " employment jobs labour unemployment";
+      function show(ind) {
+        var card = trendCard(ind);
+        card.setAttribute("data-find", keys);
+        var pick = document.createElement("div");
+        pick.className = "jobpick";
+        pick.innerHTML = '<label for="jobsel">Unemployment and jobs</label><select id="jobsel">' + jobsAll.map(function (i) {
+          return '<option value="' + esc(i.id) + '"' + (i.id === ind.id ? " selected" : "") + ">" + esc(JOBS_LABEL[i.id] || i.name) + "</option>";
+        }).join("") + "</select>";
+        card.insertBefore(pick, card.firstChild);
+        wrap.innerHTML = "";
+        wrap.appendChild(card);
+        var host = card.querySelector(".chart-host");
+        if (host) mountChart(host, ind);
+        pick.querySelector("select").addEventListener("change", function (e) {
+          show(jobsAll.filter(function (i) { return i.id === e.target.value; })[0]);
+          $("jobsel").focus();
+        });
+      }
+      show(jobsAll[0]);
+      gg.appendChild(wrap);
+    }
+    var jobsDone = false;
     groups.forEach(function (g) {
       var sec = document.createElement("section");
       sec.className = "tgroup";
@@ -1110,6 +1146,10 @@
       sec.innerHTML = '<h3 class="group-title">' + esc(g.title) + '</h3><div class="grid"></div>';
       var gg = sec.querySelector(".grid");
       g.inds.forEach(function (ind) {
+        if (jobsAll.length > 1 && JOBS.indexOf(ind.id) >= 0) {
+          if (!jobsDone && g.inds.indexOf(jobsAll.filter(function (j) { return g.inds.indexOf(j) >= 0; })[0]) === g.inds.indexOf(ind)) { jobsDone = true; addJobs(gg); }
+          return;
+        }
         var card = trendCard(ind);
         card.setAttribute("data-find", (ind.name + " " + ((CFG[ind.id] || {}).label || "") + " " + g.title + " " + (ind.source || "")).toLowerCase());
         gg.appendChild(card);
@@ -1241,7 +1281,13 @@
     var s = ind.series, last = latest(ind), step = c.step;
     var dPrev = deltaVs(ind, s[s.length - 2], "prev"), ya = yearAgo(s), dYear = ya ? deltaVs(ind, ya, "prev") : null, cx = context(ind);
     src = src.replace(/<\/p>$/, " · Latest reading: " + esc(fmtDate(last)) + (data.updated ? " · Site data refreshed " + esc(isoToText(data.updated)) : "") + "</p>");
-    root.innerHTML = head +
+    var jobsPick = "";
+    if (JOBS.indexOf(ind.id) >= 0) {
+      jobsPick = '<div class="jobpick"><label for="jobsel">Unemployment and jobs</label><select id="jobsel">' +
+        JOBS.filter(function (j) { return data.indicators.some(function (i) { return i.id === j && !i.placeholder; }); }).map(function (j) {
+          return '<option value="' + esc(j) + '"' + (j === ind.id ? " selected" : "") + ">" + esc(JOBS_LABEL[j]) + "</option>"; }).join("") + "</select></div>";
+    }
+    root.innerHTML = head + jobsPick +
       '<div class="hero"><div class="big">' + esc(fmt(last.value, ind.unit)) + (c.suffix ? " <small>" + esc(c.suffix) + "</small>" : "") + "</div>" +
         '<div class="hero-meta">' + esc(fmtDate(last)) + (dPrev ? " · " + chgHtml(dPrev) + " " + esc(c.changeNote || "vs previous") : "") + "</div></div>" +
       '<p class="lede">' + esc(caption(ind)) + "</p>" +
@@ -1255,7 +1301,7 @@
           '<button type="button" data-y="5" aria-pressed="false">5Y</button>' +
           '<button type="button" data-y="10" aria-pressed="false">10Y</button>' +
           '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
-      '<article class="card bigchart"><div class="chart-host" data-h="340"></div></article>' +
+      '<article class="card bigchart">' + ctitle(ind.name, (ind.unit && ind.unit !== "index" ? "(" + ind.unit + ")" : "") ) + '<div class="chart-host" data-h="340"></div></article>' +
       '<div class="stats" id="stats"></div>' +
       about +
       '<section><h2 class="section-title">Data</h2><div class="data-actions"><button type="button" class="btn" id="csv">Download CSV</button>' +
@@ -1264,6 +1310,7 @@
       src + pn;
 
     mountChart(root.querySelector(".chart-host"), ind);
+    if ($("jobsel")) $("jobsel").addEventListener("change", function (e) { location.href = "indicator.html?id=" + encodeURIComponent(e.target.value); });
     $("png").addEventListener("click", function () { saveChart(root.querySelector(".chart-host"), ind, ind.source); });
 
     // Stats for the chosen time range
@@ -1451,9 +1498,9 @@
           box("Total GDP", esc(fmt(PR.gdp[gk], "NZ$m")), esc((PR.gdp[gk] / PN.gdp[gk] * 100).toFixed(1) + "% of New Zealand")) +
           box("Business units, " + byr[bk], esc(fmt(PR.businesses[bk], "units")), esc(pctText(b5) + " in 5 years (New Zealand " + pctText(b5n) + ")")) +
         "</div>" +
-        '<article class="card bigchart"><div class="chart-host" data-h="260" id="ch-gdp"></div></article>' +
+        '<article class="card bigchart">' + ctitle("GDP per person, " + name, "compared with New Zealand") + '<div class="chart-host" data-h="260" id="ch-gdp"></div></article>' +
         '<p class="hint">GDP per person, years to March, in current prices (not adjusted for inflation). Solid line: ' + esc(name) + ". Dashed line: New Zealand overall.</p>" +
-        '<article class="card bigchart"><div class="chart-host" data-h="240" id="ch-biz"></div></article>' +
+        '<article class="card bigchart">' + ctitle("Business units, " + name, "2000 = 100") + '<div class="chart-host" data-h="240" id="ch-biz"></div></article>' +
         '<p class="hint">Business units, February each year, with 2000 set to 100 so the region and New Zealand can be compared.</p>' +
         '<h3 class="group-title">Biggest industries, year to March ' + esc(prof.industryYear) + '</h3>' +
         '<table class="dtable"><thead><tr><th scope="col">Industry</th><th scope="col" class="num">Share of ' + esc(name.length > 14 ? "region" : name) + ' GDP</th><th scope="col" class="num">New Zealand</th></tr></thead><tbody>' + rowsInd + "</tbody></table>" +
@@ -1486,8 +1533,9 @@
         var ind = { id: "region_" + id, name: name + " " + m.label.toLowerCase(), unit: m.unit, fullRange: true, series: series(rv) };
         if (!isSum) ind.compare = { name: "New Zealand", series: series(m.national) };
         mCharts.push([rid, ind]);
-        return '<div class="mblock">' + title + '<p class="msum">' + esc(bits.join(" · ")) + "</p>" +
-          '<article class="card bigchart"><div class="chart-host" data-h="200" id="' + rid + '"></div></article>' +
+        return '<div class="mblock">' +
+          '<article class="card bigchart">' + ctitle(m.label, name) + '<div class="chart-host" data-h="200" id="' + rid + '"></div></article>' +
+          '<p class="msum">' + esc(bits.join(" · ")) + "</p>" +
           '<p class="hint">' + esc(m.why) + (isSum ? "" : " Dashed line: New Zealand overall.") + "</p></div>";
       }).join("");
       mPanes.push({ id: g.id, title: g.title, html: '<section><h2 class="section-title">' + esc(g.title) + "</h2>" + '<div class="mgrid">' + blocks + "</div>" +
@@ -1512,18 +1560,18 @@
           '<button type="button" data-y="5" aria-pressed="false">5Y</button>' +
           '<button type="button" data-y="10" aria-pressed="false">10Y</button>' +
           '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
-      '<article class="card bigchart"><div class="chart-host" data-h="320" id="ch-earn"></div></article>' +
+      '<article class="card bigchart">' + ctitle("Median earnings, " + name, "compared with New Zealand") + '<div class="chart-host" data-h="320" id="ch-earn"></div></article>' +
       '<p class="hint">Years to June. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall. Hover over (or tap) the chart to see the values.</p></section>" +
 
       '<section><h2 class="section-title">Compared with New Zealand</h2>' +
-      '<article class="card bigchart"><div class="chart-host" data-h="240" id="ch-rel"></div></article>' +
+      '<article class="card bigchart">' + ctitle("Earnings relative to New Zealand", name) + '<div class="chart-host" data-h="240" id="ch-rel"></div></article>' +
       '<p class="hint" id="relhint"></p></section></div>' +
 
       (econ ? '<div id="pp-econ" hidden>' + econ + "</div>" : "") +
       mPanes.map(function (x) { return '<div id="pp-' + esc(x.id) + '" hidden>' + x.html + "</div>"; }).join("") +
 
       (popInd ? '<div id="pp-pop" hidden><section><h2 class="section-title">Population</h2>' +
-        '<article class="card bigchart"><div class="chart-host" data-h="260" id="ch-pop"></div></article>' +
+        '<article class="card bigchart">' + ctitle("Population, " + name, "projections") + '<div class="chart-host" data-h="260" id="ch-pop"></div></article>' +
         '<p class="hint">' + esc(P.baseYear) + " is the base year of Stats NZ's projections (30 June). Later points are the " + esc(P.projection.toLowerCase()) +
         " scenario at five-year steps. They are projections, not forecasts.</p></section></div>" : "") +
 
@@ -1784,12 +1832,6 @@
       var when = data.updated ? isoToText(data.updated) : "–";
       $("updated").textContent = when;
       $("asof").textContent = real ? isoToText(real) : when;
-      // Warn visitors if the robot has stopped and the numbers have gone stale.
-      if (real && (Date.now() - Date.parse(real)) / 864e5 > 10) {
-        $("stale").textContent = "The newest figure on this page is from " + isoToText(real) +
-          ". Automatic updates may have stopped.";
-        $("stale").hidden = false;
-      }
       $("status").remove();
     })
     .catch(function (err) {
