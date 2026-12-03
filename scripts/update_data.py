@@ -213,8 +213,8 @@ INDICATORS = [
     _ind("spend_nx", "Net exports (share of GDP)", "%", "Quarterly", "Stats NZ, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -20, 20),
     _ind("consents_q", "Building consents for new homes (quarterly)", "units", "Quarterly", "Stats NZ, via the Reserve Bank (table M3)", "https://www.rbnz.govt.nz/statistics/m3", 500, 40000),
     _ind("migration", "Net migration (quarterly)", "people", "Quarterly", "Stats NZ, via the Reserve Bank (table M12)", "https://www.rbnz.govt.nz/statistics/m12", -60000, 100000),
-    _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", 0, 10),
-    _ind("bond10", "10-year government bond yield", "%", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", 0, 20),
+    _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
+    _ind("bond10", "10-year government bond yield", "%", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
     _ind("twi", "NZ dollar (TWI)", "index", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
 ]
 
