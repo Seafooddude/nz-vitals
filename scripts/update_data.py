@@ -37,6 +37,20 @@ B1_URL = RBNZ_BASE + "b1/hb1-daily.xlsx"         # daily exchange rates and TWI
 M_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/m/"
 M1_URL = M_BASE + "m1/hm1.xlsx"   # URL is a best guess from the B-table pattern; if it fails the copy in data/raw/ is used
 M9_URL = M_BASE + "m9/hm9.xlsx"
+M2_URL = M_BASE + "m2/hm2.xlsx"     # consumption: retail sales
+M3_URL = M_BASE + "m3/hm3.xlsx"     # investment: residential building consents
+M5_URL = M_BASE + "m5/hm5.xlsx"     # GDP, production and expenditure
+M12_URL = M_BASE + "m12/hm12.xlsx"  # population and migration
+RETAIL_VALUE_ID = "RTS06.Q.S1G.ns"          # retail trade sales, $m seasonally adjusted
+RETAIL_VOLUME_ID = "RTS06.Q.S1G.rs"         # retail trade volumes, real $m seasonally adjusted
+CONSENTS_ID = "QBLD.Q.B11N1BZR1.ns"         # residential dwelling consents, number seasonally adjusted
+NET_MIGRATION_ID = "ITM.Q.R03M04.ns"        # estimated net migration, number seasonally adjusted
+# Expenditure GDP, nominal seasonally adjusted ($m), from table M5
+GDE_GDP = "GDE.Q.EY.NS"
+GDE_C = ["GDE.Q.EC1.NS"]                                         # private consumption
+GDE_G = ["GDE.Q.EG13.NS"]                                        # government consumption
+GDE_I = ["GDE.Q.EI24.NS", "GDE.Q.EI25.NS", "GDE.Q.EI23.NS"]      # investment: residential, other fixed assets, inventories
+GDE_X, GDE_M = "GDE.Q.EX.NS", "GDE.Q.EM.NS"
 NONTRADABLES_SERIES_ID = "CPIN.Q.C.iay"       # non-tradable inflation, y/y %
 LCI_SERIES_ID = "LCI.Q.W1S0T0.iay"            # Labour Cost Index, y/y %
 UNEMPLOYMENT_SERIES_ID = "HLFS.Q.L06G001.ns"   # unemployment rate, % seasonally adjusted
@@ -48,6 +62,8 @@ BOND10_SERIES_ID = "INM.DG110.NZZCF"  # Govt bond closing yield, 10 year, %pa
 
 
 SITE = "https://nz-vitals.pages.dev/"
+MBIE_PAGES = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean",
+              "underutilisation", "neet", "cp_bhc", "cp_ahc", "cp_hardship", "cp_severe"]
 
 
 def bump_sitemap(today, indicators=(), regions=()):
@@ -69,6 +85,8 @@ def bump_sitemap(today, indicators=(), regions=()):
         if ind.get("placeholder") or not ind.get("series"):
             continue
         body += url(SITE + "indicator.html?id=" + ind["id"], ind["series"][-1]["date"], "weekly", "0.7")
+    for mid in MBIE_PAGES:   # national series built from the MBIE and Stats NZ files in data/ (see M_NATIONAL in js/app.js)
+        body += url(SITE + "indicator.html?id=m_" + mid, today, "monthly", "0.5")
     for name in regions:
         body += url(SITE + "region.html?r=" + urllib.parse.quote(name, safe=""), today, "monthly", "0.6")
     SITEMAP_FILE.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -180,13 +198,21 @@ INDICATORS = [
     _ind("participation", "Labour force participation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", 50, 80),
     _ind("employment", "Employment growth (annual)", "%", "Quarterly", "Stats NZ Household Labour Force Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", -10, 12),
     _ind("unemployment", "Unemployment rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", 0, 20),
-    _ind("cpi", "Annual CPI inflation", "%", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -5, 25),
+    _ind("cpi", "Annual CPI inflation", "%", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -15, 40),
     _ind("nontradables", "Non-tradables inflation (annual)", "%", "Quarterly", "Stats NZ, via the Reserve Bank (table M1)", "https://www.rbnz.govt.nz/statistics/m1", -5, 15),
-    _ind("houses", "House price growth (annual)", "%", "Quarterly", "BIS via FRED", "https://fred.stlouisfed.org/series/QNZN628BIS", -30, 40),
+    _ind("houses", "House price growth (annual)", "%", "Quarterly", "BIS via FRED", "https://fred.stlouisfed.org/series/QNZN628BIS", -40, 70),
     _ind("consumer_conf", "Consumer confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("business_conf", "Business confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("current_account", "Current account balance", "NZ$bn", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -20, 15),
     _ind("gini", "Income inequality (Gini coefficient)", "Gini", "Annual", "OECD Income Distribution Database", "https://data-explorer.oecd.org/", 0.1, 0.7),
+    _ind("retail_sales", "Retail sales (value)", "NZ$m", "Quarterly", "Stats NZ, via the Reserve Bank (table M2)", "https://www.rbnz.govt.nz/statistics/m2", 1000, 100000),
+    _ind("retail_volume", "Retail sales (volume)", "NZ$m", "Quarterly", "Stats NZ, via the Reserve Bank (table M2)", "https://www.rbnz.govt.nz/statistics/m2", 1000, 100000),
+    _ind("spend_c", "Household spending (share of GDP)", "%", "Quarterly", "Stats NZ, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", 30, 90),
+    _ind("spend_i", "Investment (share of GDP)", "%", "Quarterly", "Stats NZ, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", 5, 50),
+    _ind("spend_g", "Government spending (share of GDP)", "%", "Quarterly", "Stats NZ, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", 5, 40),
+    _ind("spend_nx", "Net exports (share of GDP)", "%", "Quarterly", "Stats NZ, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -20, 20),
+    _ind("consents_q", "Building consents for new homes (quarterly)", "units", "Quarterly", "Stats NZ, via the Reserve Bank (table M3)", "https://www.rbnz.govt.nz/statistics/m3", 500, 40000),
+    _ind("migration", "Net migration (quarterly)", "people", "Quarterly", "Stats NZ, via the Reserve Bank (table M12)", "https://www.rbnz.govt.nz/statistics/m12", -60000, 100000),
     _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", 0, 10),
     _ind("bond10", "10-year government bond yield", "%", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", 0, 20),
     _ind("twi", "NZ dollar (TWI)", "index", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
@@ -383,6 +409,21 @@ def rbnz_quarterly(url, env_var, series_id):
     out = []
     for d, v in rbnz_points(url, env_var, series_id):
         out.append({"date": d.date().isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(v, 2)})
+    return out
+
+
+def rbnz_share(num_ids, den_id, minus_ids=()):
+    """(sum of num_ids - sum of minus_ids) as a % of den_id, quarter by quarter, from table M5."""
+    def col(i):
+        return {d: v for d, v in rbnz_points(M5_URL, "NZV_M5_FILE", i)}
+    den = col(den_id)
+    plus = [col(i) for i in num_ids]
+    minus = [col(i) for i in minus_ids]
+    out = []
+    for d in sorted(den):
+        if all(d in c for c in plus + minus):
+            v = (sum(c[d] for c in plus) - sum(c[d] for c in minus)) / den[d] * 100
+            out.append({"date": d.date().isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(v, 2)})
     return out
 
 
@@ -627,6 +668,14 @@ def fetch_statsnz(ind_id):
 FETCHERS = {"wages": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID),
             "nontradables": lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID),
             "gini": fetch_gini,
+            "retail_sales": lambda: rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VALUE_ID),
+            "retail_volume": lambda: rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VOLUME_ID),
+            "consents_q": lambda: rbnz_quarterly(M3_URL, "NZV_M3_FILE", CONSENTS_ID),
+            "migration": lambda: rbnz_quarterly(M12_URL, "NZV_M12_FILE", NET_MIGRATION_ID),
+            "spend_c": lambda: rbnz_share(GDE_C, GDE_GDP),
+            "spend_i": lambda: rbnz_share(GDE_I, GDE_GDP),
+            "spend_g": lambda: rbnz_share(GDE_G, GDE_GDP),
+            "spend_nx": lambda: rbnz_share([GDE_X], GDE_GDP, [GDE_M]),
             "participation": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", PARTICIPATION_SERIES_ID),
             "employment": lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", EMPLOYED_YY_SERIES_ID),
             "cpi": fetch_cpi, "houses": fetch_houses, "current_account": fetch_current_account, "consumer_conf": fetch_consumer_conf, "business_conf": fetch_business_conf, "gdp": fetch_gdp, "unemployment": fetch_unemployment,

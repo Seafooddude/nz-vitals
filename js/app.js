@@ -16,6 +16,22 @@
            tip: "The Reserve Bank's policy interest rate. It sets the tone for mortgage and savings rates." },
     gdp: { label: "Real GDP", suffix: "q/q", change: "prev", changeNote: "vs prev. qtr",
            tip: "Quarterly growth in the volume of goods and services produced in New Zealand, adjusted for inflation." },
+    retail_sales: { label: "Retail sales (value)", change: "prev", changeNote: "vs prev. qtr",
+           tip: "What households spent in shops each quarter, in dollars, seasonally adjusted. It includes price rises." },
+    retail_volume: { label: "Retail sales (volume)", change: "prev", changeNote: "vs prev. qtr",
+           tip: "The quantity bought in shops each quarter after removing price changes, seasonally adjusted." },
+    spend_c: { label: "Household spending", change: "prev", changeNote: "vs prev. qtr",
+           tip: "What households spend, as a share of GDP. It is the largest part of the economy." },
+    spend_i: { label: "Investment", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Spending on housing, buildings, machinery and stock, as a share of GDP." },
+    spend_g: { label: "Government spending", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Government's own spending on goods and services (not transfers like benefits), as a share of GDP." },
+    spend_nx: { label: "Net exports", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Exports minus imports, as a share of GDP. Negative means New Zealand bought more from the world than it sold." },
+    consents_q: { label: "Building consents (quarterly)", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Consents issued for new homes each quarter, seasonally adjusted. An early signal of home building." },
+    migration: { label: "Net migration", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Arrivals minus departures of people who stay or leave for the long term, per quarter, seasonally adjusted." },
     gini: { label: "Income inequality", change: "prev", changeNote: "vs prev. year",
            tip: "The Gini coefficient of household disposable income: 0 means everyone has the same income, 1 means one household has it all. A lower number is a more equal distribution." },
     participation: { label: "Participation rate", change: "prev", changeNote: "vs prev. qtr",
@@ -63,6 +79,22 @@
           "It is the broadest measure of whether the economy is growing or shrinking. Two negative quarters in a row is a common rule of thumb for a recession. Quarterly figures jump around, so the trend matters more than any single quarter."],
     wages: ["Annual growth in the Labour Cost Index, which tracks what employers pay for the same job over time.",
             "Fast wage growth can keep inflation high, while slow growth squeezes household budgets. The Reserve Bank watches it for signs of pressure on prices."],
+    retail_sales: ["The value of retail sales each quarter, in millions of dollars and seasonally adjusted, from Stats NZ's Retail Trade Survey, republished by the Reserve Bank (table M2). It includes price rises, so it overstates real growth when prices are going up.",
+                   "Retail sales are a timely read on household spending, which is the largest part of GDP. Compare it with retail sales volume to see how much of the growth is only higher prices."],
+    retail_volume: ["The quantity of goods sold in shops each quarter, adjusted for price changes and seasonally adjusted, in millions of real dollars. From Stats NZ's Retail Trade Survey via the Reserve Bank (table M2). It starts in 2003.",
+                    "Volumes show whether households are really buying more, which is what matters for retailers' employment and for the economy's growth."],
+    spend_c: ["Private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ via the Reserve Bank (table M5). The four spending shares on this page (household spending, investment, government spending, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
+              "Household spending is more than half of the economy, so a change in how much people spend matters more than almost anything else. A falling share can mean households are saving or that other parts of the economy are growing faster."],
+    spend_i: ["Investment as a share of nominal GDP, seasonally adjusted: new homes, other buildings and structures, machinery and equipment, and changes in stocks (inventories). From the expenditure measure of GDP, via the Reserve Bank (table M5).",
+              "Investment builds future capacity and is the most volatile part of GDP. It falls sharply in downturns and recovers when interest rates fall and confidence returns."],
+    spend_g: ["Government final consumption (the cost of running public services, such as wages and supplies, not transfers like benefits) as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, via the Reserve Bank (table M5).",
+              "It shows how much of the economy is the government's own spending. Changes feed straight into growth, employment and debate about the size of the public sector."],
+    spend_nx: ["Exports of goods and services minus imports, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, via the Reserve Bank (table M5). Negative means imports exceeded exports in that quarter.",
+               "Net exports show whether the rest of the world is adding to or taking away from New Zealand's growth. A persistent deficit has to be financed by borrowing from overseas."],
+    consents_q: ["The number of consents for new homes (houses, flats, apartments and townhouses) issued each quarter, seasonally adjusted, from Stats NZ via the Reserve Bank (table M3). A consent is an approval, not a completed home. The annual figures under Housing are from MBIE.",
+                 "Consents lead construction by a year or more, so they are an early signal of housing supply and of the building industry's workload."],
+    migration: ["Estimated net migration each quarter (arrivals minus departures, counting people by how long they actually stay or are away), seasonally adjusted, from Stats NZ via the Reserve Bank (table M12). Recent quarters are provisional and are often revised.",
+                "Migration is the biggest swing factor in population growth, and so in housing demand, the labour market and spending."],
     gini: ["The Gini coefficient measures how evenly household disposable income (after tax and transfers, adjusted for household size) is spread. It runs from 0, where everyone has the same income, to 1, where one household has everything.",
            "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition (from 2012), so it is not directly comparable with older published figures."],
     participation: ["The share of the working-age population that is either employed or actively looking for work, seasonally adjusted, from the Household Labour Force Survey.",
@@ -97,10 +129,11 @@
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
   var GROUPS = [
-    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "participation", "employment", "wages", "m_underutilisation", "m_neet"] },
+    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "participation", "employment", "wages", "m_underutilisation", "m_neet", "migration"] },
+    { id: "spending", title: "Spending and trade", ids: ["retail_sales", "retail_volume", "spend_c", "spend_i", "spend_g", "spend_nx"] },
     { id: "prices", title: "Prices", ids: ["cpi", "nontradables", "houses"] },
-    { id: "housing", title: "Housing", ids: ["m_rent", "m_consents", "m_dwellings", "m_rent_aff", "m_mort_aff", "m_dep_aff"] },
-    { id: "households", title: "Households", ids: ["gini", "m_income_median", "m_income_mean"] },
+    { id: "housing", title: "Housing", ids: ["consents_q", "m_rent", "m_consents", "m_dwellings", "m_rent_aff", "m_mort_aff", "m_dep_aff"] },
+    { id: "households", title: "Households", ids: ["gini", "m_income_median", "m_income_mean", "m_cp_bhc", "m_cp_ahc", "m_cp_hardship", "m_cp_severe"] },
     { id: "confidence", title: "Confidence", ids: ["consumer_conf", "business_conf"] },
     { id: "rates", title: "Interest rates and markets", ids: ["ocr", "bond10"] },
     { id: "dollar", title: "The NZ dollar and trade", ids: ["twi", "current_account"] }
@@ -120,14 +153,35 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
+  // "Back to top" button on long pages.
+  document.addEventListener("DOMContentLoaded", function () {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "totop"; b.hidden = true; b.setAttribute("aria-label", "Back to top"); b.textContent = "↑";
+    b.addEventListener("click", function () { window.scrollTo({ top: 0 }); var m = document.getElementById("main"); if (m) { m.setAttribute("tabindex", "-1"); m.focus({ preventScroll: true }); } });
+    document.body.appendChild(b);
+    var onScroll = function () { b.hidden = window.scrollY < 900; };
+    window.addEventListener("scroll", onScroll, { passive: true });
+  });
+
   // ---- MBIE regional metrics (data/regional_metrics.json) -------------------------------
   // The New Zealand series become ordinary indicators (ids start "m_") so they get Trends cards and their own pages.
-  var M_NATIONAL = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean", "underutilisation", "neet"];
+  var M_NATIONAL = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean", "underutilisation", "neet", "cp_bhc", "cp_ahc", "cp_hardship", "cp_severe"];
   var M_END = { June: "-06-30", March: "-03-31", August: "-08-31", December: "-12-31", "census year": "-03-31" };
 
+  // Two files in the same layout (MBIE regional series, Stats NZ child poverty) are merged into one set of groups and metrics.
   function loadMetrics() {
-    return fetch("data/regional_metrics.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var get = function (f) { return fetch(f).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    return Promise.all([get("data/regional_metrics.json"), get("data/child_poverty.json")]).then(function (res) {
+      var a = res[0], b = res[1];
+      if (!a || !a.metrics) return b && b.metrics ? b : null;
+      if (b && b.metrics) {
+        Object.keys(b.metrics).forEach(function (k) { a.metrics[k] = b.metrics[k]; });
+        a.groups = a.groups.concat(b.groups);
+      }
+      return a;
+    });
   }
+  function mSource(M, g) { return { source: (g && g.source) || M.source, url: (g && g.url) || M.url, licence: (g && g.licence) || M.licence }; }
   function mPeriod(m, y) { return m.yearEnd === "census year" ? "census " + y : "year to " + m.yearEnd + " " + y; }
   function mDate(m, y) { return y + (M_END[m.yearEnd] || "-06-30"); }
 
@@ -143,7 +197,8 @@
       if (series.length < 2) return;
       CFG["m_" + id] = { label: m.label, tip: m.why };
       NOTES["m_" + id] = [m.note, m.why];
-      data.indicators.push({ id: "m_" + id, name: m.label, unit: m.unit === "dec1" ? "dec1" : m.unit, frequency: "Annual", source: M.source, url: M.url, series: series });
+      var gs = mSource(M, M.groups.filter(function (g) { return g.id === m.group; })[0]);
+      data.indicators.push({ id: "m_" + id, name: m.label, unit: m.unit, frequency: "Annual", source: gs.source, url: gs.url, series: series });
     });
   }
 
@@ -303,7 +358,7 @@
     });
     el.innerHTML = "<h3>" + esc(q.title) + (sample ? '<span class="tag">Coming soon</span>' : "") + "</h3>" +
       (sample && !html ? '<p class="soon-text">Not connected to official data yet.</p>' : html) +
-      '<p class="qnote">' + esc(q.note) + '</p><a class="qlink" href="indicator.html?id=' + esc(q.link) + '">Full history →</a>';
+      '<p class="qnote">' + esc(q.note) + '</p><a class="qlink" href="indicator.html?id=' + esc(q.link) + '" aria-label="Full history: ' + esc(q.title) + '">Full history →</a>';
     return el;
   }
 
@@ -317,7 +372,7 @@
       (ind.placeholder ? '<p class="soon-text">Not connected to official data yet.</p>'
         : '<div class="chart-host"></div><p class="summary">' + esc(caption(ind)) + "</p>") +
       '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a>" +
-        (ind.placeholder ? "" : " · Latest: " + esc(fmtDate(latest(ind))) + ' · <a href="indicator.html?id=' + encodeURIComponent(ind.id) + '">Full history →</a>' +
+        (ind.placeholder ? "" : " · Latest: " + esc(fmtDate(latest(ind))) + ' · <a href="indicator.html?id=' + encodeURIComponent(ind.id) + '" aria-label="Full history of ' + esc((CFG[ind.id] || {}).label || ind.name) + '">Full history →</a>' +
           ' · <button type="button" class="linkbtn" data-save>Save chart</button>') + "</p>";
     return el;
   }
@@ -881,7 +936,8 @@
     var ids = Object.keys(M.metrics).filter(function (k) { return M.metrics[k].group === g.id; });
     if (!ids.length) return false;
     var names = Object.keys(M.metrics[ids[0]].regions);
-    var src = ' Source: <a href="' + esc(M.url) + '">' + esc(M.source) + "</a>. " + esc(M.licence) + ". Regions are combined the same way as the earnings and population data.";
+    var gs = mSource(M, g);
+    var src = ' Source: <a href="' + esc(gs.url) + '">' + esc(gs.source) + "</a>. " + esc(gs.licence) + ". Regions are combined the same way as the earnings and population data.";
     regionView(host, geo, {
       initial: ids[0],
       group: g.title + " measure",
@@ -1044,7 +1100,6 @@
 
     if ($("jump")) {
       $("jump").className = "seg jumpseg";
-      $("jump").setAttribute("role", "group");
       $("jump").innerHTML = groups.map(function (g, i) { return '<button type="button" data-g="' + g.id + '" aria-pressed="' + (i === 0) + '">' + esc(g.title) + "</button>"; }).join("") +
         '<button type="button" data-g="all" aria-pressed="false">All</button>';
     }
@@ -1056,6 +1111,7 @@
       var gg = sec.querySelector(".grid");
       g.inds.forEach(function (ind) {
         var card = trendCard(ind);
+        card.setAttribute("data-find", (ind.name + " " + ((CFG[ind.id] || {}).label || "") + " " + g.title + " " + (ind.source || "")).toLowerCase());
         gg.appendChild(card);
         var host = card.querySelector(".chart-host");
         if (host) {
@@ -1075,9 +1131,34 @@
       };
       $("jump").addEventListener("click", function (e) {
         var b = e.target.closest("button[data-g]");
-        if (b) showGroup(b.getAttribute("data-g"));
+        if (b) { if ($("find")) { $("find").value = ""; applyFind(); } showGroup(b.getAttribute("data-g")); }
       });
       showTrendGroup = showGroup;
+
+      // A search box: type part of a name (rent, migration, hardship) and only the matching charts stay.
+      var box = document.createElement("div");
+      box.className = "finder";
+      box.innerHTML = '<label for="find">Find an indicator</label><input id="find" type="search" placeholder="for example rent, wages or migration" autocomplete="off">' +
+        '<p class="found" id="found" role="status" aria-live="polite"></p>';
+      $("jump").parentNode.insertBefore(box, $("jump"));
+      var applyFind = function () {
+        var q = $("find").value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), n = 0;
+        [].forEach.call(grid.querySelectorAll(".card[data-find]"), function (card) {
+          var hit = words.every(function (w) { return card.getAttribute("data-find").indexOf(w) >= 0; });
+          card.hidden = !!q && !hit;
+          if (q && hit) n++;
+        });
+        if (q) {
+          [].forEach.call($("jump").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", "false"); });
+          [].forEach.call(grid.querySelectorAll(".tgroup"), function (sec) { sec.hidden = !sec.querySelector(".card:not([hidden])"); });
+          $("found").textContent = n ? n + (n === 1 ? " indicator matches" : " indicators match") : "Nothing matches. Try a shorter word.";
+          charts.forEach(function (f) { f(); });
+        } else {
+          $("found").textContent = "";
+          showGroup(groups[0].id);
+        }
+      };
+      $("find").addEventListener("input", applyFind);
     }
   }
 
@@ -1410,8 +1491,8 @@
           '<p class="hint">' + esc(m.why) + (isSum ? "" : " Dashed line: New Zealand overall.") + "</p></div>";
       }).join("");
       mPanes.push({ id: g.id, title: g.title, html: '<section><h2 class="section-title">' + esc(g.title) + "</h2>" + '<div class="mgrid">' + blocks + "</div>" +
-        '<p class="source">Source: <a href="' + esc(M.url) + '">' + esc(M.source) + "</a>. " + esc(M.licence) + ". " +
-        (/\//.test(name) ? "This region combines more than one regional council, so averages are weighted by population. " : "") + "</p></section>" });
+        '<p class="source">Source: <a href="' + esc(mSource(M, g).url) + '">' + esc(mSource(M, g).source) + "</a>. " + esc(mSource(M, g).licence) + ". " +
+        (g.id !== "children" && /\//.test(name) ? "This region combines more than one regional council, so averages are weighted by population. " : "") + "</p></section>" });
     });
     var tabBtns = [["earn", "Earnings"]].concat(econ ? [["econ", "Economy"]] : [])
       .concat(mPanes.map(function (x) { return [x.id, x.title]; })).concat(popInd ? [["pop", "Population"]] : []).concat([["data", "Data"]]);

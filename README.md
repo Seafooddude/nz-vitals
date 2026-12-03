@@ -229,3 +229,15 @@ The metric list, units and plain-English notes live in `METRICS` at the top of t
 Add its id to `M_NATIONAL` in `js/app.js` to put the New Zealand series under Trends as well (and to a group in `GROUPS`).
 Rules: counts are summed across the councils in a region, rates and averages are population-weighted, and a region is blank for a year if any of its councils has no figure.
 The affordability indices are published by the Ministry of Housing and Urban Development: the notes say higher means more affordable, so check that against their definition when you next refresh.
+
+### Reserve Bank tables M2, M3, M5 and M12
+
+`update_data.py` also reads RBNZ tables M2 (retail sales), M3 (building consents), M5 (GDP, expenditure side) and M12 (population and migration). Like M1 and M9 the download URLs are best guesses and the Reserve Bank blocks bots, so keep fresh copies of `hm2.xlsx`, `hm3.xlsx`, `hm5.xlsx` and `hm12.xlsx` in `data/raw/` and replace them each quarter. M5 gives the spending shares of GDP (private consumption, government consumption, investment as residential plus other fixed assets plus inventories, and exports minus imports, each divided by nominal GDP).
+
+### Child poverty (`data/child_poverty.json`)
+
+Download the two CSV files from Stats NZ's yearly "Child poverty statistics" release (national, and regional/ethnic group/disability), save them over `data/raw/child_poverty_national.csv` and `data/raw/child_poverty_regional.csv`, and run `python scripts/build_child_poverty.py`. The ethnic group and disability breakdowns are in the regional file but are not shown yet.
+
+### Accessibility and ease of use
+
+Checked with axe-core (WCAG 2.1 AA and best-practice rules) on every page at desktop and phone widths, with no violations. Features: skip link, keyboard-operable charts (arrow keys) and map, visible focus outlines, buttons and links at least 44px tall on touch screens, no text below 12.8px, a "Find an indicator" search box above the Trends charts, a "Back to top" button, descriptive link names for screen readers ("Full history of ..."), and a data table under each chart on the indicator pages. Not done yet: a dark colour scheme.

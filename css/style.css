@@ -60,17 +60,17 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .status { color: var(--grey); margin: 24px 0; }
 .notice { border: 1px solid var(--blue); color: var(--blue); border-radius: 8px; padding: 10px 14px; margin: 24px 0 0; font-size: 0.9rem; }
 
-.tag { display: inline-block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--grey); color: var(--grey); padding: 1px 6px; border-radius: 3px; margin-left: 8px; vertical-align: middle; font-weight: 400; }
+.tag { display: inline-block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--grey); color: var(--grey); padding: 1px 6px; border-radius: 3px; margin-left: 8px; vertical-align: middle; font-weight: 400; }
 
 /* Key indicator tiles */
 .tiles { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; background: var(--white); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 /* Hairlines are drawn per tile (not as a grey gap), so a short last row stays white */
 .tile { display: flex; flex-direction: column; min-height: 140px; background: var(--white); padding: 14px 16px; box-shadow: inset 1px 1px 0 var(--line); margin: -1px 0 0 -1px; } /* each tile draws its own top/left line; the outer edge is clipped */
-.label { display: inline-block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); border-bottom: 1px dotted var(--grey); cursor: help; }
+.label { display: inline-block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); border-bottom: 1px dotted var(--grey); cursor: help; }
 .tile-value { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; margin-top: 2px; }
 .tile-top { min-height: 2.5rem; }   /* room for a two-line label, so values line up across each row */
 .tile-value small { font-size: 0.8rem; font-weight: 400; color: var(--grey); letter-spacing: 0; }
-.tile-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 0.75rem; color: var(--grey); }
+.tile-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 0.8rem; color: var(--grey); }
 /* Changes: green up, red down (the direction, not a judgement of good or bad) */
 :root { --up: #1a7f37; --down: #c62828; }
 .chg { font-weight: 700; color: var(--grey); white-space: nowrap; }
@@ -102,7 +102,7 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .card { border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; scroll-margin-top: 16px; }
 .card h2 { margin: 0 0 10px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .summary { font-size: 0.9rem; margin: 10px 0 8px; }
-.source { font-size: 0.75rem; color: var(--grey); margin: 0; }
+.source { font-size: 0.8rem; color: var(--grey); margin: 0; }
 
 .chart-host { position: relative; min-height: 200px; }
 .chart { display: block; max-width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
@@ -120,7 +120,7 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .chart .hdot { fill: var(--blue); stroke: var(--white); stroke-width: 2; }
 .chart text { font-family: inherit; font-size: 12px; fill: var(--grey); }
 
-.tip { position: absolute; display: none; pointer-events: none; background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.3; padding: 5px 9px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, -100%); z-index: 2; }
+.tip { position: absolute; display: none; pointer-events: none; background: var(--black); color: var(--white); font-size: 0.8rem; line-height: 1.3; padding: 5px 9px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, -100%); z-index: 2; }
 .tip.on { display: block; }
 .tip.below { transform: translate(-50%, 0); }
 .tip span { display: block; opacity: 0.75; }
@@ -147,11 +147,11 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .rpath.on { stroke: var(--black); stroke-width: 2; }
 .rpath:focus-visible { stroke: var(--black); stroke-width: 2.5; }
 .rmap:has(.rpath.on) .rpath:not(.on) { opacity: 0.55; }
-.maptip { display: none; position: absolute; background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; white-space: nowrap; cursor: pointer; transform: translate(-50%, -100%); z-index: 3; }
+.maptip { display: none; position: absolute; background: var(--black); color: var(--white); font-size: 0.8rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; white-space: nowrap; cursor: pointer; transform: translate(-50%, -100%); z-index: 3; }
 .maptip.on { display: block; }
 .maptip span, .maptip strong { display: block; }
 .maptip span { opacity: 0.75; }
-.rlegend { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 0.75rem; color: var(--grey); }
+.rlegend { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 0.8rem; color: var(--grey); }
 .ramp { display: inline-flex; }
 .ramp i { display: block; width: 26px; height: 10px; box-shadow: inset 0 0 0 1px #5b7791; }
 .rlist { display: grid; gap: 2px; }
@@ -166,7 +166,7 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .rbar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 3px; }
 .rnat { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--black); }
 .rval { font-weight: 700; text-align: right; font-size: 0.9rem; white-space: nowrap; }
-.rtip { display: none; position: absolute; left: 280px; bottom: calc(100% - 2px); background: var(--black); color: var(--white); font-size: 0.75rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; z-index: 3; white-space: nowrap; cursor: pointer; }
+.rtip { display: none; position: absolute; left: 280px; bottom: calc(100% - 2px); background: var(--black); color: var(--white); font-size: 0.8rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; z-index: 3; white-space: nowrap; cursor: pointer; }
 .rtip span, .rtip strong { display: block; }
 .rtip span { opacity: 0.75; }
 .rrow:hover .rtip, .rrow:focus-within .rtip { display: block; }
@@ -207,9 +207,9 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
      js/menu.js adds the button; the links open as a dropdown. Without JavaScript the nav simply wraps onto a second row. */
   .topbar-inner { justify-content: space-between; gap: 4px 10px; padding-top: 8px; padding-bottom: 8px; }
   .brand { order: 1; gap: 8px; margin-right: auto; }
-  .logo { width: 28px; height: 28px; font-size: 0.7rem; }
+  .logo { width: 28px; height: 28px; font-size: 0.8rem; }
   .brand-name { font-size: 1.15rem; line-height: 1.1; }
-  .asof { order: 2; width: auto; margin: 0; font-size: 0.75rem; line-height: 1.2; text-align: right; white-space: nowrap; }
+  .asof { order: 2; width: auto; margin: 0; font-size: 0.8rem; line-height: 1.2; text-align: right; white-space: nowrap; }
   .menu-btn { order: 3; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -8px; padding: 0; background: none; border: 0; border-radius: 6px; color: var(--black); cursor: pointer; }
   .menu-btn:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
   .nav { order: 4; flex: 0 0 100%; margin: 0; gap: 2px 14px; }
@@ -244,7 +244,7 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 .stat .label { cursor: default; border-bottom: 0; }
 .stat b { display: block; font-size: 1.25rem; margin-top: 2px; letter-spacing: -0.02em; }
-.stat small { display: block; font-size: 0.75rem; color: var(--grey); }
+.stat small { display: block; font-size: 0.8rem; color: var(--grey); }
 .about-ind p { max-width: 720px; margin: 0 0 8px; }
 .data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .btn { font: inherit; font-size: 0.85rem; background: var(--white); color: var(--black); border: 1px solid var(--black); border-radius: 6px; padding: 6px 14px; cursor: pointer; }
@@ -252,7 +252,7 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .btn:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .dtable { width: 100%; max-width: 720px; border-collapse: collapse; font-size: 0.9rem; }
 .dtable th, .dtable td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.dtable th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); font-weight: 400; }
+.dtable th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); font-weight: 400; }
 .dtable .num { text-align: right; }
 .pn { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 28px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
 .pn a { text-decoration: none; padding: 6px 0; }
@@ -269,7 +269,7 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 
 /* Second comparison line and its legend (region pages) */
 .chart .line2 { fill: none; stroke: #8a8a8a; stroke-width: 1.75; stroke-dasharray: 5 3; stroke-linejoin: round; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0 0 40px; font-size: 0.75rem; color: var(--grey); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0 0 40px; font-size: 0.8rem; color: var(--grey); }
 .legend .lg { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--blue); margin-right: 6px; vertical-align: middle; }
 .legend .lg.b { border-top: 2px dashed #8a8a8a; }
 
@@ -288,10 +288,10 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 /* A note under a chart card needs some air */
 .card.bigchart + .hint { margin-top: 10px; }
 
-@media (max-width: 480px) { .dtable { font-size: 0.8rem; } .dtable th, .dtable td { padding: 6px 3px; } .dtable th { letter-spacing: 0.02em; font-size: 0.65rem; } }
+@media (max-width: 480px) { .dtable { font-size: 0.8rem; } .dtable th, .dtable td { padding: 6px 3px; } .dtable th { letter-spacing: 0.02em; font-size: 0.8rem; } }
 
 /* Context notes, recession bands, chart saving */
-.tile-note { margin-top: 2px; font-size: 0.72rem; color: var(--grey); font-style: italic; }
+.tile-note { margin-top: 2px; font-size: 0.8rem; color: var(--grey); font-style: italic; }
 .context { margin: -8px 0 16px; color: var(--grey); font-size: 0.9rem; max-width: 760px; }
 .chart .rec { fill: #000; fill-opacity: 0.06; }
 .linkbtn { font: inherit; font-size: inherit; color: var(--blue); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
@@ -357,3 +357,19 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .mblock .group-title { margin: 20px 0 4px; }
 .msum { margin: 0 0 8px; color: var(--grey); font-size: 0.9rem; }
 @media (max-width: 800px) { .mgrid { grid-template-columns: 1fr; } }
+
+/* ---- Easier to use: bigger touch targets, find box, back to top ---- */
+@media (pointer: coarse), (max-width: 600px) {
+  .seg button, .btn, .jumpseg button { min-height: 44px; }
+  .crumb a, .pager a, .site-footer a, .source a, .qlink { display: inline-block; padding: 10px 0; }
+  .nav a { min-height: 44px; }
+}
+.finder { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
+.finder label { font-weight: 700; font-size: 0.9rem; }
+.finder input { font: inherit; font-size: 1rem; padding: 9px 12px; min-height: 44px; border: 1px solid var(--black); border-radius: 6px; width: min(100%, 320px); background: var(--white); color: var(--black); }
+.finder input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.finder .found { font-size: 0.9rem; color: var(--grey); margin: 0; }
+.totop { position: fixed; right: 16px; bottom: 16px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--white); background: var(--blue); color: var(--white); font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); z-index: 20; }
+.totop:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+.totop[hidden] { display: none !important; }
+@media print { .totop, .finder { display: none !important; } }
