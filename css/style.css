@@ -338,14 +338,15 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 @media print { .rels { border-color: #999; } .rel { break-inside: avoid; } }
 
 /* Trends category tabs (replaces the old row of jump links) */
-.jumpseg { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; margin-bottom: 14px; }
-.jumpseg button { flex: 0 1 auto; }
+.jumpseg { display: flex; flex-wrap: wrap; width: 100%; gap: 1px; background: var(--black); margin-bottom: 14px; }
+.jumpseg button { flex: 1 1 auto; text-align: center; }
+.jumpseg button + button { border-left: 0; }
 #rtabs { margin-bottom: 14px; }
 [hidden] { display: none !important; }
 
 /* Phones: segmented switches wrap onto more than one row as separate buttons instead of running off the screen */
 @media (max-width: 600px) {
-  .seg, .jumpseg { display: flex; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; width: auto; max-width: 100%; }
+  .seg, .jumpseg { display: flex; flex-wrap: wrap; gap: 6px; background: none; border: 0; border-radius: 0; overflow: visible; width: auto; max-width: 100%; }
   .seg button { border: 1px solid var(--black); border-radius: 6px; flex: 0 1 auto; }
   .seg button + button { border-left: 1px solid var(--black); }
 }
@@ -407,3 +408,13 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 
 .tilehint { margin: -4px 0 10px; }
 .rels + .hint, .rels + p { margin-top: 12px; }
+
+/* Stock-chart style extras: range change line, high/low markers, drag-to-measure */
+.rchg { margin: 0 0 6px; font-size: 0.85rem; color: var(--grey); }
+.rchg span { margin-right: 4px; }
+.rchg strong { color: var(--black); font-size: 0.95rem; margin-right: 6px; }
+.chart .hlm { fill: var(--white); stroke: var(--blue); stroke-width: 2; }
+.chart .hlt { font-size: 0.8rem; fill: var(--black); paint-order: stroke; stroke: var(--white); stroke-width: 3px; stroke-linejoin: round; }
+.chart .sel { fill: var(--blue); fill-opacity: 0.12; stroke: var(--blue); stroke-opacity: 0.5; }
+.chart { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.chart:focus:not(:focus-visible) { outline: none; }

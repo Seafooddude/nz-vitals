@@ -556,6 +556,16 @@
     return out;
   }
 
+  // Change between two points of a series, worded the same way as the tiles (pp for percent series, % otherwise).
+  function spanChange(ind, a, b) {
+    var diff = b.value - a.value, abs = Math.abs(diff), sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
+    if (ind.unit === "%") return sign + Number(abs.toFixed(2)) + " pp";
+    if (ind.unit === "NZ$bn") return sign + "NZ$" + abs.toFixed(2) + "bn";
+    if (ind.unit === "Gini") return sign + abs.toFixed(3);
+    if (a.value > 0 && b.value > 0) return sign + (abs / a.value * 100).toFixed(1) + "%";
+    return sign + fmt(abs, ind.unit);
+  }
+
   function drawChart(host, ind) {
     var cfg = CFG[ind.id] || {}, step = cfg.step;
     var s = windowed(ind, step);
@@ -628,12 +638,33 @@
              '<text x="' + x.toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + a + '">' + esc(k.text) + "</text>";
     }).join("");
 
-    host.innerHTML =
+    // High and low of the visible range, marked on the line (like a stock chart).
+    var marks = "";
+    if (s.length >= 8 && W >= 300) {
+      var iHi = vals.indexOf(Math.max.apply(null, vals)), iLo = vals.indexOf(Math.min.apply(null, vals));
+      [[iHi, true], [iLo, false]].forEach(function (m) {
+        var k = m[0];
+        if (k === s.length - 1 || (!m[1] && iLo === iHi)) return;
+        var a = xs[k] < L + 26 ? "start" : xs[k] > W - R - 26 ? "end" : "middle", up = m[1];
+        marks += '<circle class="hlm" cx="' + xs[k].toFixed(1) + '" cy="' + ys[k].toFixed(1) + '" r="4"/>' +
+          '<text class="hlt" x="' + xs[k].toFixed(1) + '" y="' + (up ? ys[k] - 9 : ys[k] + 17).toFixed(1) + '" text-anchor="' + a + '">' + esc((up ? "High " : "Low ") + fmt(vals[k], ind.unit)) + "</text>";
+      });
+    }
+    var rchg = "";
+    if (s.length > 2 && H >= 200) {
+      var yrs = (t[t.length - 1] - t[0]) / 31557600000;
+      rchg = '<p class="rchg"><span>Change over this range</span> <strong>' + esc(spanChange(ind, s[0], s[s.length - 1])) + "</strong> " +
+        esc(fmt(s[0].value, ind.unit)) + " (" + esc(fmtDate(s[0])) + ") → " + esc(fmt(s[s.length - 1].value, ind.unit)) + " (" + esc(fmtDate(s[s.length - 1])) + ")" +
+        (yrs >= 1 ? ", " + (yrs < 9.5 ? yrs.toFixed(1).replace(/\.0$/, "") : Math.round(yrs)) + " years" : "") + "</p>";
+    }
+
+    host.innerHTML = rchg +
       '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(ind.name) + " trend chart. " + esc(caption(ind)) + ' Use the arrow keys to read each value.">' +
       rec + grid + band + zero + ref +
       '<line class="axis" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '"/>' + xt +
       (d2 ? '<path class="line2" d="' + d2 + '"/>' : "") +
-      '<path class="line" d="' + d + '"/>' + dots +
+      '<path class="line" d="' + d + '"/>' + dots + marks +
+      '<rect class="sel" y="' + T + '" height="' + (H - T - B) + '" visibility="hidden"/>' +
       '<line class="hline" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/>' +
       '<circle class="hdot" r="5" visibility="hidden"/>' +
       '</svg><div class="tip" role="status"></div>' +
@@ -661,13 +692,38 @@
     function hide() {
       hl.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden"); tip.className = "tip";
     }
-    svg.addEventListener("pointermove", move);
-    svg.addEventListener("pointerdown", move);
-    svg.addEventListener("pointerleave", hide);
+    // Press and drag across the chart to measure the change between two dates.
+    var sel = svg.querySelector(".sel"), dragA = null;
+    function nearest(e) {
+      var r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * (W / r.width), k = 0, best = Infinity;
+      xs.forEach(function (x, j) { var dist = Math.abs(x - mx); if (dist < best) { best = dist; k = j; } });
+      return k;
+    }
+    function measure(a, b) {
+      var lo2 = Math.min(a, b), hi2 = Math.max(a, b);
+      sel.setAttribute("x", xs[lo2]); sel.setAttribute("width", xs[hi2] - xs[lo2]); sel.setAttribute("visibility", "visible");
+      hl.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden");
+      tip.innerHTML = "<strong>" + esc(spanChange(ind, s[lo2], s[hi2])) + "</strong><span>" + esc(fmt(s[lo2].value, ind.unit)) + " → " + esc(fmt(s[hi2].value, ind.unit)) + "</span><span>" + esc(fmtDate(s[lo2])) + " to " + esc(fmtDate(s[hi2])) + "</span>";
+      tip.style.left = Math.min(Math.max((xs[lo2] + xs[hi2]) / 2, 70), W - 70) + "px";
+      tip.style.top = (T + 6) + "px";
+      tip.className = "tip on below";
+    }
+    svg.addEventListener("pointermove", function (e) {
+      if (dragA !== null) { var k = nearest(e); if (k !== dragA) { measure(dragA, k); return; } sel.setAttribute("visibility", "hidden"); }
+      move(e);
+    });
+    svg.addEventListener("pointerdown", function (e) {
+      dragA = nearest(e); sel.setAttribute("visibility", "hidden");
+      try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+      move(e);
+    });
+    svg.addEventListener("pointerup", function () { dragA = null; });
+    svg.addEventListener("pointercancel", function () { dragA = null; });
+    svg.addEventListener("pointerleave", function () { if (dragA === null) { sel.setAttribute("visibility", "hidden"); hide(); } });
     // Keyboard: Tab to the chart, then use the arrow keys to step through the points.
     svg.setAttribute("tabindex", "0");
     svg.addEventListener("focus", function () { show(cur); });
-    svg.addEventListener("blur", hide);
+    svg.addEventListener("blur", function () { sel.setAttribute("visibility", "hidden"); hide(); });
     svg.addEventListener("keydown", function (e) {
       var st = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 :
                e.key === "Home" ? -s.length : e.key === "End" ? s.length : 0;
