@@ -1359,7 +1359,7 @@
       (cx ? '<p class="context">' + esc(cx.sentence) + "</p>" : "") +
       (upcoming(ind.id).length ? '<p class="context">Next release: ' + esc(releaseWhen(upcoming(ind.id)[0])) +
         (inDays(upcoming(ind.id)[0]) ? " (" + esc(inDays(upcoming(ind.id)[0])) + ")" : "") + " · " + esc(upcoming(ind.id)[0].name) + ".</p>" : "") +
-      '<div class="trend-bar"><p class="hint">Hover over (or tap) the chart to see the values. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>' +
+      '<div class="trend-bar"><p class="hint">Hover over (or tap) the chart to see the values, or drag across it to measure the change between two dates. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>' +
         '<div class="seg" id="range" role="group" aria-label="Chart time range">' +
           '<button type="button" data-y="1" aria-pressed="false">1Y</button>' +
           '<button type="button" data-y="3" aria-pressed="false">3Y</button>' +
@@ -1628,7 +1628,7 @@
           '<button type="button" data-y="10" aria-pressed="false">10Y</button>' +
           '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
       '<article class="card bigchart">' + ctitle("Median earnings, " + name, "compared with New Zealand") + '<div class="chart-host" data-h="320" id="ch-earn"></div></article>' + csrc("Stats NZ, earnings by region", R.url) +
-      '<p class="hint">Years to June. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall. Hover over (or tap) the chart to see the values.</p></section>" +
+      '<p class="hint">Years to June. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall. Hover over (or tap) the chart to see the values, or drag across it to measure the change between two dates.</p></section>" +
 
       '<section><h2 class="section-title">Compared with New Zealand</h2>' +
       '<article class="card bigchart">' + ctitle("Earnings relative to New Zealand", name) + '<div class="chart-host" data-h="240" id="ch-rel"></div></article>' + csrc("Stats NZ, earnings by region", R.url) +

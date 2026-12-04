@@ -10,7 +10,7 @@ Design rules:
 - Always overwrite the full series (sources revise past values).
 
 Testing without the network: set NZV_B2_FILE / NZV_B1_FILE to downloaded copies
-of hb2-daily-close.xlsx / hb1-daily.xlsx.
+of hb2-daily-close.xlsx / hb1-monthly.xlsx (NZV_B2M_FILE for hb2-monthly-close.xlsx).
 """
 import csv
 import io
@@ -32,7 +32,8 @@ SITEMAP_FILE = ROOT / "sitemap.xml"
 # RBNZ statistical tables. Licence: free to copy and adapt, with attribution.
 RBNZ_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/"
 B2_URL = RBNZ_BASE + "b2/hb2-daily-close.xlsx"   # daily wholesale interest rates
-B1_URL = RBNZ_BASE + "b1/hb1-daily.xlsx"         # daily exchange rates and TWI
+B1_URL = RBNZ_BASE + "b1/hb1-monthly.xlsx"       # monthly exchange rates and TWI
+B2M_URL = RBNZ_BASE + "b2/hb2-monthly-close.xlsx"  # monthly wholesale interest rates (10-year bond)
 # Tables M1 (prices) and M9 (labour market) are quarterly. They are republished Stats NZ figures (CPI, Labour Cost Index, Household Labour Force Survey).
 M_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/m/"
 M1_URL = M_BASE + "m1/hm1.xlsx"   # URL is a best guess from the B-table pattern; if it fails the copy in data/raw/ is used
@@ -57,8 +58,8 @@ UNEMPLOYMENT_SERIES_ID = "HLFS.Q.L06G001.ns"   # unemployment rate, % seasonally
 PARTICIPATION_SERIES_ID = "HLFS.Q.L05G001.ns"  # labour force participation rate, % seasonally adjusted
 EMPLOYED_YY_SERIES_ID = "HLFS.Q.L01G001.nay"   # employed people, y/y %
 OCR_SERIES_ID = "INM.DP1.N"      # Official Cash Rate (OCR), %pa
-TWI_SERIES_ID = "EXRT.DS41.NZB17"  # Trade-weighted index, 17 currency basket
-BOND10_SERIES_ID = "INM.DG110.NZZCF"  # Govt bond closing yield, 10 year, %pa
+TWI_SERIES_ID = "EXRT.MS41.NZB17"  # Trade-weighted index (nominal), 17 currency basket, monthly
+BOND10_SERIES_ID = "INM.MG110.NZZCF"  # Govt bond yield, 10 year, %pa, monthly
 
 
 SITE = "https://nz-vitals.pages.dev/"
@@ -214,8 +215,8 @@ INDICATORS = [
     _ind("consents_q", "Building consents for new homes (quarterly)", "units", "Quarterly", "Stats NZ, via the Reserve Bank (table M3)", "https://www.rbnz.govt.nz/statistics/m3", 500, 40000),
     _ind("migration", "Net migration (quarterly)", "people", "Quarterly", "Stats NZ, via the Reserve Bank (table M12)", "https://www.rbnz.govt.nz/statistics/m12", -60000, 100000),
     _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
-    _ind("bond10", "10-year government bond yield", "%", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
-    _ind("twi", "NZ dollar (TWI)", "index", "Daily", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
+    _ind("bond10", "10-year government bond yield", "%", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
+    _ind("twi", "NZ dollar (TWI)", "index", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
 ]
 
 
@@ -400,8 +401,7 @@ def month_ends(points, months=HIST_M):
     chosen = list(last_of_month.values())[-months:]
     if chosen[-1][0] != points[-1][0]:
         chosen.append(points[-1])
-    return [{"date": d.date().isoformat(), "value": v} for d, v in chosen]
-
+    return [{"date": d.date().isoformat(), "label": d.strftime("%b %Y"), "value": v} for d, v in chosen]
 
 
 def rbnz_quarterly(url, env_var, series_id):
@@ -433,7 +433,7 @@ def fetch_twi():
 
 
 def fetch_bond10():
-    return month_ends(rbnz_series(B2_URL, "NZV_B2_FILE", BOND10_SERIES_ID, "bond10", alt_bond10))
+    return month_ends(rbnz_series(B2M_URL, "NZV_B2M_FILE", BOND10_SERIES_ID, "bond10", alt_bond10))
 
 
 # ---- GDP growth and unemployment: OECD series distributed by FRED (St. Louis Fed) ----

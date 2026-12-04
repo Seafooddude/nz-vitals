@@ -60,7 +60,7 @@ the Actions log and the script just moves to the next source, so it is safe, but
 The daily job tries to download the RBNZ spreadsheets. If that fails it falls back to the copies in `data/raw/`
 (the script prints a WARNING and carries on, so the run still goes green). To refresh them by hand:
 
-1. Download `hb2-daily-close.xlsx` (table B2) and `hb1-daily.xlsx` (table B1) from https://www.rbnz.govt.nz/statistics
+1. Download the **monthly** files `hb2-monthly-close.xlsx` (table B2, 10-year bond) and `hb1-monthly.xlsx` (table B1, TWI) from https://www.rbnz.govt.nz/statistics. `hb2-daily-close.xlsx` stays in `data/raw/` only as a backup for the OCR, which normally comes from the BIS, so it does not need refreshing
 2. Keep the file names exactly as above and upload them into `data/raw/` on GitHub (same name = replaces the old file).
 3. In GitHub, go to Actions > Update data > Run workflow. The site redeploys with the new figures.
 
