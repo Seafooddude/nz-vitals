@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "placeholder": false,
   "indicators": [
     {
@@ -24190,2737 +24190,3419 @@
       "id": "bond10",
       "name": "10-year government bond yield",
       "unit": "%",
-      "frequency": "Daily",
+      "frequency": "Monthly",
       "source": "Reserve Bank of New Zealand",
       "url": "https://www.rbnz.govt.nz/statistics/b2",
       "series": [
         {
           "date": "1970-01-31",
+          "label": "Jan 1970",
           "value": 5.54
         },
         {
           "date": "1970-02-28",
+          "label": "Feb 1970",
           "value": 5.53
         },
         {
           "date": "1970-03-31",
+          "label": "Mar 1970",
           "value": 5.54
         },
         {
           "date": "1970-04-30",
+          "label": "Apr 1970",
           "value": 5.55
         },
         {
           "date": "1970-05-31",
+          "label": "May 1970",
           "value": 5.53
         },
         {
           "date": "1970-06-30",
+          "label": "Jun 1970",
           "value": 5.5
         },
         {
           "date": "1970-07-31",
+          "label": "Jul 1970",
           "value": 5.47
         },
         {
           "date": "1970-08-31",
+          "label": "Aug 1970",
           "value": 5.47
         },
         {
           "date": "1970-09-30",
+          "label": "Sep 1970",
           "value": 5.49
         },
         {
           "date": "1970-10-31",
+          "label": "Oct 1970",
           "value": 5.49
         },
         {
           "date": "1970-11-30",
+          "label": "Nov 1970",
           "value": 5.49
         },
         {
           "date": "1970-12-31",
+          "label": "Dec 1970",
           "value": 5.49
         },
         {
           "date": "1971-01-31",
+          "label": "Jan 1971",
           "value": 5.51
         },
         {
           "date": "1971-02-28",
+          "label": "Feb 1971",
           "value": 5.51
         },
         {
           "date": "1971-03-31",
+          "label": "Mar 1971",
           "value": 5.51
         },
         {
           "date": "1971-04-30",
+          "label": "Apr 1971",
           "value": 5.51
         },
         {
           "date": "1971-05-31",
+          "label": "May 1971",
           "value": 5.51
         },
         {
           "date": "1971-06-30",
+          "label": "Jun 1971",
           "value": 5.51
         },
         {
           "date": "1971-07-31",
+          "label": "Jul 1971",
           "value": 5.52
         },
         {
           "date": "1971-08-31",
+          "label": "Aug 1971",
           "value": 5.53
         },
         {
           "date": "1971-09-30",
+          "label": "Sep 1971",
           "value": 5.52
         },
         {
           "date": "1971-10-31",
+          "label": "Oct 1971",
           "value": 5.52
         },
         {
           "date": "1971-11-30",
+          "label": "Nov 1971",
           "value": 5.52
         },
         {
           "date": "1971-12-31",
+          "label": "Dec 1971",
           "value": 5.53
         },
         {
           "date": "1972-01-31",
+          "label": "Jan 1972",
           "value": 5.53
         },
         {
           "date": "1972-02-29",
+          "label": "Feb 1972",
           "value": 5.53
         },
         {
           "date": "1972-03-31",
+          "label": "Mar 1972",
           "value": 5.53
         },
         {
           "date": "1972-04-30",
+          "label": "Apr 1972",
           "value": 5.53
         },
         {
           "date": "1972-05-31",
+          "label": "May 1972",
           "value": 5.52
         },
         {
           "date": "1972-06-30",
+          "label": "Jun 1972",
           "value": 5.52
         },
         {
           "date": "1972-07-31",
+          "label": "Jul 1972",
           "value": 5.45
         },
         {
           "date": "1972-08-31",
+          "label": "Aug 1972",
           "value": 5.54
         },
         {
           "date": "1972-09-30",
+          "label": "Sep 1972",
           "value": 5.54
         },
         {
           "date": "1972-10-31",
+          "label": "Oct 1972",
           "value": 5.52
         },
         {
           "date": "1972-11-30",
+          "label": "Nov 1972",
           "value": 5.53
         },
         {
           "date": "1972-12-31",
+          "label": "Dec 1972",
           "value": 5.54
         },
         {
           "date": "1973-01-31",
+          "label": "Jan 1973",
           "value": 5.54
         },
         {
           "date": "1973-02-28",
+          "label": "Feb 1973",
           "value": 5.53
         },
         {
           "date": "1973-03-31",
+          "label": "Mar 1973",
           "value": 5.55
         },
         {
           "date": "1973-04-30",
+          "label": "Apr 1973",
           "value": 5.55
         },
         {
           "date": "1973-05-31",
+          "label": "May 1973",
           "value": 5.55
         },
         {
           "date": "1973-06-30",
+          "label": "Jun 1973",
           "value": 5.66
         },
         {
           "date": "1973-07-31",
+          "label": "Jul 1973",
           "value": 5.99
         },
         {
           "date": "1973-08-31",
+          "label": "Aug 1973",
           "value": 6.01
         },
         {
           "date": "1973-09-30",
+          "label": "Sep 1973",
           "value": 6.03
         },
         {
           "date": "1973-10-31",
+          "label": "Oct 1973",
           "value": 6.02
         },
         {
           "date": "1973-11-30",
+          "label": "Nov 1973",
           "value": 6.05
         },
         {
           "date": "1973-12-31",
+          "label": "Dec 1973",
           "value": 6.08
         },
         {
           "date": "1974-01-31",
+          "label": "Jan 1974",
           "value": 6.06
         },
         {
           "date": "1974-02-28",
+          "label": "Feb 1974",
           "value": 6.04
         },
         {
           "date": "1974-03-31",
+          "label": "Mar 1974",
           "value": 6.04
         },
         {
           "date": "1974-04-30",
+          "label": "Apr 1974",
           "value": 6.05
         },
         {
           "date": "1974-05-31",
+          "label": "May 1974",
           "value": 6.05
         },
         {
           "date": "1974-06-30",
+          "label": "Jun 1974",
           "value": 6.14
         },
         {
           "date": "1974-07-31",
+          "label": "Jul 1974",
           "value": 6.12
         },
         {
           "date": "1974-08-31",
+          "label": "Aug 1974",
           "value": 6.09
         },
         {
           "date": "1974-09-30",
+          "label": "Sep 1974",
           "value": 6.08
         },
         {
           "date": "1974-10-31",
+          "label": "Oct 1974",
           "value": 6.1
         },
         {
           "date": "1974-11-30",
+          "label": "Nov 1974",
           "value": 6.11
         },
         {
           "date": "1974-12-31",
+          "label": "Dec 1974",
           "value": 6.11
         },
         {
           "date": "1975-01-31",
+          "label": "Jan 1975",
           "value": 6.11
         },
         {
           "date": "1975-02-28",
+          "label": "Feb 1975",
           "value": 6.11
         },
         {
           "date": "1975-03-31",
+          "label": "Mar 1975",
           "value": 6.1
         },
         {
           "date": "1975-04-30",
+          "label": "Apr 1975",
           "value": 6.1
         },
         {
           "date": "1975-05-31",
+          "label": "May 1975",
           "value": 6.1
         },
         {
           "date": "1975-06-30",
+          "label": "Jun 1975",
           "value": 6.11
         },
         {
           "date": "1975-07-31",
+          "label": "Jul 1975",
           "value": 6.1
         },
         {
           "date": "1975-08-31",
+          "label": "Aug 1975",
           "value": 6.63
         },
         {
           "date": "1975-09-30",
+          "label": "Sep 1975",
           "value": 6.63
         },
         {
           "date": "1975-10-31",
+          "label": "Oct 1975",
           "value": 6.63
         },
         {
           "date": "1975-11-30",
+          "label": "Nov 1975",
           "value": 6.64
         },
         {
           "date": "1975-12-31",
+          "label": "Dec 1975",
           "value": 6.66
         },
         {
           "date": "1976-01-31",
+          "label": "Jan 1976",
           "value": 6.92
         },
         {
           "date": "1976-02-29",
+          "label": "Feb 1976",
           "value": 6.92
         },
         {
           "date": "1976-03-31",
+          "label": "Mar 1976",
           "value": 8.6
         },
         {
           "date": "1976-04-30",
+          "label": "Apr 1976",
           "value": 8.6
         },
         {
           "date": "1976-05-31",
+          "label": "May 1976",
           "value": 8.6
         },
         {
           "date": "1976-06-30",
+          "label": "Jun 1976",
           "value": 8.6
         },
         {
           "date": "1976-07-31",
+          "label": "Jul 1976",
           "value": 8.58
         },
         {
           "date": "1976-08-31",
+          "label": "Aug 1976",
           "value": 8.58
         },
         {
           "date": "1976-09-30",
+          "label": "Sep 1976",
           "value": 8.58
         },
         {
           "date": "1976-10-31",
+          "label": "Oct 1976",
           "value": 8.72
         },
         {
           "date": "1976-11-30",
+          "label": "Nov 1976",
           "value": 8.7
         },
         {
           "date": "1976-12-31",
+          "label": "Dec 1976",
           "value": 8.7
         },
         {
           "date": "1977-01-31",
+          "label": "Jan 1977",
           "value": 8.7
         },
         {
           "date": "1977-02-28",
+          "label": "Feb 1977",
           "value": 8.7
         },
         {
           "date": "1977-03-31",
+          "label": "Mar 1977",
           "value": 8.71
         },
         {
           "date": "1977-04-30",
+          "label": "Apr 1977",
           "value": 8.71
         },
         {
           "date": "1977-05-31",
+          "label": "May 1977",
           "value": 8.71
         },
         {
           "date": "1977-06-30",
+          "label": "Jun 1977",
           "value": 8.53
         },
         {
           "date": "1977-07-31",
+          "label": "Jul 1977",
           "value": 8.53
         },
         {
           "date": "1977-08-31",
+          "label": "Aug 1977",
           "value": 9.98
         },
         {
           "date": "1977-09-30",
+          "label": "Sep 1977",
           "value": 10.05
         },
         {
           "date": "1977-10-31",
+          "label": "Oct 1977",
           "value": 10.33
         },
         {
           "date": "1977-11-30",
+          "label": "Nov 1977",
           "value": 9.92
         },
         {
           "date": "1977-12-31",
+          "label": "Dec 1977",
           "value": 10.0
         },
         {
           "date": "1978-01-31",
+          "label": "Jan 1978",
           "value": 10.0
         },
         {
           "date": "1978-02-28",
+          "label": "Feb 1978",
           "value": 9.98
         },
         {
           "date": "1978-03-31",
+          "label": "Mar 1978",
           "value": 10.0
         },
         {
           "date": "1978-04-30",
+          "label": "Apr 1978",
           "value": 9.99
         },
         {
           "date": "1978-05-31",
+          "label": "May 1978",
           "value": 9.99
         },
         {
           "date": "1978-06-30",
+          "label": "Jun 1978",
           "value": 9.99
         },
         {
           "date": "1978-07-31",
+          "label": "Jul 1978",
           "value": 9.79
         },
         {
           "date": "1978-08-31",
+          "label": "Aug 1978",
           "value": 9.99
         },
         {
           "date": "1978-09-30",
+          "label": "Sep 1978",
           "value": 9.97
         },
         {
           "date": "1978-10-31",
+          "label": "Oct 1978",
           "value": 10.01
         },
         {
           "date": "1978-11-30",
+          "label": "Nov 1978",
           "value": 10.02
         },
         {
           "date": "1978-12-31",
+          "label": "Dec 1978",
           "value": 10.02
         },
         {
           "date": "1979-01-31",
+          "label": "Jan 1979",
           "value": 10.1
         },
         {
           "date": "1979-02-28",
+          "label": "Feb 1979",
           "value": 10.05
         },
         {
           "date": "1979-03-31",
+          "label": "Mar 1979",
           "value": 10.02
         },
         {
           "date": "1979-04-30",
+          "label": "Apr 1979",
           "value": 12.64
         },
         {
           "date": "1979-05-31",
+          "label": "May 1979",
           "value": 12.95
         },
         {
           "date": "1979-06-30",
+          "label": "Jun 1979",
           "value": 12.64
         },
         {
           "date": "1979-07-31",
+          "label": "Jul 1979",
           "value": 12.08
         },
         {
           "date": "1979-08-31",
+          "label": "Aug 1979",
           "value": 12.35
         },
         {
           "date": "1979-10-31",
+          "label": "Oct 1979",
           "value": 13.0
         },
         {
           "date": "1979-11-30",
+          "label": "Nov 1979",
           "value": 12.96
         },
         {
           "date": "1979-12-31",
+          "label": "Dec 1979",
           "value": 12.98
         },
         {
           "date": "1980-01-31",
+          "label": "Jan 1980",
           "value": 13.44
         },
         {
           "date": "1980-02-29",
+          "label": "Feb 1980",
           "value": 13.45
         },
         {
           "date": "1980-03-31",
+          "label": "Mar 1980",
           "value": 13.57
         },
         {
           "date": "1980-04-30",
+          "label": "Apr 1980",
           "value": 13.47
         },
         {
           "date": "1980-05-31",
+          "label": "May 1980",
           "value": 13.44
         },
         {
           "date": "1980-06-30",
+          "label": "Jun 1980",
           "value": 13.49
         },
         {
           "date": "1980-07-31",
+          "label": "Jul 1980",
           "value": 13.4
         },
         {
           "date": "1980-08-31",
+          "label": "Aug 1980",
           "value": 13.25
         },
         {
           "date": "1980-09-30",
+          "label": "Sep 1980",
           "value": 12.98
         },
         {
           "date": "1980-10-31",
+          "label": "Oct 1980",
           "value": 12.96
         },
         {
           "date": "1980-11-30",
+          "label": "Nov 1980",
           "value": 12.96
         },
         {
           "date": "1980-12-31",
+          "label": "Dec 1980",
           "value": 12.99
         },
         {
           "date": "1981-01-31",
+          "label": "Jan 1981",
           "value": 12.81
         },
         {
           "date": "1981-02-28",
+          "label": "Feb 1981",
           "value": 12.97
         },
         {
           "date": "1981-03-31",
+          "label": "Mar 1981",
           "value": 12.88
         },
         {
           "date": "1981-04-30",
+          "label": "Apr 1981",
           "value": 12.85
         },
         {
           "date": "1981-05-31",
+          "label": "May 1981",
           "value": 12.85
         },
         {
           "date": "1981-06-30",
+          "label": "Jun 1981",
           "value": 12.9
         },
         {
           "date": "1981-07-31",
+          "label": "Jul 1981",
           "value": 12.9
         },
         {
           "date": "1981-08-31",
+          "label": "Aug 1981",
           "value": 13.02
         },
         {
           "date": "1981-09-30",
+          "label": "Sep 1981",
           "value": 12.77
         },
         {
           "date": "1981-10-31",
+          "label": "Oct 1981",
           "value": 12.57
         },
         {
           "date": "1981-11-30",
+          "label": "Nov 1981",
           "value": 12.92
         },
         {
           "date": "1981-12-31",
+          "label": "Dec 1981",
           "value": 12.55
         },
         {
           "date": "1982-01-31",
+          "label": "Jan 1982",
           "value": 12.78
         },
         {
           "date": "1982-02-28",
+          "label": "Feb 1982",
           "value": 12.78
         },
         {
           "date": "1982-03-31",
+          "label": "Mar 1982",
           "value": 12.98
         },
         {
           "date": "1982-04-30",
+          "label": "Apr 1982",
           "value": 12.92
         },
         {
           "date": "1982-05-31",
+          "label": "May 1982",
           "value": 12.97
         },
         {
           "date": "1982-06-30",
+          "label": "Jun 1982",
           "value": 12.99
         },
         {
           "date": "1982-07-31",
+          "label": "Jul 1982",
           "value": 12.97
         },
         {
           "date": "1982-08-31",
+          "label": "Aug 1982",
           "value": 12.73
         },
         {
           "date": "1982-09-30",
+          "label": "Sep 1982",
           "value": 12.94
         },
         {
           "date": "1982-10-31",
+          "label": "Oct 1982",
           "value": 12.82
         },
         {
           "date": "1982-11-30",
+          "label": "Nov 1982",
           "value": 13.0
         },
         {
           "date": "1982-12-31",
+          "label": "Dec 1982",
           "value": 12.84
         },
         {
           "date": "1983-01-31",
+          "label": "Jan 1983",
           "value": 12.77
         },
         {
           "date": "1983-02-28",
+          "label": "Feb 1983",
           "value": 12.95
         },
         {
           "date": "1983-03-31",
+          "label": "Mar 1983",
           "value": 12.69
         },
         {
           "date": "1983-04-30",
+          "label": "Apr 1983",
           "value": 13.95
         },
         {
           "date": "1983-05-31",
+          "label": "May 1983",
           "value": 14.0
         },
         {
           "date": "1983-06-30",
+          "label": "Jun 1983",
           "value": 13.59
         },
         {
           "date": "1983-07-31",
+          "label": "Jul 1983",
           "value": 14.02
         },
         {
           "date": "1983-08-31",
+          "label": "Aug 1983",
           "value": 10.41
         },
         {
           "date": "1983-09-30",
+          "label": "Sep 1983",
           "value": 10.13
         },
         {
           "date": "1983-10-31",
+          "label": "Oct 1983",
           "value": 10.57
         },
         {
           "date": "1983-11-30",
+          "label": "Nov 1983",
           "value": 10.61
         },
         {
           "date": "1983-12-31",
+          "label": "Dec 1983",
           "value": 10.5
         },
         {
           "date": "1984-01-31",
+          "label": "Jan 1984",
           "value": 10.84
         },
         {
           "date": "1984-02-29",
+          "label": "Feb 1984",
           "value": 11.53
         },
         {
           "date": "1984-03-31",
+          "label": "Mar 1984",
           "value": 10.44
         },
         {
           "date": "1984-04-30",
+          "label": "Apr 1984",
           "value": 8.91
         },
         {
           "date": "1984-05-31",
+          "label": "May 1984",
           "value": 8.55
         },
         {
           "date": "1984-06-30",
+          "label": "Jun 1984",
           "value": 10.06
         },
         {
           "date": "1984-07-31",
+          "label": "Jul 1984",
           "value": 10.25
         },
         {
           "date": "1984-08-31",
+          "label": "Aug 1984",
           "value": 15.03
         },
         {
           "date": "1984-09-30",
+          "label": "Sep 1984",
           "value": 15.31
         },
         {
           "date": "1984-10-31",
+          "label": "Oct 1984",
           "value": 16.65
         },
         {
           "date": "1984-11-30",
+          "label": "Nov 1984",
           "value": 16.9
         },
         {
           "date": "1984-12-31",
+          "label": "Dec 1984",
           "value": 16.85
         },
         {
           "date": "1985-01-31",
+          "label": "Jan 1985",
           "value": 17.1
         },
         {
           "date": "1985-02-28",
+          "label": "Feb 1985",
           "value": 17.35
         },
         {
           "date": "1985-03-31",
+          "label": "Mar 1985",
           "value": 17.43
         },
         {
           "date": "1985-04-30",
+          "label": "Apr 1985",
           "value": 17.73
         },
         {
           "date": "1985-05-31",
+          "label": "May 1985",
           "value": 18.71
         },
         {
           "date": "1985-06-30",
+          "label": "Jun 1985",
           "value": 17.24
         },
         {
           "date": "1985-07-31",
+          "label": "Jul 1985",
           "value": 17.3
         },
         {
           "date": "1985-08-31",
+          "label": "Aug 1985",
           "value": 17.83
         },
         {
           "date": "1985-09-30",
+          "label": "Sep 1985",
           "value": 18.27
         },
         {
           "date": "1985-10-31",
+          "label": "Oct 1985",
           "value": 18.62
         },
         {
           "date": "1985-11-30",
+          "label": "Nov 1985",
           "value": 17.38
         },
         {
           "date": "1985-12-31",
+          "label": "Dec 1985",
           "value": 16.93
         },
         {
           "date": "1986-01-31",
+          "label": "Jan 1986",
           "value": 17.98
         },
         {
           "date": "1986-02-28",
+          "label": "Feb 1986",
           "value": 18.48
         },
         {
           "date": "1986-03-31",
+          "label": "Mar 1986",
           "value": 17.87
         },
         {
           "date": "1986-04-30",
+          "label": "Apr 1986",
           "value": 17.64
         },
         {
           "date": "1986-05-31",
+          "label": "May 1986",
           "value": 15.65
         },
         {
           "date": "1986-06-30",
+          "label": "Jun 1986",
           "value": 15.07
         },
         {
           "date": "1986-07-31",
+          "label": "Jul 1986",
           "value": 15.94
         },
         {
           "date": "1986-08-31",
+          "label": "Aug 1986",
           "value": 16.07
         },
         {
           "date": "1986-09-30",
+          "label": "Sep 1986",
           "value": 15.64
         },
         {
           "date": "1986-10-31",
+          "label": "Oct 1986",
           "value": 15.25
         },
         {
           "date": "1986-11-30",
+          "label": "Nov 1986",
           "value": 15.58
         },
         {
           "date": "1986-12-31",
+          "label": "Dec 1986",
           "value": 16.2
         },
         {
           "date": "1987-01-31",
+          "label": "Jan 1987",
           "value": 16.0
         },
         {
           "date": "1987-02-28",
+          "label": "Feb 1987",
           "value": 16.44
         },
         {
           "date": "1987-03-31",
+          "label": "Mar 1987",
           "value": 16.76
         },
         {
           "date": "1987-04-30",
+          "label": "Apr 1987",
           "value": 16.0
         },
         {
           "date": "1987-05-31",
+          "label": "May 1987",
           "value": 15.7
         },
         {
           "date": "1987-06-30",
+          "label": "Jun 1987",
           "value": 15.49
         },
         {
           "date": "1987-07-31",
+          "label": "Jul 1987",
           "value": 15.58
         },
         {
           "date": "1987-08-31",
+          "label": "Aug 1987",
           "value": 15.65
         },
         {
           "date": "1987-09-30",
+          "label": "Sep 1987",
           "value": 15.67
         },
         {
           "date": "1987-10-31",
+          "label": "Oct 1987",
           "value": 15.65
         },
         {
           "date": "1987-11-30",
+          "label": "Nov 1987",
           "value": 15.17
         },
         {
           "date": "1987-12-31",
+          "label": "Dec 1987",
           "value": 14.41
         },
         {
           "date": "1988-01-31",
+          "label": "Jan 1988",
           "value": 14.13
         },
         {
           "date": "1988-02-29",
+          "label": "Feb 1988",
           "value": 13.66
         },
         {
           "date": "1988-03-31",
+          "label": "Mar 1988",
           "value": 13.05
         },
         {
           "date": "1988-04-30",
+          "label": "Apr 1988",
           "value": 12.95
         },
         {
           "date": "1988-05-31",
+          "label": "May 1988",
           "value": 12.78
         },
         {
           "date": "1988-06-30",
+          "label": "Jun 1988",
           "value": 12.81
         },
         {
           "date": "1988-07-31",
+          "label": "Jul 1988",
           "value": 12.69
         },
         {
           "date": "1988-08-31",
+          "label": "Aug 1988",
           "value": 12.74
         },
         {
           "date": "1988-09-30",
+          "label": "Sep 1988",
           "value": 12.76
         },
         {
           "date": "1988-10-31",
+          "label": "Oct 1988",
           "value": 12.82
         },
         {
           "date": "1988-11-30",
+          "label": "Nov 1988",
           "value": 13.2
         },
         {
           "date": "1988-12-31",
+          "label": "Dec 1988",
           "value": 13.8
         },
         {
           "date": "1989-01-31",
+          "label": "Jan 1989",
           "value": 13.38
         },
         {
           "date": "1989-02-28",
+          "label": "Feb 1989",
           "value": 13.1
         },
         {
           "date": "1989-03-31",
+          "label": "Mar 1989",
           "value": 13.23
         },
         {
           "date": "1989-04-30",
+          "label": "Apr 1989",
           "value": 13.3
         },
         {
           "date": "1989-05-31",
+          "label": "May 1989",
           "value": 13.22
         },
         {
           "date": "1989-06-30",
+          "label": "Jun 1989",
           "value": 13.1
         },
         {
           "date": "1989-07-31",
+          "label": "Jul 1989",
           "value": 12.95
         },
         {
           "date": "1989-08-31",
+          "label": "Aug 1989",
           "value": 12.23
         },
         {
           "date": "1989-09-30",
+          "label": "Sep 1989",
           "value": 12.23
         },
         {
           "date": "1989-10-31",
+          "label": "Oct 1989",
           "value": 12.46
         },
         {
           "date": "1989-11-30",
+          "label": "Nov 1989",
           "value": 12.31
         },
         {
           "date": "1989-12-31",
+          "label": "Dec 1989",
           "value": 12.44
         },
         {
           "date": "1990-01-31",
+          "label": "Jan 1990",
           "value": 12.26
         },
         {
           "date": "1990-02-28",
+          "label": "Feb 1990",
           "value": 12.1
         },
         {
           "date": "1990-03-31",
+          "label": "Mar 1990",
           "value": 12.21
         },
         {
           "date": "1990-04-30",
+          "label": "Apr 1990",
           "value": 12.38
         },
         {
           "date": "1990-05-31",
+          "label": "May 1990",
           "value": 12.34
         },
         {
           "date": "1990-06-30",
+          "label": "Jun 1990",
           "value": 12.16
         },
         {
           "date": "1990-07-31",
+          "label": "Jul 1990",
           "value": 12.08
         },
         {
           "date": "1990-08-31",
+          "label": "Aug 1990",
           "value": 12.71
         },
         {
           "date": "1990-09-30",
+          "label": "Sep 1990",
           "value": 12.87
         },
         {
           "date": "1990-10-31",
+          "label": "Oct 1990",
           "value": 12.92
         },
         {
           "date": "1990-11-30",
+          "label": "Nov 1990",
           "value": 12.96
         },
         {
           "date": "1990-12-31",
+          "label": "Dec 1990",
           "value": 12.35
         },
         {
           "date": "1991-01-31",
+          "label": "Jan 1991",
           "value": 12.14
         },
         {
           "date": "1991-02-28",
+          "label": "Feb 1991",
           "value": 11.46
         },
         {
           "date": "1991-03-31",
+          "label": "Mar 1991",
           "value": 11.29
         },
         {
           "date": "1991-04-30",
+          "label": "Apr 1991",
           "value": 10.79
         },
         {
           "date": "1991-05-31",
+          "label": "May 1991",
           "value": 9.99
         },
         {
           "date": "1991-06-30",
+          "label": "Jun 1991",
           "value": 9.8
         },
         {
           "date": "1991-07-31",
+          "label": "Jul 1991",
           "value": 9.76
         },
         {
           "date": "1991-08-31",
+          "label": "Aug 1991",
           "value": 9.93
         },
         {
           "date": "1991-09-30",
+          "label": "Sep 1991",
           "value": 9.44
         },
         {
           "date": "1991-10-31",
+          "label": "Oct 1991",
           "value": 8.89
         },
         {
           "date": "1991-11-30",
+          "label": "Nov 1991",
           "value": 8.86
         },
         {
           "date": "1991-12-31",
+          "label": "Dec 1991",
           "value": 8.97
         },
         {
           "date": "1992-01-31",
+          "label": "Jan 1992",
           "value": 8.98
         },
         {
           "date": "1992-02-29",
+          "label": "Feb 1992",
           "value": 9.32
         },
         {
           "date": "1992-03-31",
+          "label": "Mar 1992",
           "value": 9.06
         },
         {
           "date": "1992-04-30",
+          "label": "Apr 1992",
           "value": 8.96
         },
         {
           "date": "1992-05-31",
+          "label": "May 1992",
           "value": 8.78
         },
         {
           "date": "1992-06-30",
+          "label": "Jun 1992",
           "value": 8.61
         },
         {
           "date": "1992-07-31",
+          "label": "Jul 1992",
           "value": 7.97
         },
         {
           "date": "1992-08-31",
+          "label": "Aug 1992",
           "value": 7.87
         },
         {
           "date": "1992-09-30",
+          "label": "Sep 1992",
           "value": 7.93
         },
         {
           "date": "1992-10-31",
+          "label": "Oct 1992",
           "value": 7.83
         },
         {
           "date": "1992-11-30",
+          "label": "Nov 1992",
           "value": 7.69
         },
         {
           "date": "1992-12-31",
+          "label": "Dec 1992",
           "value": 7.82
         },
         {
           "date": "1993-01-31",
+          "label": "Jan 1993",
           "value": 7.86
         },
         {
           "date": "1993-02-28",
+          "label": "Feb 1993",
           "value": 7.79
         },
         {
           "date": "1993-03-31",
+          "label": "Mar 1993",
           "value": 7.45
         },
         {
           "date": "1993-04-30",
+          "label": "Apr 1993",
           "value": 7.32
         },
         {
           "date": "1993-05-31",
+          "label": "May 1993",
           "value": 7.27
         },
         {
           "date": "1993-06-30",
+          "label": "Jun 1993",
           "value": 7.33
         },
         {
           "date": "1993-07-31",
+          "label": "Jul 1993",
           "value": 6.94
         },
         {
           "date": "1993-08-31",
+          "label": "Aug 1993",
           "value": 6.55
         },
         {
           "date": "1993-09-30",
+          "label": "Sep 1993",
           "value": 6.27
         },
         {
           "date": "1993-10-31",
+          "label": "Oct 1993",
           "value": 6.12
         },
         {
           "date": "1993-11-30",
+          "label": "Nov 1993",
           "value": 6.23
         },
         {
           "date": "1993-12-31",
+          "label": "Dec 1993",
           "value": 6.08
         },
         {
           "date": "1994-01-31",
+          "label": "Jan 1994",
           "value": 5.69
         },
         {
           "date": "1994-02-28",
+          "label": "Feb 1994",
           "value": 5.81
         },
         {
           "date": "1994-03-31",
+          "label": "Mar 1994",
           "value": 6.29
         },
         {
           "date": "1994-04-30",
+          "label": "Apr 1994",
           "value": 7.01
         },
         {
           "date": "1994-05-31",
+          "label": "May 1994",
           "value": 7.19
         },
         {
           "date": "1994-06-30",
+          "label": "Jun 1994",
           "value": 7.48
         },
         {
           "date": "1994-07-31",
+          "label": "Jul 1994",
           "value": 8.09
         },
         {
           "date": "1994-08-31",
+          "label": "Aug 1994",
           "value": 8.2
         },
         {
           "date": "1994-09-30",
+          "label": "Sep 1994",
           "value": 9.05
         },
         {
           "date": "1994-10-31",
+          "label": "Oct 1994",
           "value": 8.99
         },
         {
           "date": "1994-11-30",
+          "label": "Nov 1994",
           "value": 9.09
         },
         {
           "date": "1994-12-31",
+          "label": "Dec 1994",
           "value": 8.68
         },
         {
           "date": "1995-01-31",
+          "label": "Jan 1995",
           "value": 8.59
         },
         {
           "date": "1995-02-28",
+          "label": "Feb 1995",
           "value": 8.58
         },
         {
           "date": "1995-03-31",
+          "label": "Mar 1995",
           "value": 8.38
         },
         {
           "date": "1995-04-30",
+          "label": "Apr 1995",
           "value": 7.87
         },
         {
           "date": "1995-05-31",
+          "label": "May 1995",
           "value": 7.44
         },
         {
           "date": "1995-06-30",
+          "label": "Jun 1995",
           "value": 7.48
         },
         {
           "date": "1995-07-31",
+          "label": "Jul 1995",
           "value": 7.61
         },
         {
           "date": "1995-08-31",
+          "label": "Aug 1995",
           "value": 7.94
         },
         {
           "date": "1995-09-30",
+          "label": "Sep 1995",
           "value": 7.78
         },
         {
           "date": "1995-10-31",
+          "label": "Oct 1995",
           "value": 7.32
         },
         {
           "date": "1995-11-30",
+          "label": "Nov 1995",
           "value": 7.17
         },
         {
           "date": "1995-12-31",
+          "label": "Dec 1995",
           "value": 7.19
         },
         {
           "date": "1996-01-31",
+          "label": "Jan 1996",
           "value": 7.06
         },
         {
           "date": "1996-02-29",
+          "label": "Feb 1996",
           "value": 7.22
         },
         {
           "date": "1996-03-31",
+          "label": "Mar 1996",
           "value": 7.82
         },
         {
           "date": "1996-04-30",
+          "label": "Apr 1996",
           "value": 8.25
         },
         {
           "date": "1996-05-31",
+          "label": "May 1996",
           "value": 8.52
         },
         {
           "date": "1996-06-30",
+          "label": "Jun 1996",
           "value": 8.83
         },
         {
           "date": "1996-07-31",
+          "label": "Jul 1996",
           "value": 8.55
         },
         {
           "date": "1996-08-31",
+          "label": "Aug 1996",
           "value": 8.17
         },
         {
           "date": "1996-09-30",
+          "label": "Sep 1996",
           "value": 8.29
         },
         {
           "date": "1996-10-31",
+          "label": "Oct 1996",
           "value": 7.64
         },
         {
           "date": "1996-11-30",
+          "label": "Nov 1996",
           "value": 7.16
         },
         {
           "date": "1996-12-31",
+          "label": "Dec 1996",
           "value": 7.22
         },
         {
           "date": "1997-01-31",
+          "label": "Jan 1997",
           "value": 7.34
         },
         {
           "date": "1997-02-28",
+          "label": "Feb 1997",
           "value": 7.34
         },
         {
           "date": "1997-03-31",
+          "label": "Mar 1997",
           "value": 7.78
         },
         {
           "date": "1997-04-30",
+          "label": "Apr 1997",
           "value": 8.1
         },
         {
           "date": "1997-05-31",
+          "label": "May 1997",
           "value": 7.62
         },
         {
           "date": "1997-06-30",
+          "label": "Jun 1997",
           "value": 7.13
         },
         {
           "date": "1997-07-31",
+          "label": "Jul 1997",
           "value": 6.81
         },
         {
           "date": "1997-08-31",
+          "label": "Aug 1997",
           "value": 7.05
         },
         {
           "date": "1997-09-30",
+          "label": "Sep 1997",
           "value": 6.88
         },
         {
           "date": "1997-10-31",
+          "label": "Oct 1997",
           "value": 6.64
         },
         {
           "date": "1997-11-30",
+          "label": "Nov 1997",
           "value": 6.65
         },
         {
           "date": "1997-12-31",
+          "label": "Dec 1997",
           "value": 6.96
         },
         {
           "date": "1998-01-31",
+          "label": "Jan 1998",
           "value": 6.74
         },
         {
           "date": "1998-02-28",
+          "label": "Feb 1998",
           "value": 6.83
         },
         {
           "date": "1998-03-31",
+          "label": "Mar 1998",
           "value": 6.93
         },
         {
           "date": "1998-04-30",
+          "label": "Apr 1998",
           "value": 6.82
         },
         {
           "date": "1998-05-31",
+          "label": "May 1998",
           "value": 6.66
         },
         {
           "date": "1998-06-30",
+          "label": "Jun 1998",
           "value": 6.6
         },
         {
           "date": "1998-07-31",
+          "label": "Jul 1998",
           "value": 6.25
         },
         {
           "date": "1998-08-31",
+          "label": "Aug 1998",
           "value": 6.17
         },
         {
           "date": "1998-09-30",
+          "label": "Sep 1998",
           "value": 6.02
         },
         {
           "date": "1998-10-31",
+          "label": "Oct 1998",
           "value": 5.46
         },
         {
           "date": "1998-11-30",
+          "label": "Nov 1998",
           "value": 5.59
         },
         {
           "date": "1998-12-31",
+          "label": "Dec 1998",
           "value": 5.38
         },
         {
           "date": "1999-01-31",
+          "label": "Jan 1999",
           "value": 5.53
         },
         {
           "date": "1999-02-28",
+          "label": "Feb 1999",
           "value": 5.62
         },
         {
           "date": "1999-03-31",
+          "label": "Mar 1999",
           "value": 5.84
         },
         {
           "date": "1999-04-30",
+          "label": "Apr 1999",
           "value": 5.7
         },
         {
           "date": "1999-05-31",
+          "label": "May 1999",
           "value": 6.12
         },
         {
           "date": "1999-06-30",
+          "label": "Jun 1999",
           "value": 6.51
         },
         {
           "date": "1999-07-31",
+          "label": "Jul 1999",
           "value": 6.54
         },
         {
           "date": "1999-08-31",
+          "label": "Aug 1999",
           "value": 6.88
         },
         {
           "date": "1999-09-30",
+          "label": "Sep 1999",
           "value": 6.91
         },
         {
           "date": "1999-10-31",
+          "label": "Oct 1999",
           "value": 7.11
         },
         {
           "date": "1999-11-30",
+          "label": "Nov 1999",
           "value": 7.02
         },
         {
           "date": "1999-12-31",
+          "label": "Dec 1999",
           "value": 7.17
         },
         {
           "date": "2000-01-31",
+          "label": "Jan 2000",
           "value": 7.48
         },
         {
           "date": "2000-02-29",
+          "label": "Feb 2000",
           "value": 7.31
         },
         {
           "date": "2000-03-31",
+          "label": "Mar 2000",
           "value": 7.06
         },
         {
           "date": "2000-04-30",
+          "label": "Apr 2000",
           "value": 6.84
         },
         {
           "date": "2000-05-31",
+          "label": "May 2000",
           "value": 7.1
         },
         {
           "date": "2000-06-30",
+          "label": "Jun 2000",
           "value": 6.85
         },
         {
           "date": "2000-07-31",
+          "label": "Jul 2000",
           "value": 6.73
         },
         {
           "date": "2000-08-31",
+          "label": "Aug 2000",
           "value": 6.68
         },
         {
           "date": "2000-09-30",
+          "label": "Sep 2000",
           "value": 6.74
         },
         {
           "date": "2000-10-31",
+          "label": "Oct 2000",
           "value": 6.7
         },
         {
           "date": "2000-11-30",
+          "label": "Nov 2000",
           "value": 6.59
         },
         {
           "date": "2000-12-31",
+          "label": "Dec 2000",
           "value": 6.15
         },
         {
           "date": "2001-01-31",
+          "label": "Jan 2001",
           "value": 6.06
         },
         {
           "date": "2001-02-28",
+          "label": "Feb 2001",
           "value": 6.04
         },
         {
           "date": "2001-03-31",
+          "label": "Mar 2001",
           "value": 5.95
         },
         {
           "date": "2001-04-30",
+          "label": "Apr 2001",
           "value": 6.26
         },
         {
           "date": "2001-05-31",
+          "label": "May 2001",
           "value": 6.62
         },
         {
           "date": "2001-06-30",
+          "label": "Jun 2001",
           "value": 6.63
         },
         {
           "date": "2001-07-31",
+          "label": "Jul 2001",
           "value": 6.74
         },
         {
           "date": "2001-08-31",
+          "label": "Aug 2001",
           "value": 6.58
         },
         {
           "date": "2001-09-30",
+          "label": "Sep 2001",
           "value": 6.52
         },
         {
           "date": "2001-10-31",
+          "label": "Oct 2001",
           "value": 6.4
         },
         {
           "date": "2001-11-30",
+          "label": "Nov 2001",
           "value": 6.3
         },
         {
           "date": "2001-12-31",
+          "label": "Dec 2001",
           "value": 6.62
         },
         {
           "date": "2002-01-31",
+          "label": "Jan 2002",
           "value": 6.58
         },
         {
           "date": "2002-02-28",
+          "label": "Feb 2002",
           "value": 6.61
         },
         {
           "date": "2002-03-31",
+          "label": "Mar 2002",
           "value": 6.88
         },
         {
           "date": "2002-04-30",
+          "label": "Apr 2002",
           "value": 6.87
         },
         {
           "date": "2002-05-31",
+          "label": "May 2002",
           "value": 6.81
         },
         {
           "date": "2002-06-30",
+          "label": "Jun 2002",
           "value": 6.64
         },
         {
           "date": "2002-07-31",
+          "label": "Jul 2002",
           "value": 6.54
         },
         {
           "date": "2002-08-31",
+          "label": "Aug 2002",
           "value": 6.33
         },
         {
           "date": "2002-09-30",
+          "label": "Sep 2002",
           "value": 6.17
         },
         {
           "date": "2002-10-31",
+          "label": "Oct 2002",
           "value": 6.33
         },
         {
           "date": "2002-11-30",
+          "label": "Nov 2002",
           "value": 6.29
         },
         {
           "date": "2002-12-31",
+          "label": "Dec 2002",
           "value": 6.28
         },
         {
           "date": "2003-01-31",
+          "label": "Jan 2003",
           "value": 6.12
         },
         {
           "date": "2003-02-28",
+          "label": "Feb 2003",
           "value": 5.88
         },
         {
           "date": "2003-03-31",
+          "label": "Mar 2003",
           "value": 5.91
         },
         {
           "date": "2003-04-30",
+          "label": "Apr 2003",
           "value": 5.98
         },
         {
           "date": "2003-05-31",
+          "label": "May 2003",
           "value": 5.6
         },
         {
           "date": "2003-06-30",
+          "label": "Jun 2003",
           "value": 5.23
         },
         {
           "date": "2003-07-31",
+          "label": "Jul 2003",
           "value": 5.54
         },
         {
           "date": "2003-08-31",
+          "label": "Aug 2003",
           "value": 5.91
         },
         {
           "date": "2003-09-30",
+          "label": "Sep 2003",
           "value": 5.95
         },
         {
           "date": "2003-10-31",
+          "label": "Oct 2003",
           "value": 6.02
         },
         {
           "date": "2003-11-30",
+          "label": "Nov 2003",
           "value": 6.21
         },
         {
           "date": "2003-12-31",
+          "label": "Dec 2003",
           "value": 6.05
         },
         {
           "date": "2004-01-31",
+          "label": "Jan 2004",
           "value": 5.93
         },
         {
           "date": "2004-02-29",
+          "label": "Feb 2004",
           "value": 5.91
         },
         {
           "date": "2004-03-31",
+          "label": "Mar 2004",
           "value": 5.74
         },
         {
           "date": "2004-04-30",
+          "label": "Apr 2004",
           "value": 6.04
         },
         {
           "date": "2004-05-31",
+          "label": "May 2004",
           "value": 6.26
         },
         {
           "date": "2004-06-30",
+          "label": "Jun 2004",
           "value": 6.29
         },
         {
           "date": "2004-07-31",
+          "label": "Jul 2004",
           "value": 6.18
         },
         {
           "date": "2004-08-31",
+          "label": "Aug 2004",
           "value": 6.2
         },
         {
           "date": "2004-09-30",
+          "label": "Sep 2004",
           "value": 6.16
         },
         {
           "date": "2004-10-31",
+          "label": "Oct 2004",
           "value": 6.08
         },
         {
           "date": "2004-11-30",
+          "label": "Nov 2004",
           "value": 6.05
         },
         {
           "date": "2004-12-31",
+          "label": "Dec 2004",
           "value": 5.95
         },
         {
           "date": "2005-01-31",
+          "label": "Jan 2005",
           "value": 5.99
         },
         {
           "date": "2005-02-28",
+          "label": "Feb 2005",
           "value": 5.95
         },
         {
           "date": "2005-03-31",
+          "label": "Mar 2005",
           "value": 6.16
         },
         {
           "date": "2005-04-30",
+          "label": "Apr 2005",
           "value": 5.99
         },
         {
           "date": "2005-05-31",
+          "label": "May 2005",
           "value": 5.81
         },
         {
           "date": "2005-06-30",
+          "label": "Jun 2005",
           "value": 5.71
         },
         {
           "date": "2005-07-31",
+          "label": "Jul 2005",
           "value": 5.75
         },
         {
           "date": "2005-08-31",
+          "label": "Aug 2005",
           "value": 5.77
         },
         {
           "date": "2005-09-30",
+          "label": "Sep 2005",
           "value": 5.71
         },
         {
           "date": "2005-10-31",
+          "label": "Oct 2005",
           "value": 5.88
         },
         {
           "date": "2005-11-30",
+          "label": "Nov 2005",
           "value": 5.95
         },
         {
           "date": "2005-12-31",
+          "label": "Dec 2005",
           "value": 5.83
         },
         {
           "date": "2006-01-31",
+          "label": "Jan 2006",
           "value": 5.72
         },
         {
           "date": "2006-02-28",
+          "label": "Feb 2006",
           "value": 5.7
         },
         {
           "date": "2006-03-31",
+          "label": "Mar 2006",
           "value": 5.72
         },
         {
           "date": "2006-04-30",
+          "label": "Apr 2006",
           "value": 5.74
         },
         {
           "date": "2006-05-31",
+          "label": "May 2006",
           "value": 5.81
         },
         {
           "date": "2006-06-30",
+          "label": "Jun 2006",
           "value": 5.84
         },
         {
           "date": "2006-07-31",
+          "label": "Jul 2006",
           "value": 5.88
         },
         {
           "date": "2006-08-31",
+          "label": "Aug 2006",
           "value": 5.84
         },
         {
           "date": "2006-09-30",
+          "label": "Sep 2006",
           "value": 5.8
         },
         {
           "date": "2006-10-31",
+          "label": "Oct 2006",
           "value": 5.84
         },
         {
           "date": "2006-11-30",
+          "label": "Nov 2006",
           "value": 5.71
         },
         {
           "date": "2006-12-31",
+          "label": "Dec 2006",
           "value": 5.77
         },
         {
           "date": "2007-01-31",
+          "label": "Jan 2007",
           "value": 5.93
         },
         {
           "date": "2007-02-28",
+          "label": "Feb 2007",
           "value": 5.94
         },
         {
           "date": "2007-03-31",
+          "label": "Mar 2007",
           "value": 5.87
         },
         {
           "date": "2007-04-30",
+          "label": "Apr 2007",
           "value": 6.06
         },
         {
           "date": "2007-05-31",
+          "label": "May 2007",
           "value": 6.17
         },
         {
           "date": "2007-06-30",
+          "label": "Jun 2007",
           "value": 6.72
         },
         {
           "date": "2007-07-31",
+          "label": "Jul 2007",
           "value": 6.77
         },
         {
           "date": "2007-08-31",
+          "label": "Aug 2007",
           "value": 6.4
         },
         {
           "date": "2007-09-30",
+          "label": "Sep 2007",
           "value": 6.16
         },
         {
           "date": "2007-10-31",
+          "label": "Oct 2007",
           "value": 6.37
         },
         {
           "date": "2007-11-30",
+          "label": "Nov 2007",
           "value": 6.39
         },
         {
           "date": "2007-12-31",
+          "label": "Dec 2007",
           "value": 6.4
         },
         {
           "date": "2008-01-31",
+          "label": "Jan 2008",
           "value": 6.28
         },
         {
           "date": "2008-02-29",
+          "label": "Feb 2008",
           "value": 6.4
         },
         {
           "date": "2008-03-31",
+          "label": "Mar 2008",
           "value": 6.36
         },
         {
           "date": "2008-04-30",
+          "label": "Apr 2008",
           "value": 6.48
         },
         {
           "date": "2008-05-31",
+          "label": "May 2008",
           "value": 6.43
         },
         {
           "date": "2008-06-30",
+          "label": "Jun 2008",
           "value": 6.42
         },
         {
           "date": "2008-07-31",
+          "label": "Jul 2008",
           "value": 6.18
         },
         {
           "date": "2008-08-31",
+          "label": "Aug 2008",
           "value": 6.13
         },
         {
           "date": "2008-09-30",
+          "label": "Sep 2008",
           "value": 5.82
         },
         {
           "date": "2008-10-31",
+          "label": "Oct 2008",
           "value": 5.86
         },
         {
           "date": "2008-11-30",
+          "label": "Nov 2008",
           "value": 5.73
         },
         {
           "date": "2008-12-31",
+          "label": "Dec 2008",
           "value": 4.88
         },
         {
           "date": "2009-01-31",
+          "label": "Jan 2009",
           "value": 4.49
         },
         {
           "date": "2009-02-28",
+          "label": "Feb 2009",
           "value": 4.53
         },
         {
           "date": "2009-03-31",
+          "label": "Mar 2009",
           "value": 4.77
         },
         {
           "date": "2009-04-30",
+          "label": "Apr 2009",
           "value": 5.24
         },
         {
           "date": "2009-05-31",
+          "label": "May 2009",
           "value": 5.59
         },
         {
           "date": "2009-06-30",
+          "label": "Jun 2009",
           "value": 5.97
         },
         {
           "date": "2009-07-31",
+          "label": "Jul 2009",
           "value": 5.75
         },
         {
           "date": "2009-08-31",
+          "label": "Aug 2009",
           "value": 5.82
         },
         {
           "date": "2009-09-30",
+          "label": "Sep 2009",
           "value": 5.63
         },
         {
           "date": "2009-10-31",
+          "label": "Oct 2009",
           "value": 5.66
         },
         {
           "date": "2009-11-30",
+          "label": "Nov 2009",
           "value": 6.01
         },
         {
           "date": "2009-12-31",
+          "label": "Dec 2009",
           "value": 6.02
         },
         {
           "date": "2010-01-31",
+          "label": "Jan 2010",
           "value": 6.0
         },
         {
           "date": "2010-02-28",
+          "label": "Feb 2010",
           "value": 5.86
         },
         {
           "date": "2010-03-31",
+          "label": "Mar 2010",
           "value": 5.86
         },
         {
           "date": "2010-04-30",
+          "label": "Apr 2010",
           "value": 5.96
         },
         {
           "date": "2010-05-31",
+          "label": "May 2010",
           "value": 5.73
         },
         {
           "date": "2010-06-30",
+          "label": "Jun 2010",
           "value": 5.51
         },
         {
           "date": "2010-07-31",
+          "label": "Jul 2010",
           "value": 5.4
         },
         {
           "date": "2010-08-31",
+          "label": "Aug 2010",
           "value": 5.24
         },
         {
           "date": "2010-09-30",
+          "label": "Sep 2010",
           "value": 5.28
         },
         {
           "date": "2010-10-31",
+          "label": "Oct 2010",
           "value": 5.09
         },
         {
           "date": "2010-11-30",
+          "label": "Nov 2010",
           "value": 5.49
         },
         {
           "date": "2010-12-31",
+          "label": "Dec 2010",
           "value": 5.82
         },
         {
           "date": "2011-01-31",
+          "label": "Jan 2011",
           "value": 5.61
         },
         {
           "date": "2011-02-28",
+          "label": "Feb 2011",
           "value": 5.56
         },
         {
           "date": "2011-03-31",
+          "label": "Mar 2011",
           "value": 5.58
         },
         {
           "date": "2011-04-30",
+          "label": "Apr 2011",
           "value": 5.7
         },
         {
           "date": "2011-05-31",
+          "label": "May 2011",
           "value": 5.23
         },
         {
           "date": "2011-06-30",
+          "label": "Jun 2011",
           "value": 5.04
         },
         {
           "date": "2011-07-31",
+          "label": "Jul 2011",
           "value": 5.07
         },
         {
           "date": "2011-08-31",
+          "label": "Aug 2011",
           "value": 4.55
         },
         {
           "date": "2011-09-30",
+          "label": "Sep 2011",
           "value": 4.41
         },
         {
           "date": "2011-10-31",
+          "label": "Oct 2011",
           "value": 4.54
         },
         {
           "date": "2011-11-30",
+          "label": "Nov 2011",
           "value": 4.14
         },
         {
           "date": "2011-12-31",
+          "label": "Dec 2011",
           "value": 3.91
         },
         {
           "date": "2012-01-31",
+          "label": "Jan 2012",
           "value": 3.86
         },
         {
           "date": "2012-02-29",
+          "label": "Feb 2012",
           "value": 3.98
         },
         {
           "date": "2012-03-31",
+          "label": "Mar 2012",
           "value": 4.17
         },
         {
           "date": "2012-04-30",
+          "label": "Apr 2012",
           "value": 3.98
         },
         {
           "date": "2012-05-31",
+          "label": "May 2012",
           "value": 3.66
         },
         {
           "date": "2012-06-30",
+          "label": "Jun 2012",
           "value": 3.4
         },
         {
           "date": "2012-07-31",
+          "label": "Jul 2012",
           "value": 3.4
         },
         {
           "date": "2012-08-31",
+          "label": "Aug 2012",
           "value": 3.66
         },
         {
           "date": "2012-09-30",
+          "label": "Sep 2012",
           "value": 3.57
         },
         {
           "date": "2012-10-31",
+          "label": "Oct 2012",
           "value": 3.51
         },
         {
           "date": "2012-11-30",
+          "label": "Nov 2012",
           "value": 3.47
         },
         {
           "date": "2012-12-31",
+          "label": "Dec 2012",
           "value": 3.56
         },
         {
           "date": "2013-01-31",
+          "label": "Jan 2013",
           "value": 3.55
         },
         {
           "date": "2013-02-28",
+          "label": "Feb 2013",
           "value": 3.81
         },
         {
           "date": "2013-03-31",
+          "label": "Mar 2013",
           "value": 3.72
         },
         {
           "date": "2013-04-30",
+          "label": "Apr 2013",
           "value": 3.33
         },
         {
           "date": "2013-05-31",
+          "label": "May 2013",
           "value": 3.37
         },
         {
           "date": "2013-06-30",
+          "label": "Jun 2013",
           "value": 3.83
         },
         {
           "date": "2013-07-31",
+          "label": "Jul 2013",
           "value": 4.23
         },
         {
           "date": "2013-08-31",
+          "label": "Aug 2013",
           "value": 4.47
         },
         {
           "date": "2013-09-30",
+          "label": "Sep 2013",
           "value": 4.7
         },
         {
           "date": "2013-10-31",
+          "label": "Oct 2013",
           "value": 4.65
         },
         {
           "date": "2013-11-30",
+          "label": "Nov 2013",
           "value": 4.7
         },
         {
           "date": "2013-12-31",
+          "label": "Dec 2013",
           "value": 4.76
         },
         {
           "date": "2014-01-31",
+          "label": "Jan 2014",
           "value": 4.64
         },
         {
           "date": "2014-02-28",
+          "label": "Feb 2014",
           "value": 4.57
         },
         {
           "date": "2014-03-31",
+          "label": "Mar 2014",
           "value": 4.58
         },
         {
           "date": "2014-04-30",
+          "label": "Apr 2014",
           "value": 4.55
         },
         {
           "date": "2014-05-31",
+          "label": "May 2014",
           "value": 4.29
         },
         {
           "date": "2014-06-30",
+          "label": "Jun 2014",
           "value": 4.42
         },
         {
           "date": "2014-07-31",
+          "label": "Jul 2014",
           "value": 4.37
         },
         {
           "date": "2014-08-31",
+          "label": "Aug 2014",
           "value": 4.2
         },
         {
           "date": "2014-09-30",
+          "label": "Sep 2014",
           "value": 4.19
         },
         {
           "date": "2014-10-31",
+          "label": "Oct 2014",
           "value": 4.04
         },
         {
           "date": "2014-11-30",
+          "label": "Nov 2014",
           "value": 4.03
         },
         {
           "date": "2014-12-31",
+          "label": "Dec 2014",
           "value": 3.77
         },
         {
           "date": "2015-01-31",
+          "label": "Jan 2015",
           "value": 3.42
         },
         {
           "date": "2015-02-28",
+          "label": "Feb 2015",
           "value": 3.26
         },
         {
           "date": "2015-03-31",
+          "label": "Mar 2015",
           "value": 3.3
         },
         {
           "date": "2015-04-30",
+          "label": "Apr 2015",
           "value": 3.25
         },
         {
           "date": "2015-05-31",
+          "label": "May 2015",
           "value": 3.65
         },
         {
           "date": "2015-06-30",
+          "label": "Jun 2015",
           "value": 3.77
         },
         {
           "date": "2015-07-31",
+          "label": "Jul 2015",
           "value": 3.47
         },
         {
           "date": "2015-08-31",
+          "label": "Aug 2015",
           "value": 3.29
         },
         {
           "date": "2015-09-30",
+          "label": "Sep 2015",
           "value": 3.29
         },
         {
           "date": "2015-10-31",
+          "label": "Oct 2015",
           "value": 3.34
         },
         {
           "date": "2015-11-30",
+          "label": "Nov 2015",
           "value": 3.49
         },
         {
           "date": "2015-12-31",
+          "label": "Dec 2015",
           "value": 3.55
         },
         {
           "date": "2016-01-31",
+          "label": "Jan 2016",
           "value": 3.31
         },
         {
           "date": "2016-02-29",
+          "label": "Feb 2016",
           "value": 3.06
         },
         {
           "date": "2016-03-31",
+          "label": "Mar 2016",
           "value": 3.02
         },
         {
           "date": "2016-04-30",
+          "label": "Apr 2016",
           "value": 2.86
         },
         {
           "date": "2016-05-31",
+          "label": "May 2016",
           "value": 2.67
         },
         {
           "date": "2016-06-30",
+          "label": "Jun 2016",
           "value": 2.51
         },
         {
           "date": "2016-07-31",
+          "label": "Jul 2016",
           "value": 2.27
         },
         {
           "date": "2016-08-31",
+          "label": "Aug 2016",
           "value": 2.19
         },
         {
           "date": "2016-09-30",
+          "label": "Sep 2016",
           "value": 2.4
         },
         {
           "date": "2016-10-31",
+          "label": "Oct 2016",
           "value": 2.53
         },
         {
           "date": "2016-11-30",
+          "label": "Nov 2016",
           "value": 2.99
         },
         {
           "date": "2016-12-31",
+          "label": "Dec 2016",
           "value": 3.33
         },
         {
           "date": "2017-01-31",
+          "label": "Jan 2017",
           "value": 3.23
         },
         {
           "date": "2017-02-28",
+          "label": "Feb 2017",
           "value": 3.29
         },
         {
           "date": "2017-03-31",
+          "label": "Mar 2017",
           "value": 3.28
         },
         {
           "date": "2017-04-30",
+          "label": "Apr 2017",
           "value": 3.05
         },
         {
           "date": "2017-05-31",
+          "label": "May 2017",
           "value": 2.93
         },
         {
           "date": "2017-06-30",
+          "label": "Jun 2017",
           "value": 2.77
         },
         {
           "date": "2017-07-31",
+          "label": "Jul 2017",
           "value": 2.97
         },
         {
           "date": "2017-08-31",
+          "label": "Aug 2017",
           "value": 2.88
         },
         {
           "date": "2017-09-30",
+          "label": "Sep 2017",
           "value": 2.91
         },
         {
           "date": "2017-10-31",
+          "label": "Oct 2017",
           "value": 2.97
         },
         {
           "date": "2017-11-30",
+          "label": "Nov 2017",
           "value": 2.85
         },
         {
           "date": "2017-12-31",
+          "label": "Dec 2017",
           "value": 2.76
         },
         {
           "date": "2018-01-31",
-          "value": 2.9
+          "label": "Jan 2018",
+          "value": 2.88
         },
         {
           "date": "2018-02-28",
-          "value": 2.95
+          "label": "Feb 2018",
+          "value": 2.96
         },
         {
-          "date": "2018-03-29",
-          "value": 2.72
+          "date": "2018-03-31",
+          "label": "Mar 2018",
+          "value": 2.87
         },
         {
           "date": "2018-04-30",
-          "value": 2.84
+          "label": "Apr 2018",
+          "value": 2.82
         },
         {
           "date": "2018-05-31",
-          "value": 2.73
+          "label": "May 2018",
+          "value": 2.78
         },
         {
-          "date": "2018-06-29",
-          "value": 2.85
+          "date": "2018-06-30",
+          "label": "Jun 2018",
+          "value": 2.9
         },
         {
           "date": "2018-07-31",
-          "value": 2.76
+          "label": "Jul 2018",
+          "value": 2.81
         },
         {
           "date": "2018-08-31",
-          "value": 2.53
+          "label": "Aug 2018",
+          "value": 2.63
         },
         {
-          "date": "2018-09-28",
-          "value": 2.61
+          "date": "2018-09-30",
+          "label": "Sep 2018",
+          "value": 2.59
         },
         {
           "date": "2018-10-31",
-          "value": 2.54
+          "label": "Oct 2018",
+          "value": 2.62
         },
         {
           "date": "2018-11-30",
-          "value": 2.56
+          "label": "Nov 2018",
+          "value": 2.68
         },
         {
           "date": "2018-12-31",
-          "value": 2.36
+          "label": "Dec 2018",
+          "value": 2.44
         },
         {
           "date": "2019-01-31",
-          "value": 2.26
+          "label": "Jan 2019",
+          "value": 2.32
         },
         {
           "date": "2019-02-28",
-          "value": 2.16
+          "label": "Feb 2019",
+          "value": 2.17
         },
         {
-          "date": "2019-03-29",
-          "value": 1.81
+          "date": "2019-03-31",
+          "label": "Mar 2019",
+          "value": 2.02
         },
         {
           "date": "2019-04-30",
-          "value": 1.9
+          "label": "Apr 2019",
+          "value": 1.96
         },
         {
           "date": "2019-05-31",
-          "value": 1.71
-        },
-        {
-          "date": "2019-06-28",
-          "value": 1.57
-        },
-        {
-          "date": "2019-07-31",
-          "value": 1.44
-        },
-        {
-          "date": "2019-08-30",
-          "value": 1.07
-        },
-        {
-          "date": "2019-09-30",
-          "value": 1.09
-        },
-        {
-          "date": "2019-10-31",
-          "value": 1.31
-        },
-        {
-          "date": "2019-11-29",
-          "value": 1.29
-        },
-        {
-          "date": "2019-12-31",
-          "value": 1.65
-        },
-        {
-          "date": "2020-01-31",
-          "value": 1.31
-        },
-        {
-          "date": "2020-02-28",
-          "value": 1.06
-        },
-        {
-          "date": "2020-03-31",
-          "value": 1.08
-        },
-        {
-          "date": "2020-04-30",
-          "value": 0.73
-        },
-        {
-          "date": "2020-05-29",
-          "value": 0.82
-        },
-        {
-          "date": "2020-06-30",
-          "value": 0.93
-        },
-        {
-          "date": "2020-07-31",
-          "value": 0.75
-        },
-        {
-          "date": "2020-08-31",
-          "value": 0.63
-        },
-        {
-          "date": "2020-09-30",
-          "value": 0.51
-        },
-        {
-          "date": "2020-10-30",
-          "value": 0.53
-        },
-        {
-          "date": "2020-11-30",
-          "value": 0.85
-        },
-        {
-          "date": "2020-12-31",
-          "value": 0.99
-        },
-        {
-          "date": "2021-01-29",
-          "value": 1.13
-        },
-        {
-          "date": "2021-02-26",
-          "value": 1.89
-        },
-        {
-          "date": "2021-03-31",
-          "value": 1.81
-        },
-        {
-          "date": "2021-04-30",
-          "value": 1.65
-        },
-        {
-          "date": "2021-05-31",
+          "label": "May 2019",
           "value": 1.8
         },
         {
-          "date": "2021-06-30",
-          "value": 1.77
+          "date": "2019-06-30",
+          "label": "Jun 2019",
+          "value": 1.62
         },
         {
-          "date": "2021-07-30",
-          "value": 1.52
+          "date": "2019-07-31",
+          "label": "Jul 2019",
+          "value": 1.55
+        },
+        {
+          "date": "2019-08-31",
+          "label": "Aug 2019",
+          "value": 1.12
+        },
+        {
+          "date": "2019-09-30",
+          "label": "Sep 2019",
+          "value": 1.16
+        },
+        {
+          "date": "2019-10-31",
+          "label": "Oct 2019",
+          "value": 1.16
+        },
+        {
+          "date": "2019-11-30",
+          "label": "Nov 2019",
+          "value": 1.35
+        },
+        {
+          "date": "2019-12-31",
+          "label": "Dec 2019",
+          "value": 1.54
+        },
+        {
+          "date": "2020-01-31",
+          "label": "Jan 2020",
+          "value": 1.47
+        },
+        {
+          "date": "2020-02-29",
+          "label": "Feb 2020",
+          "value": 1.27
+        },
+        {
+          "date": "2020-03-31",
+          "label": "Mar 2020",
+          "value": 1.11
+        },
+        {
+          "date": "2020-04-30",
+          "label": "Apr 2020",
+          "value": 0.94
+        },
+        {
+          "date": "2020-05-31",
+          "label": "May 2020",
+          "value": 0.63
+        },
+        {
+          "date": "2020-06-30",
+          "label": "Jun 2020",
+          "value": 0.9
+        },
+        {
+          "date": "2020-07-31",
+          "label": "Jul 2020",
+          "value": 0.9
+        },
+        {
+          "date": "2020-08-31",
+          "label": "Aug 2020",
+          "value": 0.67
+        },
+        {
+          "date": "2020-09-30",
+          "label": "Sep 2020",
+          "value": 0.55
+        },
+        {
+          "date": "2020-10-31",
+          "label": "Oct 2020",
+          "value": 0.54
+        },
+        {
+          "date": "2020-11-30",
+          "label": "Nov 2020",
+          "value": 0.77
+        },
+        {
+          "date": "2020-12-31",
+          "label": "Dec 2020",
+          "value": 0.92
+        },
+        {
+          "date": "2021-01-31",
+          "label": "Jan 2021",
+          "value": 1.04
+        },
+        {
+          "date": "2021-02-28",
+          "label": "Feb 2021",
+          "value": 1.46
+        },
+        {
+          "date": "2021-03-31",
+          "label": "Mar 2021",
+          "value": 1.76
+        },
+        {
+          "date": "2021-04-30",
+          "label": "Apr 2021",
+          "value": 1.67
+        },
+        {
+          "date": "2021-05-31",
+          "label": "May 2021",
+          "value": 1.81
+        },
+        {
+          "date": "2021-06-30",
+          "label": "Jun 2021",
+          "value": 1.76
+        },
+        {
+          "date": "2021-07-31",
+          "label": "Jul 2021",
+          "value": 1.58
         },
         {
           "date": "2021-08-31",
-          "value": 1.72
+          "label": "Aug 2021",
+          "value": 1.65
         },
         {
           "date": "2021-09-30",
-          "value": 2.0
+          "label": "Sep 2021",
+          "value": 1.88
         },
         {
-          "date": "2021-10-29",
-          "value": 2.58
+          "date": "2021-10-31",
+          "label": "Oct 2021",
+          "value": 2.23
         },
         {
           "date": "2021-11-30",
-          "value": 2.49
+          "label": "Nov 2021",
+          "value": 2.57
         },
         {
           "date": "2021-12-31",
-          "value": 2.38
+          "label": "Dec 2021",
+          "value": 2.37
         },
         {
           "date": "2022-01-31",
-          "value": 2.61
+          "label": "Jan 2022",
+          "value": 2.56
         },
         {
           "date": "2022-02-28",
-          "value": 2.75
+          "label": "Feb 2022",
+          "value": 2.73
         },
         {
           "date": "2022-03-31",
-          "value": 3.22
+          "label": "Mar 2022",
+          "value": 3.07
         },
         {
-          "date": "2022-04-29",
-          "value": 3.64
+          "date": "2022-04-30",
+          "label": "Apr 2022",
+          "value": 3.47
         },
         {
           "date": "2022-05-31",
-          "value": 3.62
+          "label": "May 2022",
+          "value": 3.65
         },
         {
           "date": "2022-06-30",
-          "value": 3.88
+          "label": "Jun 2022",
+          "value": 3.98
         },
         {
-          "date": "2022-07-29",
-          "value": 3.4
+          "date": "2022-07-31",
+          "label": "Jul 2022",
+          "value": 3.65
         },
         {
           "date": "2022-08-31",
-          "value": 3.97
+          "label": "Aug 2022",
+          "value": 3.57
         },
         {
           "date": "2022-09-30",
-          "value": 4.31
-        },
-        {
-          "date": "2022-10-31",
-          "value": 4.17
-        },
-        {
-          "date": "2022-11-30",
-          "value": 4.07
-        },
-        {
-          "date": "2022-12-30",
-          "value": 4.47
-        },
-        {
-          "date": "2023-01-31",
-          "value": 4.17
-        },
-        {
-          "date": "2023-02-28",
-          "value": 4.56
-        },
-        {
-          "date": "2023-03-31",
-          "value": 4.2
-        },
-        {
-          "date": "2023-04-28",
-          "value": 4.08
-        },
-        {
-          "date": "2023-05-31",
-          "value": 4.3
-        },
-        {
-          "date": "2023-06-30",
-          "value": 4.62
-        },
-        {
-          "date": "2023-07-31",
-          "value": 4.69
-        },
-        {
-          "date": "2023-08-31",
-          "value": 4.87
-        },
-        {
-          "date": "2023-09-29",
-          "value": 5.31
-        },
-        {
-          "date": "2023-10-31",
-          "value": 5.55
-        },
-        {
-          "date": "2023-11-30",
-          "value": 4.93
-        },
-        {
-          "date": "2023-12-29",
-          "value": 4.37
-        },
-        {
-          "date": "2024-01-31",
-          "value": 4.6
-        },
-        {
-          "date": "2024-02-29",
-          "value": 4.75
-        },
-        {
-          "date": "2024-03-28",
-          "value": 4.6
-        },
-        {
-          "date": "2024-04-30",
-          "value": 4.9
-        },
-        {
-          "date": "2024-05-31",
-          "value": 4.82
-        },
-        {
-          "date": "2024-06-27",
-          "value": 4.67
-        },
-        {
-          "date": "2024-07-31",
-          "value": 4.34
-        },
-        {
-          "date": "2024-08-30",
-          "value": 4.27
-        },
-        {
-          "date": "2024-09-30",
-          "value": 4.25
-        },
-        {
-          "date": "2024-10-31",
-          "value": 4.47
-        },
-        {
-          "date": "2024-11-29",
-          "value": 4.46
-        },
-        {
-          "date": "2024-12-31",
-          "value": 4.52
-        },
-        {
-          "date": "2025-01-31",
-          "value": 4.59
-        },
-        {
-          "date": "2025-02-28",
-          "value": 4.5
-        },
-        {
-          "date": "2025-03-31",
-          "value": 4.59
-        },
-        {
-          "date": "2025-04-30",
-          "value": 4.44
-        },
-        {
-          "date": "2025-05-30",
-          "value": 4.56
-        },
-        {
-          "date": "2025-06-30",
-          "value": 4.54
-        },
-        {
-          "date": "2025-07-31",
-          "value": 4.51
-        },
-        {
-          "date": "2025-08-29",
-          "value": 4.35
-        },
-        {
-          "date": "2025-09-30",
-          "value": 4.19
-        },
-        {
-          "date": "2025-10-31",
+          "label": "Sep 2022",
           "value": 4.06
         },
         {
-          "date": "2025-11-28",
-          "value": 4.36
+          "date": "2022-10-31",
+          "label": "Oct 2022",
+          "value": 4.41
         },
         {
-          "date": "2025-12-31",
+          "date": "2022-11-30",
+          "label": "Nov 2022",
+          "value": 4.28
+        },
+        {
+          "date": "2022-12-31",
+          "label": "Dec 2022",
+          "value": 4.21
+        },
+        {
+          "date": "2023-01-31",
+          "label": "Jan 2023",
+          "value": 4.13
+        },
+        {
+          "date": "2023-02-28",
+          "label": "Feb 2023",
+          "value": 4.31
+        },
+        {
+          "date": "2023-03-31",
+          "label": "Mar 2023",
+          "value": 4.34
+        },
+        {
+          "date": "2023-04-30",
+          "label": "Apr 2023",
+          "value": 4.09
+        },
+        {
+          "date": "2023-05-31",
+          "label": "May 2023",
+          "value": 4.22
+        },
+        {
+          "date": "2023-06-30",
+          "label": "Jun 2023",
+          "value": 4.49
+        },
+        {
+          "date": "2023-07-31",
+          "label": "Jul 2023",
+          "value": 4.64
+        },
+        {
+          "date": "2023-08-31",
+          "label": "Aug 2023",
+          "value": 4.91
+        },
+        {
+          "date": "2023-09-30",
+          "label": "Sep 2023",
+          "value": 5.05
+        },
+        {
+          "date": "2023-10-31",
+          "label": "Oct 2023",
+          "value": 5.47
+        },
+        {
+          "date": "2023-11-30",
+          "label": "Nov 2023",
+          "value": 5.08
+        },
+        {
+          "date": "2023-12-31",
+          "label": "Dec 2023",
+          "value": 4.7
+        },
+        {
+          "date": "2024-01-31",
+          "label": "Jan 2024",
+          "value": 4.65
+        },
+        {
+          "date": "2024-02-29",
+          "label": "Feb 2024",
+          "value": 4.8
+        },
+        {
+          "date": "2024-03-31",
+          "label": "Mar 2024",
+          "value": 4.64
+        },
+        {
+          "date": "2024-04-30",
+          "label": "Apr 2024",
+          "value": 4.82
+        },
+        {
+          "date": "2024-05-31",
+          "label": "May 2024",
+          "value": 4.75
+        },
+        {
+          "date": "2024-06-30",
+          "label": "Jun 2024",
+          "value": 4.64
+        },
+        {
+          "date": "2024-07-31",
+          "label": "Jul 2024",
           "value": 4.5
         },
         {
-          "date": "2026-01-30",
+          "date": "2024-08-31",
+          "label": "Aug 2024",
+          "value": 4.22
+        },
+        {
+          "date": "2024-09-30",
+          "label": "Sep 2024",
+          "value": 4.19
+        },
+        {
+          "date": "2024-10-31",
+          "label": "Oct 2024",
+          "value": 4.38
+        },
+        {
+          "date": "2024-11-30",
+          "label": "Nov 2024",
+          "value": 4.63
+        },
+        {
+          "date": "2024-12-31",
+          "label": "Dec 2024",
+          "value": 4.49
+        },
+        {
+          "date": "2025-01-31",
+          "label": "Jan 2025",
+          "value": 4.65
+        },
+        {
+          "date": "2025-02-28",
+          "label": "Feb 2025",
           "value": 4.61
         },
         {
-          "date": "2026-02-27",
-          "value": 4.33
+          "date": "2025-03-31",
+          "label": "Mar 2025",
+          "value": 4.63
         },
         {
-          "date": "2026-03-31",
-          "value": 4.73
+          "date": "2025-04-30",
+          "label": "Apr 2025",
+          "value": 4.55
         },
         {
-          "date": "2026-04-30",
-          "value": 4.73
+          "date": "2025-05-31",
+          "label": "May 2025",
+          "value": 4.59
         },
         {
-          "date": "2026-05-29",
+          "date": "2025-06-30",
+          "label": "Jun 2025",
+          "value": 4.58
+        },
+        {
+          "date": "2025-07-31",
+          "label": "Jul 2025",
+          "value": 4.55
+        },
+        {
+          "date": "2025-08-31",
+          "label": "Aug 2025",
+          "value": 4.41
+        },
+        {
+          "date": "2025-09-30",
+          "label": "Sep 2025",
+          "value": 4.29
+        },
+        {
+          "date": "2025-10-31",
+          "label": "Oct 2025",
+          "value": 4.08
+        },
+        {
+          "date": "2025-11-30",
+          "label": "Nov 2025",
+          "value": 4.21
+        },
+        {
+          "date": "2025-12-31",
+          "label": "Dec 2025",
           "value": 4.52
         },
         {
+          "date": "2026-01-31",
+          "label": "Jan 2026",
+          "value": 4.51
+        },
+        {
+          "date": "2026-02-28",
+          "label": "Feb 2026",
+          "value": 4.45
+        },
+        {
+          "date": "2026-03-31",
+          "label": "Mar 2026",
+          "value": 4.64
+        },
+        {
+          "date": "2026-04-30",
+          "label": "Apr 2026",
+          "value": 4.68
+        },
+        {
+          "date": "2026-05-31",
+          "label": "May 2026",
+          "value": 4.68
+        },
+        {
           "date": "2026-06-30",
-          "value": 4.36
+          "label": "Jun 2026",
+          "value": 4.46
         },
         {
           "date": "2026-07-31",
-          "value": 4.67
+          "label": "Jul 2026",
+          "value": 4.61
         },
         {
           "date": "2026-08-31",
-          "value": 4.74
+          "label": "Aug 2026",
+          "value": 4.71
         },
         {
           "date": "2026-09-30",
-          "value": 5.04
+          "label": "Sep 2026",
+          "value": 4.94
         },
         {
-          "date": "2026-10-30",
-          "value": 4.9
+          "date": "2026-10-31",
+          "label": "Oct 2026",
+          "value": 5.01
         },
         {
-          "date": "2026-11-02",
-          "value": 4.91
+          "date": "2026-11-30",
+          "label": "Nov 2026",
+          "value": 4.78
         }
       ]
     },
@@ -26928,437 +27610,1684 @@
       "id": "twi",
       "name": "NZ dollar (TWI)",
       "unit": "index",
-      "frequency": "Daily",
+      "frequency": "Monthly",
       "source": "Reserve Bank of New Zealand",
       "url": "https://www.rbnz.govt.nz/statistics/b1",
       "series": [
         {
-          "date": "2018-01-31",
-          "value": 75.02
+          "date": "1999-01-31",
+          "label": "Jan 1999",
+          "value": 61.54
         },
         {
-          "date": "2018-02-28",
-          "value": 74.57
+          "date": "1999-02-28",
+          "label": "Feb 1999",
+          "value": 62.57
         },
         {
-          "date": "2018-03-29",
+          "date": "1999-03-31",
+          "label": "Mar 1999",
+          "value": 62.07
+        },
+        {
+          "date": "1999-04-30",
+          "label": "Apr 1999",
+          "value": 62.99
+        },
+        {
+          "date": "1999-05-31",
+          "label": "May 1999",
+          "value": 63.81
+        },
+        {
+          "date": "1999-06-30",
+          "label": "Jun 1999",
+          "value": 61.67
+        },
+        {
+          "date": "1999-07-31",
+          "label": "Jul 1999",
+          "value": 60.92
+        },
+        {
+          "date": "1999-08-31",
+          "label": "Aug 1999",
+          "value": 60.62
+        },
+        {
+          "date": "1999-09-30",
+          "label": "Sep 1999",
+          "value": 59.67
+        },
+        {
+          "date": "1999-10-31",
+          "label": "Oct 1999",
+          "value": 58.31
+        },
+        {
+          "date": "1999-11-30",
+          "label": "Nov 1999",
+          "value": 58.46
+        },
+        {
+          "date": "1999-12-31",
+          "label": "Dec 1999",
+          "value": 57.95
+        },
+        {
+          "date": "2000-01-31",
+          "label": "Jan 2000",
+          "value": 58.22
+        },
+        {
+          "date": "2000-02-29",
+          "label": "Feb 2000",
+          "value": 56.96
+        },
+        {
+          "date": "2000-03-31",
+          "label": "Mar 2000",
+          "value": 57.31
+        },
+        {
+          "date": "2000-04-30",
+          "label": "Apr 2000",
+          "value": 58.34
+        },
+        {
+          "date": "2000-05-31",
+          "label": "May 2000",
+          "value": 56.63
+        },
+        {
+          "date": "2000-06-30",
+          "label": "Jun 2000",
+          "value": 55.64
+        },
+        {
+          "date": "2000-07-31",
+          "label": "Jul 2000",
+          "value": 55.0
+        },
+        {
+          "date": "2000-08-31",
+          "label": "Aug 2000",
+          "value": 53.71
+        },
+        {
+          "date": "2000-09-30",
+          "label": "Sep 2000",
+          "value": 51.33
+        },
+        {
+          "date": "2000-10-31",
+          "label": "Oct 2000",
+          "value": 50.1
+        },
+        {
+          "date": "2000-11-30",
+          "label": "Nov 2000",
+          "value": 50.2
+        },
+        {
+          "date": "2000-12-31",
+          "label": "Dec 2000",
+          "value": 53.26
+        },
+        {
+          "date": "2001-01-31",
+          "label": "Jan 2001",
+          "value": 55.02
+        },
+        {
+          "date": "2001-02-28",
+          "label": "Feb 2001",
+          "value": 54.48
+        },
+        {
+          "date": "2001-03-31",
+          "label": "Mar 2001",
+          "value": 53.91
+        },
+        {
+          "date": "2001-04-30",
+          "label": "Apr 2001",
+          "value": 52.86
+        },
+        {
+          "date": "2001-05-31",
+          "label": "May 2001",
+          "value": 54.3
+        },
+        {
+          "date": "2001-06-30",
+          "label": "Jun 2001",
+          "value": 53.7
+        },
+        {
+          "date": "2001-07-31",
+          "label": "Jul 2001",
+          "value": 53.23
+        },
+        {
+          "date": "2001-08-31",
+          "label": "Aug 2001",
+          "value": 54.9
+        },
+        {
+          "date": "2001-09-30",
+          "label": "Sep 2001",
+          "value": 53.71
+        },
+        {
+          "date": "2001-10-31",
+          "label": "Oct 2001",
+          "value": 53.39
+        },
+        {
+          "date": "2001-11-30",
+          "label": "Nov 2001",
+          "value": 53.6
+        },
+        {
+          "date": "2001-12-31",
+          "label": "Dec 2001",
+          "value": 53.81
+        },
+        {
+          "date": "2002-01-31",
+          "label": "Jan 2002",
+          "value": 55.42
+        },
+        {
+          "date": "2002-02-28",
+          "label": "Feb 2002",
+          "value": 54.92
+        },
+        {
+          "date": "2002-03-31",
+          "label": "Mar 2002",
+          "value": 56.08
+        },
+        {
+          "date": "2002-04-30",
+          "label": "Apr 2002",
+          "value": 57.04
+        },
+        {
+          "date": "2002-05-31",
+          "label": "May 2002",
+          "value": 58.13
+        },
+        {
+          "date": "2002-06-30",
+          "label": "Jun 2002",
+          "value": 60.61
+        },
+        {
+          "date": "2002-07-31",
+          "label": "Jul 2002",
+          "value": 59.07
+        },
+        {
+          "date": "2002-08-31",
+          "label": "Aug 2002",
+          "value": 57.53
+        },
+        {
+          "date": "2002-09-30",
+          "label": "Sep 2002",
+          "value": 58.28
+        },
+        {
+          "date": "2002-10-31",
+          "label": "Oct 2002",
+          "value": 59.89
+        },
+        {
+          "date": "2002-11-30",
+          "label": "Nov 2002",
+          "value": 61.15
+        },
+        {
+          "date": "2002-12-31",
+          "label": "Dec 2002",
+          "value": 62.53
+        },
+        {
+          "date": "2003-01-31",
+          "label": "Jan 2003",
+          "value": 64.99
+        },
+        {
+          "date": "2003-02-28",
+          "label": "Feb 2003",
+          "value": 66.21
+        },
+        {
+          "date": "2003-03-31",
+          "label": "Mar 2003",
+          "value": 66.13
+        },
+        {
+          "date": "2003-04-30",
+          "label": "Apr 2003",
+          "value": 65.6
+        },
+        {
+          "date": "2003-05-31",
+          "label": "May 2003",
+          "value": 66.5
+        },
+        {
+          "date": "2003-06-30",
+          "label": "Jun 2003",
+          "value": 66.43
+        },
+        {
+          "date": "2003-07-31",
+          "label": "Jul 2003",
+          "value": 67.42
+        },
+        {
+          "date": "2003-08-31",
+          "label": "Aug 2003",
+          "value": 67.54
+        },
+        {
+          "date": "2003-09-30",
+          "label": "Sep 2003",
+          "value": 66.98
+        },
+        {
+          "date": "2003-10-31",
+          "label": "Oct 2003",
+          "value": 67.16
+        },
+        {
+          "date": "2003-11-30",
+          "label": "Nov 2003",
+          "value": 69.6
+        },
+        {
+          "date": "2003-12-31",
+          "label": "Dec 2003",
+          "value": 70.46
+        },
+        {
+          "date": "2004-01-31",
+          "label": "Jan 2004",
+          "value": 71.87
+        },
+        {
+          "date": "2004-02-29",
+          "label": "Feb 2004",
+          "value": 73.63
+        },
+        {
+          "date": "2004-03-31",
+          "label": "Mar 2004",
+          "value": 71.64
+        },
+        {
+          "date": "2004-04-30",
+          "label": "Apr 2004",
+          "value": 69.77
+        },
+        {
+          "date": "2004-05-31",
+          "label": "May 2004",
+          "value": 68.45
+        },
+        {
+          "date": "2004-06-30",
+          "label": "Jun 2004",
+          "value": 69.83
+        },
+        {
+          "date": "2004-07-31",
+          "label": "Jul 2004",
+          "value": 71.01
+        },
+        {
+          "date": "2004-08-31",
+          "label": "Aug 2004",
+          "value": 72.25
+        },
+        {
+          "date": "2004-09-30",
+          "label": "Sep 2004",
+          "value": 72.89
+        },
+        {
+          "date": "2004-10-31",
+          "label": "Oct 2004",
           "value": 74.31
         },
         {
-          "date": "2018-04-30",
-          "value": 73.72
+          "date": "2004-11-30",
+          "label": "Nov 2004",
+          "value": 73.94
         },
         {
-          "date": "2018-05-31",
-          "value": 73.38
+          "date": "2004-12-31",
+          "label": "Dec 2004",
+          "value": 74.91
         },
         {
-          "date": "2018-06-29",
-          "value": 72.47
+          "date": "2005-01-31",
+          "label": "Jan 2005",
+          "value": 74.08
         },
         {
-          "date": "2018-07-31",
-          "value": 73.51
+          "date": "2005-02-28",
+          "label": "Feb 2005",
+          "value": 74.91
         },
         {
-          "date": "2018-08-31",
-          "value": 72.08
+          "date": "2005-03-31",
+          "label": "Mar 2005",
+          "value": 76.22
         },
         {
-          "date": "2018-09-28",
-          "value": 72.08
+          "date": "2005-04-30",
+          "label": "Apr 2005",
+          "value": 75.9
         },
         {
-          "date": "2018-10-31",
-          "value": 72.36
+          "date": "2005-05-31",
+          "label": "May 2005",
+          "value": 76.27
         },
         {
-          "date": "2018-11-30",
-          "value": 74.92
+          "date": "2005-06-30",
+          "label": "Jun 2005",
+          "value": 75.99
         },
         {
-          "date": "2018-12-31",
-          "value": 73.48
+          "date": "2005-07-31",
+          "label": "Jul 2005",
+          "value": 73.8
         },
         {
-          "date": "2019-01-31",
-          "value": 74.36
-        },
-        {
-          "date": "2019-02-28",
-          "value": 73.96
-        },
-        {
-          "date": "2019-03-29",
-          "value": 73.86
-        },
-        {
-          "date": "2019-04-30",
-          "value": 72.86
-        },
-        {
-          "date": "2019-05-31",
-          "value": 72.03
-        },
-        {
-          "date": "2019-06-28",
-          "value": 73.2
-        },
-        {
-          "date": "2019-07-31",
-          "value": 72.78
-        },
-        {
-          "date": "2019-08-30",
-          "value": 70.59
-        },
-        {
-          "date": "2019-09-30",
-          "value": 70.23
-        },
-        {
-          "date": "2019-10-31",
-          "value": 70.83
-        },
-        {
-          "date": "2019-11-29",
-          "value": 71.34
-        },
-        {
-          "date": "2019-12-31",
-          "value": 73.82
-        },
-        {
-          "date": "2020-01-31",
-          "value": 71.86
-        },
-        {
-          "date": "2020-02-28",
-          "value": 70.65
-        },
-        {
-          "date": "2020-03-31",
-          "value": 68.81
-        },
-        {
-          "date": "2020-04-30",
-          "value": 69.2
-        },
-        {
-          "date": "2020-05-29",
-          "value": 69.97
-        },
-        {
-          "date": "2020-06-30",
-          "value": 71.39
-        },
-        {
-          "date": "2020-07-31",
-          "value": 72.72
-        },
-        {
-          "date": "2020-08-31",
-          "value": 72.38
-        },
-        {
-          "date": "2020-09-30",
-          "value": 71.58
-        },
-        {
-          "date": "2020-10-30",
-          "value": 71.56
-        },
-        {
-          "date": "2020-11-30",
-          "value": 74.34
-        },
-        {
-          "date": "2020-12-31",
-          "value": 75.1
-        },
-        {
-          "date": "2021-01-29",
+          "date": "2005-08-31",
+          "label": "Aug 2005",
           "value": 74.68
         },
         {
-          "date": "2021-02-26",
-          "value": 76.12
+          "date": "2005-09-30",
+          "label": "Sep 2005",
+          "value": 75.17
         },
         {
-          "date": "2021-03-31",
-          "value": 73.9
+          "date": "2005-10-31",
+          "label": "Oct 2005",
+          "value": 75.91
         },
         {
-          "date": "2021-04-30",
-          "value": 75.48
+          "date": "2005-11-30",
+          "label": "Nov 2005",
+          "value": 76.1
         },
         {
-          "date": "2021-05-31",
-          "value": 75.21
+          "date": "2005-12-31",
+          "label": "Dec 2005",
+          "value": 76.42
         },
         {
-          "date": "2021-06-30",
-          "value": 73.74
+          "date": "2006-01-31",
+          "label": "Jan 2006",
+          "value": 74.36
         },
         {
-          "date": "2021-07-30",
-          "value": 74.13
+          "date": "2006-02-28",
+          "label": "Feb 2006",
+          "value": 73.3
         },
         {
-          "date": "2021-08-31",
+          "date": "2006-03-31",
+          "label": "Mar 2006",
+          "value": 69.47
+        },
+        {
+          "date": "2006-04-30",
+          "label": "Apr 2006",
+          "value": 67.16
+        },
+        {
+          "date": "2006-05-31",
+          "label": "May 2006",
+          "value": 66.65
+        },
+        {
+          "date": "2006-06-30",
+          "label": "Jun 2006",
+          "value": 66.38
+        },
+        {
+          "date": "2006-07-31",
+          "label": "Jul 2006",
+          "value": 65.88
+        },
+        {
+          "date": "2006-08-31",
+          "label": "Aug 2006",
+          "value": 67.14
+        },
+        {
+          "date": "2006-09-30",
+          "label": "Sep 2006",
+          "value": 69.69
+        },
+        {
+          "date": "2006-10-31",
+          "label": "Oct 2006",
+          "value": 70.62
+        },
+        {
+          "date": "2006-11-30",
+          "label": "Nov 2006",
+          "value": 70.52
+        },
+        {
+          "date": "2006-12-31",
+          "label": "Dec 2006",
+          "value": 72.07
+        },
+        {
+          "date": "2007-01-31",
+          "label": "Jan 2007",
+          "value": 72.9
+        },
+        {
+          "date": "2007-02-28",
+          "label": "Feb 2007",
+          "value": 72.57
+        },
+        {
+          "date": "2007-03-31",
+          "label": "Mar 2007",
+          "value": 72.42
+        },
+        {
+          "date": "2007-04-30",
+          "label": "Apr 2007",
+          "value": 75.1
+        },
+        {
+          "date": "2007-05-31",
+          "label": "May 2007",
+          "value": 74.91
+        },
+        {
+          "date": "2007-06-30",
+          "label": "Jun 2007",
+          "value": 77.07
+        },
+        {
+          "date": "2007-07-31",
+          "label": "Jul 2007",
+          "value": 78.92
+        },
+        {
+          "date": "2007-08-31",
+          "label": "Aug 2007",
+          "value": 73.84
+        },
+        {
+          "date": "2007-09-30",
+          "label": "Sep 2007",
+          "value": 71.99
+        },
+        {
+          "date": "2007-10-31",
+          "label": "Oct 2007",
           "value": 74.63
         },
         {
-          "date": "2021-09-30",
-          "value": 73.73
+          "date": "2007-11-30",
+          "label": "Nov 2007",
+          "value": 74.06
         },
         {
-          "date": "2021-10-29",
-          "value": 75.92
+          "date": "2007-12-31",
+          "label": "Dec 2007",
+          "value": 75.43
         },
         {
-          "date": "2021-11-30",
-          "value": 73.32
+          "date": "2008-01-31",
+          "label": "Jan 2008",
+          "value": 75.0
         },
         {
-          "date": "2021-12-31",
-          "value": 73.19
+          "date": "2008-02-29",
+          "label": "Feb 2008",
+          "value": 76.44
         },
         {
-          "date": "2022-01-31",
-          "value": 70.74
+          "date": "2008-03-31",
+          "label": "Mar 2008",
+          "value": 75.5
         },
         {
-          "date": "2022-02-28",
-          "value": 71.79
+          "date": "2008-04-30",
+          "label": "Apr 2008",
+          "value": 74.16
         },
         {
-          "date": "2022-03-31",
-          "value": 74.75
+          "date": "2008-05-31",
+          "label": "May 2008",
+          "value": 73.07
         },
         {
-          "date": "2022-04-29",
-          "value": 72.4
+          "date": "2008-06-30",
+          "label": "Jun 2008",
+          "value": 71.76
         },
         {
-          "date": "2022-05-31",
-          "value": 72.37
+          "date": "2008-07-31",
+          "label": "Jul 2008",
+          "value": 70.77
         },
         {
-          "date": "2022-06-30",
-          "value": 70.34
+          "date": "2008-08-31",
+          "label": "Aug 2008",
+          "value": 68.99
         },
         {
-          "date": "2022-07-29",
-          "value": 71.38
+          "date": "2008-09-30",
+          "label": "Sep 2008",
+          "value": 67.54
         },
         {
-          "date": "2022-08-31",
-          "value": 70.75
+          "date": "2008-10-31",
+          "label": "Oct 2008",
+          "value": 65.04
         },
         {
-          "date": "2022-09-30",
-          "value": 68.42
+          "date": "2008-11-30",
+          "label": "Nov 2008",
+          "value": 61.71
         },
         {
-          "date": "2022-10-31",
-          "value": 69.62
+          "date": "2008-12-31",
+          "label": "Dec 2008",
+          "value": 59.73
         },
         {
-          "date": "2022-11-30",
-          "value": 72.44
+          "date": "2009-01-31",
+          "label": "Jan 2009",
+          "value": 59.21
         },
         {
-          "date": "2022-12-30",
-          "value": 72.41
+          "date": "2009-02-28",
+          "label": "Feb 2009",
+          "value": 56.56
         },
         {
-          "date": "2023-01-31",
-          "value": 72.08
+          "date": "2009-03-31",
+          "label": "Mar 2009",
+          "value": 58.26
         },
         {
-          "date": "2023-02-28",
-          "value": 70.8
+          "date": "2009-04-30",
+          "label": "Apr 2009",
+          "value": 60.9
         },
         {
-          "date": "2023-03-31",
-          "value": 71.28
+          "date": "2009-05-31",
+          "label": "May 2009",
+          "value": 61.69
         },
         {
-          "date": "2023-04-28",
-          "value": 70.21
+          "date": "2009-06-30",
+          "label": "Jun 2009",
+          "value": 64.23
         },
         {
-          "date": "2023-05-31",
-          "value": 69.9
+          "date": "2009-07-31",
+          "label": "Jul 2009",
+          "value": 64.66
         },
         {
-          "date": "2023-06-30",
-          "value": 70.82
-        },
-        {
-          "date": "2023-07-31",
-          "value": 71.04
-        },
-        {
-          "date": "2023-08-31",
-          "value": 69.88
-        },
-        {
-          "date": "2023-09-29",
-          "value": 70.75
-        },
-        {
-          "date": "2023-10-31",
-          "value": 69.38
-        },
-        {
-          "date": "2023-11-30",
-          "value": 71.47
-        },
-        {
-          "date": "2023-12-29",
-          "value": 72.61
-        },
-        {
-          "date": "2024-01-31",
-          "value": 71.56
-        },
-        {
-          "date": "2024-02-29",
-          "value": 71.5
-        },
-        {
-          "date": "2024-03-28",
-          "value": 70.47
-        },
-        {
-          "date": "2024-04-30",
-          "value": 70.6
-        },
-        {
-          "date": "2024-05-31",
-          "value": 72.15
-        },
-        {
-          "date": "2024-06-27",
-          "value": 71.97
-        },
-        {
-          "date": "2024-07-31",
-          "value": 69.67
-        },
-        {
-          "date": "2024-08-30",
-          "value": 71.9
-        },
-        {
-          "date": "2024-09-30",
-          "value": 71.98
-        },
-        {
-          "date": "2024-10-31",
-          "value": 69.59
-        },
-        {
-          "date": "2024-11-29",
-          "value": 69.58
-        },
-        {
-          "date": "2024-12-31",
-          "value": 67.73
-        },
-        {
-          "date": "2025-01-31",
-          "value": 67.43
-        },
-        {
-          "date": "2025-02-28",
-          "value": 67.24
-        },
-        {
-          "date": "2025-03-31",
-          "value": 67.79
-        },
-        {
-          "date": "2025-04-30",
-          "value": 69.32
-        },
-        {
-          "date": "2025-05-30",
-          "value": 69.11
-        },
-        {
-          "date": "2025-06-30",
-          "value": 69.67
-        },
-        {
-          "date": "2025-07-31",
-          "value": 68.67
-        },
-        {
-          "date": "2025-08-29",
-          "value": 67.89
-        },
-        {
-          "date": "2025-09-30",
-          "value": 66.69
-        },
-        {
-          "date": "2025-10-31",
-          "value": 66.6
-        },
-        {
-          "date": "2025-11-28",
-          "value": 66.53
-        },
-        {
-          "date": "2025-12-31",
-          "value": 66.46
-        },
-        {
-          "date": "2026-01-30",
-          "value": 68.54
-        },
-        {
-          "date": "2026-02-27",
-          "value": 67.4
-        },
-        {
-          "date": "2026-03-31",
-          "value": 65.96
-        },
-        {
-          "date": "2026-04-30",
-          "value": 66.31
-        },
-        {
-          "date": "2026-05-29",
-          "value": 67.52
-        },
-        {
-          "date": "2026-06-30",
-          "value": 65.05
-        },
-        {
-          "date": "2026-07-31",
+          "date": "2009-08-31",
+          "label": "Aug 2009",
           "value": 66.87
         },
         {
+          "date": "2009-09-30",
+          "label": "Sep 2009",
+          "value": 68.49
+        },
+        {
+          "date": "2009-10-31",
+          "label": "Oct 2009",
+          "value": 70.39
+        },
+        {
+          "date": "2009-11-30",
+          "label": "Nov 2009",
+          "value": 69.09
+        },
+        {
+          "date": "2009-12-31",
+          "label": "Dec 2009",
+          "value": 68.33
+        },
+        {
+          "date": "2010-01-31",
+          "label": "Jan 2010",
+          "value": 69.35
+        },
+        {
+          "date": "2010-02-28",
+          "label": "Feb 2010",
+          "value": 67.55
+        },
+        {
+          "date": "2010-03-31",
+          "label": "Mar 2010",
+          "value": 67.59
+        },
+        {
+          "date": "2010-04-30",
+          "label": "Apr 2010",
+          "value": 68.13
+        },
+        {
+          "date": "2010-05-31",
+          "label": "May 2010",
+          "value": 68.81
+        },
+        {
+          "date": "2010-06-30",
+          "label": "Jun 2010",
+          "value": 68.84
+        },
+        {
+          "date": "2010-07-31",
+          "label": "Jul 2010",
+          "value": 69.39
+        },
+        {
+          "date": "2010-08-31",
+          "label": "Aug 2010",
+          "value": 68.73
+        },
+        {
+          "date": "2010-09-30",
+          "label": "Sep 2010",
+          "value": 68.69
+        },
+        {
+          "date": "2010-10-31",
+          "label": "Oct 2010",
+          "value": 68.91
+        },
+        {
+          "date": "2010-11-30",
+          "label": "Nov 2010",
+          "value": 70.9
+        },
+        {
+          "date": "2010-12-31",
+          "label": "Dec 2010",
+          "value": 69.37
+        },
+        {
+          "date": "2011-01-31",
+          "label": "Jan 2011",
+          "value": 70.27
+        },
+        {
+          "date": "2011-02-28",
+          "label": "Feb 2011",
+          "value": 69.45
+        },
+        {
+          "date": "2011-03-31",
+          "label": "Mar 2011",
+          "value": 67.12
+        },
+        {
+          "date": "2011-04-30",
+          "label": "Apr 2011",
+          "value": 69.93
+        },
+        {
+          "date": "2011-05-31",
+          "label": "May 2011",
+          "value": 70.35
+        },
+        {
+          "date": "2011-06-30",
+          "label": "Jun 2011",
+          "value": 72.17
+        },
+        {
+          "date": "2011-07-31",
+          "label": "Jul 2011",
+          "value": 74.29
+        },
+        {
+          "date": "2011-08-31",
+          "label": "Aug 2011",
+          "value": 73.92
+        },
+        {
+          "date": "2011-09-30",
+          "label": "Sep 2011",
+          "value": 73.1
+        },
+        {
+          "date": "2011-10-31",
+          "label": "Oct 2011",
+          "value": 71.4
+        },
+        {
+          "date": "2011-11-30",
+          "label": "Nov 2011",
+          "value": 70.11
+        },
+        {
+          "date": "2011-12-31",
+          "label": "Dec 2011",
+          "value": 70.22
+        },
+        {
+          "date": "2012-01-31",
+          "label": "Jan 2012",
+          "value": 72.4
+        },
+        {
+          "date": "2012-02-29",
+          "label": "Feb 2012",
+          "value": 74.33
+        },
+        {
+          "date": "2012-03-31",
+          "label": "Mar 2012",
+          "value": 73.83
+        },
+        {
+          "date": "2012-04-30",
+          "label": "Apr 2012",
+          "value": 74.0
+        },
+        {
+          "date": "2012-05-31",
+          "label": "May 2012",
+          "value": 71.15
+        },
+        {
+          "date": "2012-06-30",
+          "label": "Jun 2012",
+          "value": 72.04
+        },
+        {
+          "date": "2012-07-31",
+          "label": "Jul 2012",
+          "value": 73.09
+        },
+        {
+          "date": "2012-08-31",
+          "label": "Aug 2012",
+          "value": 73.57
+        },
+        {
+          "date": "2012-09-30",
+          "label": "Sep 2012",
+          "value": 73.79
+        },
+        {
+          "date": "2012-10-31",
+          "label": "Oct 2012",
+          "value": 73.97
+        },
+        {
+          "date": "2012-11-30",
+          "label": "Nov 2012",
+          "value": 73.87
+        },
+        {
+          "date": "2012-12-31",
+          "label": "Dec 2012",
+          "value": 74.8
+        },
+        {
+          "date": "2013-01-31",
+          "label": "Jan 2013",
+          "value": 75.45
+        },
+        {
+          "date": "2013-02-28",
+          "label": "Feb 2013",
+          "value": 76.46
+        },
+        {
+          "date": "2013-03-31",
+          "label": "Mar 2013",
+          "value": 75.9
+        },
+        {
+          "date": "2013-04-30",
+          "label": "Apr 2013",
+          "value": 77.58
+        },
+        {
+          "date": "2013-05-31",
+          "label": "May 2013",
+          "value": 76.75
+        },
+        {
+          "date": "2013-06-30",
+          "label": "Jun 2013",
+          "value": 74.43
+        },
+        {
+          "date": "2013-07-31",
+          "label": "Jul 2013",
+          "value": 75.17
+        },
+        {
+          "date": "2013-08-31",
+          "label": "Aug 2013",
+          "value": 75.7
+        },
+        {
+          "date": "2013-09-30",
+          "label": "Sep 2013",
+          "value": 77.05
+        },
+        {
+          "date": "2013-10-31",
+          "label": "Oct 2013",
+          "value": 78.09
+        },
+        {
+          "date": "2013-11-30",
+          "label": "Nov 2013",
+          "value": 77.95
+        },
+        {
+          "date": "2013-12-31",
+          "label": "Dec 2013",
+          "value": 78.52
+        },
+        {
+          "date": "2014-01-31",
+          "label": "Jan 2014",
+          "value": 79.58
+        },
+        {
+          "date": "2014-02-28",
+          "label": "Feb 2014",
+          "value": 79.29
+        },
+        {
+          "date": "2014-03-31",
+          "label": "Mar 2014",
+          "value": 81.26
+        },
+        {
+          "date": "2014-04-30",
+          "label": "Apr 2014",
+          "value": 81.62
+        },
+        {
+          "date": "2014-05-31",
+          "label": "May 2014",
+          "value": 81.44
+        },
+        {
+          "date": "2014-06-30",
+          "label": "Jun 2014",
+          "value": 81.5
+        },
+        {
+          "date": "2014-07-31",
+          "label": "Jul 2014",
+          "value": 81.93
+        },
+        {
+          "date": "2014-08-31",
+          "label": "Aug 2014",
+          "value": 79.91
+        },
+        {
+          "date": "2014-09-30",
+          "label": "Sep 2014",
+          "value": 78.49
+        },
+        {
+          "date": "2014-10-31",
+          "label": "Oct 2014",
+          "value": 76.76
+        },
+        {
+          "date": "2014-11-30",
+          "label": "Nov 2014",
+          "value": 77.43
+        },
+        {
+          "date": "2014-12-31",
+          "label": "Dec 2014",
+          "value": 78.24
+        },
+        {
+          "date": "2015-01-31",
+          "label": "Jan 2015",
+          "value": 78.18
+        },
+        {
+          "date": "2015-02-28",
+          "label": "Feb 2015",
+          "value": 77.16
+        },
+        {
+          "date": "2015-03-31",
+          "label": "Mar 2015",
+          "value": 78.27
+        },
+        {
+          "date": "2015-04-30",
+          "label": "Apr 2015",
+          "value": 79.17
+        },
+        {
+          "date": "2015-05-31",
+          "label": "May 2015",
+          "value": 76.49
+        },
+        {
+          "date": "2015-06-30",
+          "label": "Jun 2015",
+          "value": 72.97
+        },
+        {
+          "date": "2015-07-31",
+          "label": "Jul 2015",
+          "value": 70.41
+        },
+        {
+          "date": "2015-08-31",
+          "label": "Aug 2015",
+          "value": 70.32
+        },
+        {
+          "date": "2015-09-30",
+          "label": "Sep 2015",
+          "value": 68.77
+        },
+        {
+          "date": "2015-10-31",
+          "label": "Oct 2015",
+          "value": 71.8
+        },
+        {
+          "date": "2015-11-30",
+          "label": "Nov 2015",
+          "value": 71.39
+        },
+        {
+          "date": "2015-12-31",
+          "label": "Dec 2015",
+          "value": 73.23
+        },
+        {
+          "date": "2016-01-31",
+          "label": "Jan 2016",
+          "value": 71.93
+        },
+        {
+          "date": "2016-02-29",
+          "label": "Feb 2016",
+          "value": 72.35
+        },
+        {
+          "date": "2016-03-31",
+          "label": "Mar 2016",
+          "value": 72.19
+        },
+        {
+          "date": "2016-04-30",
+          "label": "Apr 2016",
+          "value": 72.8
+        },
+        {
+          "date": "2016-05-31",
+          "label": "May 2016",
+          "value": 72.86
+        },
+        {
+          "date": "2016-06-30",
+          "label": "Jun 2016",
+          "value": 75.23
+        },
+        {
+          "date": "2016-07-31",
+          "label": "Jul 2016",
+          "value": 76.3
+        },
+        {
+          "date": "2016-08-31",
+          "label": "Aug 2016",
+          "value": 76.77
+        },
+        {
+          "date": "2016-09-30",
+          "label": "Sep 2016",
+          "value": 77.84
+        },
+        {
+          "date": "2016-10-31",
+          "label": "Oct 2016",
+          "value": 76.87
+        },
+        {
+          "date": "2016-11-30",
+          "label": "Nov 2016",
+          "value": 77.93
+        },
+        {
+          "date": "2016-12-31",
+          "label": "Dec 2016",
+          "value": 78.12
+        },
+        {
+          "date": "2017-01-31",
+          "label": "Jan 2017",
+          "value": 78.55
+        },
+        {
+          "date": "2017-02-28",
+          "label": "Feb 2017",
+          "value": 78.78
+        },
+        {
+          "date": "2017-03-31",
+          "label": "Mar 2017",
+          "value": 76.54
+        },
+        {
+          "date": "2017-04-30",
+          "label": "Apr 2017",
+          "value": 76.01
+        },
+        {
+          "date": "2017-05-31",
+          "label": "May 2017",
+          "value": 75.5
+        },
+        {
+          "date": "2017-06-30",
+          "label": "Jun 2017",
+          "value": 77.92
+        },
+        {
+          "date": "2017-07-31",
+          "label": "Jul 2017",
+          "value": 78.41
+        },
+        {
+          "date": "2017-08-31",
+          "label": "Aug 2017",
+          "value": 77.08
+        },
+        {
+          "date": "2017-09-30",
+          "label": "Sep 2017",
+          "value": 75.85
+        },
+        {
+          "date": "2017-10-31",
+          "label": "Oct 2017",
+          "value": 74.73
+        },
+        {
+          "date": "2017-11-30",
+          "label": "Nov 2017",
+          "value": 73.11
+        },
+        {
+          "date": "2017-12-31",
+          "label": "Dec 2017",
+          "value": 73.48
+        },
+        {
+          "date": "2018-01-31",
+          "label": "Jan 2018",
+          "value": 74.9
+        },
+        {
+          "date": "2018-02-28",
+          "label": "Feb 2018",
+          "value": 75.09
+        },
+        {
+          "date": "2018-03-31",
+          "label": "Mar 2018",
+          "value": 74.72
+        },
+        {
+          "date": "2018-04-30",
+          "label": "Apr 2018",
+          "value": 74.88
+        },
+        {
+          "date": "2018-05-31",
+          "label": "May 2018",
+          "value": 73.01
+        },
+        {
+          "date": "2018-06-30",
+          "label": "Jun 2018",
+          "value": 73.5
+        },
+        {
+          "date": "2018-07-31",
+          "label": "Jul 2018",
+          "value": 72.96
+        },
+        {
+          "date": "2018-08-31",
+          "label": "Aug 2018",
+          "value": 72.32
+        },
+        {
+          "date": "2018-09-30",
+          "label": "Sep 2018",
+          "value": 71.79
+        },
+        {
+          "date": "2018-10-31",
+          "label": "Oct 2018",
+          "value": 71.67
+        },
+        {
+          "date": "2018-11-30",
+          "label": "Nov 2018",
+          "value": 74.1
+        },
+        {
+          "date": "2018-12-31",
+          "label": "Dec 2018",
+          "value": 74.73
+        },
+        {
+          "date": "2019-01-31",
+          "label": "Jan 2019",
+          "value": 73.59
+        },
+        {
+          "date": "2019-02-28",
+          "label": "Feb 2019",
+          "value": 74.14
+        },
+        {
+          "date": "2019-03-31",
+          "label": "Mar 2019",
+          "value": 74.24
+        },
+        {
+          "date": "2019-04-30",
+          "label": "Apr 2019",
+          "value": 73.23
+        },
+        {
+          "date": "2019-05-31",
+          "label": "May 2019",
+          "value": 72.26
+        },
+        {
+          "date": "2019-06-30",
+          "label": "Jun 2019",
+          "value": 72.51
+        },
+        {
+          "date": "2019-07-31",
+          "label": "Jul 2019",
+          "value": 73.32
+        },
+        {
+          "date": "2019-08-31",
+          "label": "Aug 2019",
+          "value": 71.76
+        },
+        {
+          "date": "2019-09-30",
+          "label": "Sep 2019",
+          "value": 70.78
+        },
+        {
+          "date": "2019-10-31",
+          "label": "Oct 2019",
+          "value": 70.53
+        },
+        {
+          "date": "2019-11-30",
+          "label": "Nov 2019",
+          "value": 70.86
+        },
+        {
+          "date": "2019-12-31",
+          "label": "Dec 2019",
+          "value": 72.73
+        },
+        {
+          "date": "2020-01-31",
+          "label": "Jan 2020",
+          "value": 72.67
+        },
+        {
+          "date": "2020-02-29",
+          "label": "Feb 2020",
+          "value": 71.37
+        },
+        {
+          "date": "2020-03-31",
+          "label": "Mar 2020",
+          "value": 68.77
+        },
+        {
+          "date": "2020-04-30",
+          "label": "Apr 2020",
+          "value": 68.49
+        },
+        {
+          "date": "2020-05-31",
+          "label": "May 2020",
+          "value": 68.94
+        },
+        {
+          "date": "2020-06-30",
+          "label": "Jun 2020",
+          "value": 71.6
+        },
+        {
+          "date": "2020-07-31",
+          "label": "Jul 2020",
+          "value": 72.48
+        },
+        {
+          "date": "2020-08-31",
+          "label": "Aug 2020",
+          "value": 71.57
+        },
+        {
+          "date": "2020-09-30",
+          "label": "Sep 2020",
+          "value": 72.01
+        },
+        {
+          "date": "2020-10-31",
+          "label": "Oct 2020",
+          "value": 71.51
+        },
+        {
+          "date": "2020-11-30",
+          "label": "Nov 2020",
+          "value": 72.97
+        },
+        {
+          "date": "2020-12-31",
+          "label": "Dec 2020",
+          "value": 74.27
+        },
+        {
+          "date": "2021-01-31",
+          "label": "Jan 2021",
+          "value": 74.7
+        },
+        {
+          "date": "2021-02-28",
+          "label": "Feb 2021",
+          "value": 75.19
+        },
+        {
+          "date": "2021-03-31",
+          "label": "Mar 2021",
+          "value": 74.85
+        },
+        {
+          "date": "2021-04-30",
+          "label": "Apr 2021",
+          "value": 74.73
+        },
+        {
+          "date": "2021-05-31",
+          "label": "May 2021",
+          "value": 75.14
+        },
+        {
+          "date": "2021-06-30",
+          "label": "Jun 2021",
+          "value": 74.31
+        },
+        {
+          "date": "2021-07-31",
+          "label": "Jul 2021",
+          "value": 74.01
+        },
+        {
+          "date": "2021-08-31",
+          "label": "Aug 2021",
+          "value": 74.19
+        },
+        {
+          "date": "2021-09-30",
+          "label": "Sep 2021",
+          "value": 75.0
+        },
+        {
+          "date": "2021-10-31",
+          "label": "Oct 2021",
+          "value": 74.93
+        },
+        {
+          "date": "2021-11-30",
+          "label": "Nov 2021",
+          "value": 75.02
+        },
+        {
+          "date": "2021-12-31",
+          "label": "Dec 2021",
+          "value": 72.92
+        },
+        {
+          "date": "2022-01-31",
+          "label": "Jan 2022",
+          "value": 72.28
+        },
+        {
+          "date": "2022-02-28",
+          "label": "Feb 2022",
+          "value": 71.5
+        },
+        {
+          "date": "2022-03-31",
+          "label": "Mar 2022",
+          "value": 73.74
+        },
+        {
+          "date": "2022-04-30",
+          "label": "Apr 2022",
+          "value": 73.66
+        },
+        {
+          "date": "2022-05-31",
+          "label": "May 2022",
+          "value": 71.56
+        },
+        {
+          "date": "2022-06-30",
+          "label": "Jun 2022",
+          "value": 71.31
+        },
+        {
+          "date": "2022-07-31",
+          "label": "Jul 2022",
+          "value": 70.66
+        },
+        {
+          "date": "2022-08-31",
+          "label": "Aug 2022",
+          "value": 71.38
+        },
+        {
+          "date": "2022-09-30",
+          "label": "Sep 2022",
+          "value": 69.7
+        },
+        {
+          "date": "2022-10-31",
+          "label": "Oct 2022",
+          "value": 68.13
+        },
+        {
+          "date": "2022-11-30",
+          "label": "Nov 2022",
+          "value": 71.29
+        },
+        {
+          "date": "2022-12-31",
+          "label": "Dec 2022",
+          "value": 72.93
+        },
+        {
+          "date": "2023-01-31",
+          "label": "Jan 2023",
+          "value": 71.86
+        },
+        {
+          "date": "2023-02-28",
+          "label": "Feb 2023",
+          "value": 71.22
+        },
+        {
+          "date": "2023-03-31",
+          "label": "Mar 2023",
+          "value": 70.95
+        },
+        {
+          "date": "2023-04-30",
+          "label": "Apr 2023",
+          "value": 70.67
+        },
+        {
+          "date": "2023-05-31",
+          "label": "May 2023",
+          "value": 71.3
+        },
+        {
+          "date": "2023-06-30",
+          "label": "Jun 2023",
+          "value": 70.85
+        },
+        {
+          "date": "2023-07-31",
+          "label": "Jul 2023",
+          "value": 71.67
+        },
+        {
+          "date": "2023-08-31",
+          "label": "Aug 2023",
+          "value": 70.12
+        },
+        {
+          "date": "2023-09-30",
+          "label": "Sep 2023",
+          "value": 69.96
+        },
+        {
+          "date": "2023-10-31",
+          "label": "Oct 2023",
+          "value": 70.27
+        },
+        {
+          "date": "2023-11-30",
+          "label": "Nov 2023",
+          "value": 70.3
+        },
+        {
+          "date": "2023-12-31",
+          "label": "Dec 2023",
+          "value": 71.96
+        },
+        {
+          "date": "2024-01-31",
+          "label": "Jan 2024",
+          "value": 71.76
+        },
+        {
+          "date": "2024-02-29",
+          "label": "Feb 2024",
+          "value": 71.81
+        },
+        {
+          "date": "2024-03-31",
+          "label": "Mar 2024",
+          "value": 71.22
+        },
+        {
+          "date": "2024-04-30",
+          "label": "Apr 2024",
+          "value": 70.49
+        },
+        {
+          "date": "2024-05-31",
+          "label": "May 2024",
+          "value": 71.38
+        },
+        {
+          "date": "2024-06-30",
+          "label": "Jun 2024",
+          "value": 72.46
+        },
+        {
+          "date": "2024-07-31",
+          "label": "Jul 2024",
+          "value": 71.05
+        },
+        {
+          "date": "2024-08-31",
+          "label": "Aug 2024",
+          "value": 70.5
+        },
+        {
+          "date": "2024-09-30",
+          "label": "Sep 2024",
+          "value": 71.19
+        },
+        {
+          "date": "2024-10-31",
+          "label": "Oct 2024",
+          "value": 70.34
+        },
+        {
+          "date": "2024-11-30",
+          "label": "Nov 2024",
+          "value": 69.55
+        },
+        {
+          "date": "2024-12-31",
+          "label": "Dec 2024",
+          "value": 68.56
+        },
+        {
+          "date": "2025-01-31",
+          "label": "Jan 2025",
+          "value": 67.66
+        },
+        {
+          "date": "2025-02-28",
+          "label": "Feb 2025",
+          "value": 67.78
+        },
+        {
+          "date": "2025-03-31",
+          "label": "Mar 2025",
+          "value": 67.89
+        },
+        {
+          "date": "2025-04-30",
+          "label": "Apr 2025",
+          "value": 68.57
+        },
+        {
+          "date": "2025-05-31",
+          "label": "May 2025",
+          "value": 69.03
+        },
+        {
+          "date": "2025-06-30",
+          "label": "Jun 2025",
+          "value": 69.56
+        },
+        {
+          "date": "2025-07-31",
+          "label": "Jul 2025",
+          "value": 69.15
+        },
+        {
+          "date": "2025-08-31",
+          "label": "Aug 2025",
+          "value": 68.27
+        },
+        {
+          "date": "2025-09-30",
+          "label": "Sep 2025",
+          "value": 67.75
+        },
+        {
+          "date": "2025-10-31",
+          "label": "Oct 2025",
+          "value": 66.72
+        },
+        {
+          "date": "2025-11-30",
+          "label": "Nov 2025",
+          "value": 65.8
+        },
+        {
+          "date": "2025-12-31",
+          "label": "Dec 2025",
+          "value": 66.77
+        },
+        {
+          "date": "2026-01-31",
+          "label": "Jan 2026",
+          "value": 66.89
+        },
+        {
+          "date": "2026-02-28",
+          "label": "Feb 2026",
+          "value": 68.0
+        },
+        {
+          "date": "2026-03-31",
+          "label": "Mar 2026",
+          "value": 66.81
+        },
+        {
+          "date": "2026-04-30",
+          "label": "Apr 2026",
+          "value": 66.44
+        },
+        {
+          "date": "2026-05-31",
+          "label": "May 2026",
+          "value": 66.84
+        },
+        {
+          "date": "2026-06-30",
+          "label": "Jun 2026",
+          "value": 66.09
+        },
+        {
+          "date": "2026-07-31",
+          "label": "Jul 2026",
+          "value": 66.25
+        },
+        {
           "date": "2026-08-31",
-          "value": 66.76
+          "label": "Aug 2026",
+          "value": 66.92
         },
         {
           "date": "2026-09-30",
-          "value": 64.13
+          "label": "Sep 2026",
+          "value": 65.18
         },
         {
-          "date": "2026-10-30",
-          "value": 63.86
+          "date": "2026-10-31",
+          "label": "Oct 2026",
+          "value": 64.05
         },
         {
-          "date": "2026-11-03",
-          "value": 63.74
+          "date": "2026-11-30",
+          "label": "Nov 2026",
+          "value": 63.4
         }
       ]
     }
