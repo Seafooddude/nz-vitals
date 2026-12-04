@@ -27,6 +27,10 @@ METRIC_GROUPS = [
     {"id": "housing", "title": "Housing", "blurb": "Rents, affordability and new homes for each region."},
     {"id": "work", "title": "Work and income", "blurb": "Jobs, household incomes and living standards for each region."},
     {"id": "visitors", "title": "Visitors and farming", "blurb": "Tourism and farming for each region."},
+    {"id": "crime", "title": "Crime", "blurb": "Recorded victimisations per 10,000 people in each region.",
+     "source": "New Zealand Police, via the Ministry of Business, Innovation & Employment (Regional Economic Activity)", "url": "https://webrear.mbie.govt.nz/", "licence": "CC BY 4.0"},
+    {"id": "education", "title": "Education", "blurb": "How many school leavers have NCEA level 2 and level 3 in each region.",
+     "source": "Ministry of Education, via the Ministry of Business, Innovation & Employment (Regional Economic Activity)", "url": "https://webrear.mbie.govt.nz/", "licence": "CC BY 4.0"},
 ]
 METRICS = [
     # housing
@@ -98,8 +102,29 @@ METRICS = [
     dict(id="farm_area", ind="area in farms", group="visitors", label="Area in farms", unit="ha", agg="sum",
          note="The land area in farms (in hectares), year to June, from Stats NZ's agricultural production statistics.",
          why="Changes in farmland show the shift between farming, forestry and urban growth."),
+    # crime and education
+    dict(id="crime_total", ind="crime victimisation", group="crime", label="Crime victimisations per 10,000 people", unit="units", agg="wavg",
+         note="Victimisations recorded by New Zealand Police in the calendar year, per 10,000 residents: burglary, theft, vehicle theft, robbery, assault, sexual assault and illegal use of property added together. It counts offences that police recorded, so it also reflects how many people report crime.",
+         why="It is the broadest regional measure of how much crime people experience. Using a rate per 10,000 people makes regions of different sizes comparable."),
+    dict(id="crime_burglary", ind="crime victimisation", feature="unlawful entry with intent/burglary", group="crime", label="Burglary per 10,000 people", unit="units", agg="wavg",
+         note="Victimisations for unlawful entry with intent (burglary) recorded by New Zealand Police in the calendar year, per 10,000 residents.",
+         why="Burglary is a crime against homes and businesses, and it strongly affects how safe people feel."),
+    dict(id="crime_vehicle", ind="crime victimisation", feature="motor vehicle theft", group="crime", label="Motor vehicle theft per 10,000 people", unit="units", agg="wavg",
+         note="Victimisations for motor vehicle theft recorded by New Zealand Police in the calendar year, per 10,000 residents.",
+         why="Vehicle theft is concentrated in some regions and changes quickly, so it shows where a problem is growing."),
+    dict(id="crime_assault", ind="crime victimisation", feature="assault", group="crime", label="Assault per 10,000 people", unit="units", agg="wavg",
+         note="Victimisations for assault recorded by New Zealand Police in the calendar year, per 10,000 residents. It is under-reported, especially family violence.",
+         why="Assault is the main measure of violent crime against people. Recorded rates partly reflect willingness to report."),
+    dict(id="leavers_l2", ind="school leavers by NCEA level", num="NCEA level 2", den=["NCEA level 2", "below NCEA level 2"], group="education",
+         label="School leavers with NCEA level 2 or above", unit="%", agg="ratio",
+         note="The share of students leaving school in the year who had at least NCEA level 2 or an equivalent qualification, from the Ministry of Education (calendar year). Level 2 is the usual minimum for further study and many jobs. For regions made of several councils, the figure is worked out from the combined number of leavers, not by averaging.",
+         why="Leaving school with level 2 is a basic gateway to higher study and better-paid work, and the share differs a lot between regions."),
+    dict(id="leavers_l3", ind="school leavers by NCEA level", num="NCEA level 3", den=["NCEA level 3", "below NCEA level 3"], group="education",
+         label="School leavers with NCEA level 3 or above", unit="%", agg="ratio",
+         note="The share of students leaving school in the year who had at least NCEA level 3 or an equivalent qualification, from the Ministry of Education (calendar year). Level 3 is the main route into university and many apprenticeships.",
+         why="It shows how many young people leave school ready for degree-level study, which varies by region."),
 ]
-SHORT = {'rent': 'Rent', 'consents': 'Consents', 'dwellings': 'Dwellings per 10,000', 'rent_aff': 'Rent affordability', 'mort_aff': 'Mortgage affordability', 'dep_aff': 'Deposit affordability', 'employment_rate': 'Employment', 'participation_rate': 'Participation', 'unemployment_rate': 'Unemployment', 'underutilisation': 'Underutilisation', 'neet': 'NEET', 'income_median': 'Median income', 'income_mean': 'Average income', 'deprivation': 'Deprivation', 'internet': 'Internet access', 'cars': 'New cars', 'guest_nights': 'Guest nights', 'occupancy': 'Occupancy', 'tourism_spend': 'Tourism spend', 'intl_visits': 'Overseas visits', 'ag_share': 'Agriculture share', 'farm_area': 'Farm area'}
+SHORT = {'rent': 'Rent', 'consents': 'Consents', 'dwellings': 'Dwellings per 10,000', 'rent_aff': 'Rent affordability', 'mort_aff': 'Mortgage affordability', 'dep_aff': 'Deposit affordability', 'employment_rate': 'Employment', 'participation_rate': 'Participation', 'unemployment_rate': 'Unemployment', 'underutilisation': 'Underutilisation', 'neet': 'NEET', 'income_median': 'Median income', 'income_mean': 'Average income', 'deprivation': 'Deprivation', 'internet': 'Internet access', 'cars': 'New cars', 'guest_nights': 'Guest nights', 'occupancy': 'Occupancy', 'tourism_spend': 'Tourism spend', 'intl_visits': 'Overseas visits', 'ag_share': 'Agriculture share', 'farm_area': 'Farm area', 'crime_total': 'All crime', 'crime_burglary': 'Burglary', 'crime_vehicle': 'Vehicle theft', 'crime_assault': 'Assault', 'leavers_l2': 'NCEA level 2', 'leavers_l3': 'NCEA level 3'}
 METRIC_INDICATORS = {m["ind"] for m in METRICS}
 END_MONTH = {"jun": "June", "mar": "March", "aug": "August", "dec": "December", "": "census year"}
 
@@ -152,7 +177,8 @@ def main(path):
             elif r["indicator"] == "internal migration":
                 mig_dom[a][y] = v
             if r["indicator"] in METRIC_INDICATORS:
-                other[r["indicator"]][a][y][r["feature"]] = v
+                key = "__all" if r["slice"].startswith("all ethnicities") else r["feature"]   # NCEA has an all-students slice with a blank feature
+                other[r["indicator"]][a][y][key] = v
                 end_month[r["indicator"]] = r["year_end_month"]
     if not gdp or not pc:
         sys.exit("No regional GDP rows found: is this the MBIE all-data.csv?")
@@ -256,6 +282,10 @@ def write_metrics(other, end_month, gdp, pop):
             f = table.get(area, {}).get(y)
             if not f:
                 return None
+            if m["agg"] == "ratio":
+                if m["num"] not in f or any(k not in f for k in m["den"]):
+                    return None
+                return (f[m["num"]], sum(f[k] for k in m["den"]))
             if m.get("feature"):
                 return f.get(m["feature"])
             return sum(f.values())
@@ -266,6 +296,9 @@ def write_metrics(other, end_month, gdp, pop):
             vals = [value(c, y) for c in councils]
             if any(v is None for v in vals):
                 return None                      # a region is only shown when every council in it has a figure
+            if m["agg"] == "ratio":
+                d = sum(v[1] for v in vals)
+                return sum(v[0] for v in vals) / d * 100 if d else None
             if m["agg"] == "sum":
                 return sum(vals)
             if m["agg"] == "gdp":
@@ -277,7 +310,10 @@ def write_metrics(other, end_month, gdp, pop):
         def rnd(v):
             return None if v is None else (round(v) if abs(v) >= 1000 else round(v, 2))
 
-        national = [rnd(value("New Zealand", y)) for y in all_years]
+        def nat(y):
+            v = value("New Zealand", y)
+            return v[0] / v[1] * 100 if (m["agg"] == "ratio" and v and v[1]) else (None if m["agg"] == "ratio" else v)
+        national = [rnd(nat(y)) for y in all_years]
         regions = {n: [rnd(combine(cs, y)) for y in all_years] for n, cs in GROUPS.items()}
         # trim leading years in which New Zealand has no figure
         first = next((i for i, v in enumerate(national) if v is not None), 0)
