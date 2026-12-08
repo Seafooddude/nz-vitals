@@ -790,7 +790,8 @@
           "label": "2026 Q2",
           "value": 0.2
         }
-      ]
+      ],
+      "slug": "real-gdp-growth"
     },
     {
       "id": "gdp_annual",
@@ -1565,7 +1566,8 @@
           "label": "2026 Q2",
           "value": 1.7
         }
-      ]
+      ],
+      "slug": "annual-gdp-growth"
     },
     {
       "id": "wages",
@@ -2235,7 +2237,8 @@
           "label": "2026 Q3",
           "value": 2.09
         }
-      ]
+      ],
+      "slug": "wage-growth"
     },
     {
       "id": "participation",
@@ -3060,7 +3063,8 @@
           "label": "2026 Q3",
           "value": 70.4
         }
-      ]
+      ],
+      "slug": "labour-force-participation-rate"
     },
     {
       "id": "employment",
@@ -3865,7 +3869,8 @@
           "label": "2026 Q3",
           "value": 0.66
         }
-      ]
+      ],
+      "slug": "employment-growth"
     },
     {
       "id": "unemployment",
@@ -4690,7 +4695,8 @@
           "label": "2026 Q3",
           "value": 5.7
         }
-      ]
+      ],
+      "slug": "unemployment-rate"
     },
     {
       "id": "underutilisation",
@@ -5155,7 +5161,8 @@
           "label": "2026 Q3",
           "value": 13.5
         }
-      ]
+      ],
+      "slug": "underutilisation-rate"
     },
     {
       "id": "neet",
@@ -5620,7 +5627,8 @@
           "label": "2026 Q3",
           "value": 13.2
         }
-      ]
+      ],
+      "slug": "neet-rate"
     },
     {
       "id": "output_gap",
@@ -6659,7 +6667,8 @@
       "vline": {
         "date": "2024-06-30",
         "label": "Blend starts"
-      }
+      },
+      "slug": "output-gap"
     },
     {
       "id": "potential_growth",
@@ -6854,7 +6863,8 @@
           "label": "2025",
           "value": -0.63
         }
-      ]
+      ],
+      "slug": "potential-gdp-growth"
     },
     {
       "id": "cpi",
@@ -8864,7 +8874,8 @@
           "label": "2026 Q3",
           "value": 3.7
         }
-      ]
+      ],
+      "slug": "cpi-inflation"
     },
     {
       "id": "nontradables",
@@ -9404,7 +9415,8 @@
           "label": "2026 Q3",
           "value": 3.34
         }
-      ]
+      ],
+      "slug": "non-tradables-inflation"
     },
     {
       "id": "tradables",
@@ -9944,7 +9956,8 @@
           "label": "2026 Q3",
           "value": 4.3
         }
-      ]
+      ],
+      "slug": "tradables-inflation"
     },
     {
       "id": "houses",
@@ -11219,7 +11232,8 @@
           "label": "2026 Q2",
           "value": -0.7
         }
-      ]
+      ],
+      "slug": "house-price-growth"
     },
     {
       "id": "consumer_conf",
@@ -13529,7 +13543,8 @@
           "label": "Sep 2026",
           "value": 97.9
         }
-      ]
+      ],
+      "slug": "consumer-confidence"
     },
     {
       "id": "business_conf",
@@ -17459,7 +17474,8 @@
           "label": "Sep 2026",
           "value": 102.8
         }
-      ]
+      ],
+      "slug": "business-confidence"
     },
     {
       "id": "current_account",
@@ -18574,7 +18590,8 @@
           "label": "2026 Q2",
           "value": -3.77
         }
-      ]
+      ],
+      "slug": "current-account-balance"
     },
     {
       "id": "gini",
@@ -18669,7 +18686,8 @@
           "label": "2022",
           "value": 0.326
         }
-      ]
+      ],
+      "slug": "income-inequality-gini"
     },
     {
       "id": "retail_sales",
@@ -19304,7 +19322,8 @@
           "label": "2026 Q3",
           "value": 33426.0
         }
-      ]
+      ],
+      "slug": "retail-sales-value"
     },
     {
       "id": "retail_volume",
@@ -19939,7 +19958,8 @@
           "label": "2026 Q3",
           "value": 26488.0
         }
-      ]
+      ],
+      "slug": "retail-sales-volume"
     },
     {
       "id": "spend_c",
@@ -20734,7 +20754,8 @@
           "label": "2026 Q2",
           "value": 56.6
         }
-      ]
+      ],
+      "slug": "household-spending-share-of-gdp"
     },
     {
       "id": "spend_i",
@@ -21529,7 +21550,8 @@
           "label": "2026 Q2",
           "value": 22.99
         }
-      ]
+      ],
+      "slug": "investment-share-of-gdp"
     },
     {
       "id": "spend_g",
@@ -22324,7 +22346,8 @@
           "label": "2026 Q2",
           "value": 21.17
         }
-      ]
+      ],
+      "slug": "government-spending-share-of-gdp"
     },
     {
       "id": "spend_nx",
@@ -23119,7 +23142,8 @@
           "label": "2026 Q2",
           "value": -1.31
         }
-      ]
+      ],
+      "slug": "net-exports-share-of-gdp"
     },
     {
       "id": "consents_q",
@@ -23764,7 +23788,8 @@
           "label": "2026 Q3",
           "value": 9996.0
         }
-      ]
+      ],
+      "slug": "building-consents"
     },
     {
       "id": "migration",
@@ -24289,7 +24314,8 @@
           "label": "2026 Q3",
           "value": 7900.0
         }
-      ]
+      ],
+      "slug": "net-migration"
     },
     {
       "id": "ocr",
@@ -28303,7 +28329,8 @@
           "date": "2026-11-27",
           "value": 2.75
         }
-      ]
+      ],
+      "slug": "official-cash-rate"
     },
     {
       "id": "bond10",
@@ -31723,7 +31750,8 @@
           "label": "Nov 2026",
           "value": 4.78
         }
-      ]
+      ],
+      "slug": "10-year-government-bond-yield"
     },
     {
       "id": "twi",
@@ -33408,7 +33436,8 @@
           "label": "Nov 2026",
           "value": 63.4
         }
-      ]
+      ],
+      "slug": "nz-dollar-twi"
     }
   ],
   "regions": {

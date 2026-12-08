@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://nz-vitals.pages.dev/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/briefing.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/house-price-growth.html</loc>
-    <lastmod>2026-03-31</lastmod>
+    <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -111,6 +111,12 @@
   <url>
     <loc>https://nz-vitals.pages.dev/business-confidence.html</loc>
     <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/current-account-balance.html</loc>
+    <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -170,7 +176,7 @@
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/official-cash-rate.html</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -188,73 +194,73 @@
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/northland-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/auckland-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/waikato-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/bay-of-plenty-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/gisborne-hawke-s-bay-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/taranaki-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/manawatu-whanganui-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/wellington-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/nelson-tasman-marlborough-west-coast-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/canterbury-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/otago-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nz-vitals.pages.dev/southland-economy.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
