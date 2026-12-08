@@ -28,5 +28,15 @@ jobs:
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data/data.json sitemap.xml
-          git diff --cached --quiet || git commit -m "Update data" && git push
+          # The data file, the sitemap, the pre-rendered indicator and region pages written by
+          # scripts/prerender.py, and the Stats NZ fallback copy refreshed by scripts/statsnz.py.
+          # -A so that pages for retired indicators are removed as well as added.
+          # Quoted so git expands the pattern, not the shell: a shell glob cannot match a file that has
+          # just been deleted, so retired pages would never be staged for removal.
+          git add -A -- data/data.json sitemap.xml data/raw/statsnz_series.csv '*.html'
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "Update data"
+            git push
+          fi
