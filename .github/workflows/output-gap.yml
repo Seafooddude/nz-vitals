@@ -1,0 +1,54 @@
+name: Refresh output gap
+
+# Runs the authors' own R script (scripts/r/run_web_charts.R) and commits the two tables it writes into
+# data/raw/, where the nightly data job reads them. The method lives in that script, not in this repo's Python:
+# change a setting in its CFG block, push, and the next run of this workflow carries it through to the site.
+#
+# Weekly is plenty, because GDP is quarterly. Run it by hand from the Actions tab after changing the R config
+# or straight after a GDP release, rather than waiting for the Monday run.
+#
+# If Stats NZ cannot be reached or the script errors, this workflow fails and commits nothing, so the site keeps
+# the last good numbers. The failure shows up in the Actions tab.
+
+on:
+  schedule:
+    - cron: "41 20 * * 1"   # Mondays, 20:41 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "release"
+          use-public-rspm: true    # Linux binaries, so the three packages install in about a minute
+      - name: Install R packages
+        run: Rscript -e 'install.packages(c("httr2", "data.table", "ggplot2"))'
+      - name: Build the output gap and potential growth tables
+        run: Rscript scripts/r/run_web_charts.R --refresh
+      - name: Copy the tables into data/raw/
+        run: |
+          cp scripts/r/outputs/tables/nz_output_gap_web.csv data/raw/
+          cp scripts/r/outputs/tables/nz_potential_growth_web.csv data/raw/
+      - name: Keep the charts as a downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: output-gap-charts
+          path: scripts/r/outputs/figures/
+          if-no-files-found: ignore
+      - name: Commit if changed
+        run: |
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add data/raw/nz_output_gap_web.csv data/raw/nz_potential_growth_web.csv
+          if git diff --cached --quiet; then
+            echo "No change in the output gap or potential growth tables."
+          else
+            git commit -m "Refresh output gap and potential growth"
+            git push
+          fi
