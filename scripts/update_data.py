@@ -28,6 +28,7 @@ import openpyxl
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import statsnz   # Stats NZ public release files (scripts/statsnz.py)
+import prerender  # writes a real HTML page per indicator (scripts/prerender.py)
 DATA_FILE = ROOT / "data" / "data.json"
 SITEMAP_FILE = ROOT / "sitemap.xml"
 
@@ -88,11 +89,12 @@ def bump_sitemap(today, indicators=(), regions=()):
     for ind in indicators:
         if ind.get("placeholder") or not ind.get("series"):
             continue
-        body += url(SITE + "indicator.html?id=" + ind["id"], ind["series"][-1]["date"], "weekly", "0.7")
-    for mid in MBIE_PAGES:   # national series built from the MBIE and Stats NZ files in data/ (see M_NATIONAL in js/app.js)
-        body += url(SITE + "indicator.html?id=m_" + mid, today, "monthly", "0.5")
+        body += url(SITE + prerender.slug_for(ind["id"]) + ".html", ind["series"][-1]["date"], "weekly", "0.7")
+    # The MBIE/Stats NZ annual series (see M_NATIONAL in js/app.js) are deliberately left out. They live on
+    # indicator.html, which is noindex because one file serves every indicator, so listing them here would ask
+    # search engines to crawl pages we have told them not to index. Pre-render them if they are ever worth indexing.
     for name in regions:
-        body += url(SITE + "region.html?r=" + urllib.parse.quote(name, safe=""), today, "monthly", "0.6")
+        body += url(SITE + prerender.region_slug(name) + ".html", today, "monthly", "0.6")
     SITEMAP_FILE.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n")
 
@@ -1023,6 +1025,7 @@ def main():
             if meta["id"] in SOURCE_NOTES:   # a backup source supplied this series: say so on the page
                 entry["source"], entry["url"] = SOURCE_NOTES[meta["id"]]
             entry.update(EXTRAS.get(meta["id"], {}))   # a comparison line, a marked quarter
+            entry["slug"] = prerender.slug_for(meta["id"])   # the pre-rendered page this indicator lives on
         except Exception as exc:  # keep last good data for this indicator
             if not isinstance(exc, NotImplementedError):
                 errors.append(f"{meta['id']}: {exc}")
@@ -1059,6 +1062,14 @@ def main():
     if population:
         result["population"] = population
     DATA_FILE.write_text(json.dumps(result, indent=2) + "\n")
+
+    # Real HTML for each indicator, so the figures and explanations are in the source for crawlers and for
+    # anyone without JavaScript. Never fatal: a failure here must not cost us the data update.
+    try:
+        prerender.build()
+    except Exception as exc:
+        errors.append(f"prerender: {exc}")
+
     if changed:
         bump_sitemap(today, out, [i["name"] for i in (regions or {}).get("items", [])])
 

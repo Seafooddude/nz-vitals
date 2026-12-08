@@ -19,189 +19,243 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=gdp</loc>
+    <loc>https://nz-vitals.pages.dev/real-gdp-growth.html</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=unemployment</loc>
+    <loc>https://nz-vitals.pages.dev/annual-gdp-growth.html</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=cpi</loc>
+    <loc>https://nz-vitals.pages.dev/wage-growth.html</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=houses</loc>
+    <loc>https://nz-vitals.pages.dev/labour-force-participation-rate.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/employment-growth.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/unemployment-rate.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/underutilisation-rate.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/neet-rate.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/output-gap.html</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/potential-gdp-growth.html</loc>
+    <lastmod>2025-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/cpi-inflation.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/non-tradables-inflation.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/tradables-inflation.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/house-price-growth.html</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=consumer_conf</loc>
+    <loc>https://nz-vitals.pages.dev/consumer-confidence.html</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=business_conf</loc>
+    <loc>https://nz-vitals.pages.dev/business-confidence.html</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=ocr</loc>
+    <loc>https://nz-vitals.pages.dev/income-inequality-gini.html</loc>
+    <lastmod>2022-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/retail-sales-value.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/retail-sales-volume.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/household-spending-share-of-gdp.html</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/investment-share-of-gdp.html</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/government-spending-share-of-gdp.html</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/net-exports-share-of-gdp.html</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/building-consents.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/net-migration.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nz-vitals.pages.dev/official-cash-rate.html</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=bond10</loc>
-    <lastmod>2026-11-02</lastmod>
+    <loc>https://nz-vitals.pages.dev/10-year-government-bond-yield.html</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=twi</loc>
-    <lastmod>2026-11-03</lastmod>
+    <loc>https://nz-vitals.pages.dev/nz-dollar-twi.html</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Northland</loc>
+    <loc>https://nz-vitals.pages.dev/northland-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Auckland</loc>
+    <loc>https://nz-vitals.pages.dev/auckland-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Waikato</loc>
+    <loc>https://nz-vitals.pages.dev/waikato-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Bay%20of%20Plenty</loc>
+    <loc>https://nz-vitals.pages.dev/bay-of-plenty-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Gisborne%2FHawke%27s%20Bay</loc>
+    <loc>https://nz-vitals.pages.dev/gisborne-hawke-s-bay-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Taranaki</loc>
+    <loc>https://nz-vitals.pages.dev/taranaki-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Manawatu-Whanganui</loc>
+    <loc>https://nz-vitals.pages.dev/manawatu-whanganui-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Wellington</loc>
+    <loc>https://nz-vitals.pages.dev/wellington-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Nelson%2FTasman%2FMarlborough%2FWest%20Coast</loc>
+    <loc>https://nz-vitals.pages.dev/nelson-tasman-marlborough-west-coast-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Canterbury</loc>
+    <loc>https://nz-vitals.pages.dev/canterbury-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Otago</loc>
+    <loc>https://nz-vitals.pages.dev/otago-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nz-vitals.pages.dev/region.html?r=Southland</loc>
+    <loc>https://nz-vitals.pages.dev/southland-economy.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_rent</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_consents</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_dwellings</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_rent_aff</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_mort_aff</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_dep_aff</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_income_median</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_income_mean</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_underutilisation</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nz-vitals.pages.dev/indicator.html?id=m_neet</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
   </url>
 </urlset>

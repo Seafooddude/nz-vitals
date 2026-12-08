@@ -6,7 +6,10 @@
   <title>Region | NZ Vitals</title>
   <meta name="description" content="Earnings and population for a New Zealand region, compared with New Zealand overall, with 25+ years of history.">
   <meta name="theme-color" content="#006bb6">
-  <link rel="canonical" href="https://nz-vitals.pages.dev/region.html">
+  <!-- No canonical here on purpose. This one file serves every region via ?id=/?r=, so a fixed canonical would
+       tell crawlers all of them are the same page. app.js sets the right one, and the pre-rendered
+       pages written by scripts/prerender.py are the addresses we actually want indexed. -->
+  <meta name="robots" content="noindex,follow">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>

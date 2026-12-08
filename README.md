@@ -142,6 +142,49 @@ The old Stats NZ Data Explorer route for wages and non-tradables (`data/statsnz_
 "Discover Stats NZ dataflows" action) is no longer used: that API has census, population, income and business tables, but not the
 Labour Cost Index, CPI or labour force survey. It is still used for the earnings and population by region.
 
+## Search engines: pre-rendered pages and the site address
+
+Every page used to be an empty shell that `js/app.js` filled in from `data/data.json`. Google runs that JavaScript,
+but only on a slower second pass, and most other crawlers - including the ones behind answer engines - do not run it
+at all. So the nightly job now writes a real HTML page for each indicator and each region.
+
+`scripts/prerender.py` runs at the end of `scripts/update_data.py` and writes, at the top level of the repo:
+
+- one page per indicator, for example `unemployment-rate.html`, `cpi-inflation.html`, `output-gap.html`
+- one page per region, for example `waikato-economy.html`
+
+Each has its own `<title>`, meta description, canonical URL, Open Graph tags and (for indicators) a schema.org
+`Dataset` block, and its body holds the latest reading, the explanation from `data/notes.json` and a table of recent
+values. `js/app.js` then replaces that body with the interactive chart, so readers get the full page and crawlers get
+something worth indexing. The pages sit at the top level so that every relative path in the shared markup still works.
+
+The URLs come from the `SLUGS` map at the top of `scripts/prerender.py`. **Changing an entry changes a live URL**, so
+only do it deliberately, and redirect the old one. Each indicator's slug is also written into `data/data.json`, which
+is how the front end knows to link to `unemployment-rate.html` rather than `indicator.html?id=unemployment`.
+
+`indicator.html` and `region.html` still work, so links shared before this change are fine. They now carry
+`noindex,follow` and set a canonical pointing at the pre-rendered page, because one file serving every indicator
+cannot have a single honest canonical tag - previously it claimed all 28 indicator pages were the same page, which
+told search engines to drop them.
+
+The MBIE and child-poverty series (`m_rent`, `m_cp_bhc` and so on, listed in `M_NATIONAL` in `js/app.js`) are **not**
+pre-rendered and are left out of the sitemap. They are thin annual pages and they live on `indicator.html`, which is
+noindex. Pre-render them if they are ever worth indexing.
+
+### Moving to a real domain
+
+The site address appears in canonical tags, Open Graph tags, the schema blocks, `robots.txt`, `sitemap.xml`,
+`js/app.js` and the Python scripts. One command changes all of them:
+
+```
+python scripts/set_site_url.py https://your-domain.nz/
+python scripts/set_site_url.py --show      # print the address in use now
+```
+
+Then run `python scripts/update_data.py` so the sitemap and the pre-rendered pages are rebuilt with the new address,
+and set up a redirect from the old address to the new one so existing links keep working. The address is read from
+the canonical tag in `index.html`, which is the one copy everything else follows.
+
 ## Release calendar
 
 `data/releases.json` feeds the "Coming Up" section, the briefing page and the "Next release" line on indicator pages. It is edited by hand.

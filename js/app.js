@@ -3,6 +3,11 @@
 (function () {
   "use strict";
 
+  // The site's own address. scripts/set_site_url.py rewrites this line, and every other copy of the
+  // domain in the repo, when you move to a real domain.
+  var SITE_URL = "https://nz-vitals.pages.dev/";
+  var SITE_HOST = SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   // Display settings per indicator. Add an entry here when you add an indicator.
@@ -71,83 +76,87 @@
            tip: "Trade-weighted index: the NZ dollar against a basket of our main trading partners' currencies." }
   };
 
+  // Each question card leads with an answer worked out from the data, then the numbers behind it.
+  // `answer(by)` returns {verdict, detail}; the rule it applies is spelled out in the card's note so a reader can
+  // disagree with it on the evidence rather than having to guess what it means.
+  // The point a year before the latest one, for a whole indicator. yearAgo() below does the work on the series.
+  function yearAgoOf(ind) {
+    var s = ind && ind.series;
+    return (!s || s.length < 2) ? null : yearAgo(s);
+  }
+  function pp(x) { return Number(Math.abs(x).toFixed(1)) + " pp"; }
+
   // The four question cards. rows: [label, indicator id, metric].
   var QUESTIONS = [
     { title: "Is inflation back within the target band?", link: "cpi",
-      rows: [["Annual CPI inflation", "cpi", "latest"], ["Within the 1–3% target band?", "cpi", "inband"], ["Change from previous quarter", "cpi", "delta"]],
+      rows: [["Annual CPI inflation", "cpi", "latest"], ["Change from previous quarter", "cpi", "delta"]],
+      answer: function (by) {
+        var ind = by.cpi;
+        if (!ind || ind.placeholder) return null;
+        var v = latest(ind).value, when = fmtDate(latest(ind));
+        if (v >= 1 && v <= 3) return { verdict: "Yes", detail: "Inflation was " + fmt(v, "%") + " in " + when + ", inside the 1–3% band." };
+        var above = v > 3;
+        return { verdict: "No", detail: "Inflation was " + fmt(v, "%") + " in " + when + ", " + pp(above ? v - 3 : 1 - v) +
+          (above ? " above the top" : " below the bottom") + " of the band." };
+      },
       note: "The Reserve Bank aims to keep annual CPI inflation between 1% and 3%, close to 2% over the medium term." },
     { title: "Is the labour market weakening?", link: "unemployment",
-      rows: [["Unemployment rate", "unemployment", "latest"], ["Change from previous quarter", "unemployment", "delta"]],
-      note: "A rising unemployment rate is one of the clearest signs that hiring is cooling." },
+      rows: [["Unemployment rate", "unemployment", "latest"], ["Change on a year ago", "unemployment", "yoy"], ["Change from previous quarter", "unemployment", "delta"]],
+      answer: function (by) {
+        var ind = by.unemployment;
+        if (!ind || ind.placeholder) return null;
+        var prev = yearAgoOf(ind);
+        if (!prev) return null;
+        var now = latest(ind), diff = now.value - prev.value;
+        var jobs = by.employment && !by.employment.placeholder
+          ? " Employment was " + (latest(by.employment).value >= 0 ? "up " : "down ") + fmt(Math.abs(latest(by.employment).value), "%") + " on a year earlier." : "";
+        var head = "Unemployment was " + fmt(now.value, "%") + " in " + fmtDate(now) + ", ";
+        if (diff >= 0.3) return { verdict: "Yes", detail: head + "up " + pp(diff) + " on a year ago." + jobs };
+        if (diff <= -0.3) return { verdict: "No", detail: head + "down " + pp(diff) + " on a year ago." + jobs };
+        return { verdict: "Broadly steady", detail: head + "little changed on a year ago." + jobs };
+      },
+      note: "A rising unemployment rate is one of the clearest signs that hiring is cooling. This card reads a rise of at least 0.3 points over a year as weakening, and a fall of at least 0.3 points as tightening." },
     { title: "Is monetary policy tightening or easing?", link: "ocr",
-      rows: [["Official Cash Rate", "ocr", "latest"], ["Change since 31 Dec {y}", "ocr", "ytd"], ["Last change", "ocr", "lastchange"]],
-      note: "Raising the OCR makes borrowing dearer and cools spending and inflation. Cutting it does the opposite." },
+      rows: [["Official Cash Rate", "ocr", "latest"], ["Change on a year ago", "ocr", "yoybp"], ["Last change", "ocr", "lastchange"]],
+      answer: function (by) {
+        var ind = by.ocr;
+        if (!ind || ind.placeholder) return null;
+        var prev = yearAgoOf(ind);
+        if (!prev) return null;
+        var now = latest(ind), bp = Math.round((now.value - prev.value) * 100);
+        var head = "The OCR is " + fmt(now.value, "%") + ", ";
+        if (bp > 0) return { verdict: "Tightening", detail: head + "up " + bp + " basis points over the past year." };
+        if (bp < 0) return { verdict: "Easing", detail: head + "down " + Math.abs(bp) + " basis points over the past year." };
+        return { verdict: "On hold", detail: head + "unchanged over the past year." };
+      },
+      note: "Raising the OCR makes borrowing dearer and cools spending and inflation. Cutting it does the opposite. This card compares the OCR with its level a year ago." },
     { title: "What is the NZ dollar doing?", link: "twi",
-      rows: [["NZ dollar (TWI)", "twi", "latest"], ["Change since 31 Dec {y}", "twi", "ytd"], ["12-month range (month-ends)", "twi", "range"]],
-      note: "The TWI measures the NZ dollar against a basket of trading partners' currencies. A weaker NZ dollar makes imports dearer and tends to lift inflation. A stronger one does the opposite." }
+      rows: [["NZ dollar (TWI)", "twi", "latest"], ["Change on a year ago", "twi", "yoy"], ["12-month range (month-ends)", "twi", "range"]],
+      answer: function (by) {
+        var ind = by.twi;
+        if (!ind || ind.placeholder) return null;
+        var prev = yearAgoOf(ind);
+        if (!prev) return null;
+        var now = latest(ind), pct = (now.value / prev.value - 1) * 100;
+        var head = "The TWI is " + fmt(now.value, "index") + ", ";
+        var move = Number(Math.abs(pct).toFixed(1)) + "% " + (pct > 0 ? "above" : "below") + " its level a year ago.";
+        if (pct >= 2) return { verdict: "Rising", detail: head + move + " A stronger dollar holds imported prices down." };
+        if (pct <= -2) return { verdict: "Falling", detail: head + move + " A weaker dollar makes imports dearer." };
+        return { verdict: "Broadly flat", detail: head + "within 2% of its level a year ago." };
+      },
+      note: "The TWI measures the NZ dollar against a basket of trading partners' currencies. A weaker NZ dollar makes imports dearer and tends to lift inflation. A stronger one does the opposite. This card counts a move of 2% or more over a year as rising or falling." }
   ];
 
   // Plain-English notes for each indicator's own page.
-  var NOTES = {
-    gdp: ["Production GDP, Stats NZ's official measure of the economy: the change in the volume of goods and services New Zealand produces from one quarter to the next (chain volume, seasonally adjusted). The annual-average growth rate is shown on the next card.",
-          "It is the broadest measure of whether the economy is growing or shrinking. Two negative quarters in a row is a common rule of thumb for a recession. Quarterly figures jump around, so the trend matters more than any single quarter."],
-    gdp_annual: ["Annual-average growth in production GDP: the average level of the latest four quarters compared with the average of the four quarters before. It is the annual growth rate Stats NZ reports, and it moves more slowly than quarterly growth.",
-          "Smoothing out the quarter-to-quarter noise shows the underlying pace of growth. The quarterly and annual-average figures can tell different stories at turning points."],
-    output_gap: ["The gap between actual GDP and its estimated potential, as a percentage of potential. Negative means the economy is running below capacity. Authors' estimate: a Beveridge-Nelson gap on GDP, blended over the last eight quarters into a gap implied by the unemployment rate, because recent GDP is often revised. The chart shows both: the bold red line is the blended measure, the thin grey line is the gap from GDP alone, and the dotted vertical line marks where the blend starts. Before that line the two are the same. The axis is capped at plus or minus 4%, as in the authors' own chart, so the 2020 lockdown quarters run past the bottom of the chart; hover over the line or open the data table to see those readings. Source: authors' calculation using GDP and the unemployment rate from Stats NZ.",
-          "A negative gap means spare capacity, which tends to hold inflation down. A positive gap means the economy is stretched and inflation pressure is likely to build. Output gaps cannot be observed directly and estimates are revised, so treat the latest quarters as indicative."],
-    potential_growth: ["Estimated growth in the economy's productive capacity, as the annual-average % change in Beveridge-Nelson potential output, for complete calendar years only. Authors' calculation using GDP from Stats NZ.",
-          "Potential growth sets the speed limit for the economy: growth above it uses up spare capacity and adds to inflation, growth below it opens up a gap."],
-    underutilisation: ["The underutilisation rate from Stats NZ's Household Labour Force Survey, quarterly, for all of New Zealand: people who are unemployed, underemployed (want more hours) or available to work but not looking, as a share of the extended labour force.",
-          "It captures spare labour capacity that the unemployment rate misses, such as part-timers who want more hours."],
-    neet: ["The share of 15 to 24 year olds who are not in employment, education or training, quarterly, from Stats NZ's Household Labour Force Survey (not seasonally adjusted, so compare the same quarter across years).",
-          "A high rate points to young people missing out on the work and study that build their later earnings. The survey is small for this age group, so quarterly figures move around."],
-    tradables: ["Annual inflation in tradable goods and services: those that are, or could be, traded internationally. Stats NZ's Consumers Price Index splits the basket into tradables and non-tradables.",
-          "Tradables inflation follows the NZ dollar and world prices, so the Reserve Bank has less influence over it than over non-tradables inflation, which reflects domestic demand."],
-    wages: ["The labour cost index measures changes in salary and wage rates for a fixed quantity and quality of labour input. The figure shown is its annual growth rate.",
-            "Fast wage growth can keep inflation high, while slow growth squeezes household budgets. The Reserve Bank watches it for signs of pressure on prices."],
-    retail_sales: ["The value of retail sales each quarter, in millions of dollars and seasonally adjusted, from Stats NZ's Retail Trade Survey. It includes price rises, so it overstates real growth when prices are going up.",
-                   "Retail sales are a timely read on household spending, which is the largest part of GDP. Compare it with retail sales volume to see how much of the growth is only higher prices."],
-    retail_volume: ["The quantity of goods sold in shops each quarter, adjusted for price changes and seasonally adjusted, in millions of real dollars. From Stats NZ's Retail Trade Survey. It starts in 2003.",
-                    "Volumes show whether households are really buying more, which is what matters for retailers' employment and for the economy's growth."],
-    spend_c: ["Private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ. The four spending shares on this page (household spending, investment, government spending, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
-              "Household spending is more than half of the economy, so a change in how much people spend matters more than almost anything else. A falling share can mean households are saving or that other parts of the economy are growing faster."],
-    spend_i: ["Investment as a share of nominal GDP, seasonally adjusted: new homes, other buildings and structures, machinery and equipment, and changes in stocks (inventories). From the expenditure measure of GDP.",
-              "Investment builds future capacity and is the most volatile part of GDP. It falls sharply in downturns and recovers when interest rates fall and confidence returns."],
-    spend_g: ["Government final consumption (the cost of running public services, such as wages and supplies, not transfers like benefits) as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP.",
-              "It shows how much of the economy is the government's own spending. Changes feed straight into growth, employment and debate about the size of the public sector."],
-    spend_nx: ["Exports of goods and services minus imports, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means imports exceeded exports in that quarter.",
-               "Net exports show whether the rest of the world is adding to or taking away from New Zealand's growth. A persistent deficit has to be financed by borrowing from overseas."],
-    consents_q: ["The number of consents for new homes (houses, flats, apartments and townhouses) issued each quarter, seasonally adjusted, from Stats NZ. A consent is an approval, not a completed home. The annual figures under Housing are from MBIE.",
-                 "Consents lead construction by a year or more, so they are an early signal of housing supply and of the building industry's workload."],
-    migration: ["Estimated net migration each quarter (arrivals minus departures, counting people by how long they actually stay or are away), seasonally adjusted, from Stats NZ. The latest quarters are provisional: Stats NZ revises them as it learns how long people actually stay or are away, so recent figures can change, sometimes by a few thousand, and the trend is more reliable than any one quarter.",
-                "Migration is the biggest swing factor in population growth, and so in housing demand, the labour market and spending."],
-    gini: ["The Gini coefficient measures how evenly household disposable income (after tax and transfers, adjusted for household size) is spread. It runs from 0, where everyone has the same income, to 1, where one household has everything.",
-           "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition (from 2012), so it is not directly comparable with older published figures."],
-    participation: ["The share of the working-age population that is either employed or actively looking for work, seasonally adjusted, from the Household Labour Force Survey.",
-                    "It shows how much of the population is taking part in the labour market. A rising rate can mean people are being drawn back into work, and it changes how to read the unemployment rate: unemployment can rise simply because more people start looking."],
-    employment: ["The annual change in the number of people in work (year-on-year, not quarterly), from the Household Labour Force Survey.",
-                 "It shows whether the economy is adding or losing jobs, and it moves with population growth, so it is best read alongside the unemployment and participation rates."],
-    unemployment: ["The share of the labour force that has no job and is actively looking for one, from the Household Labour Force Survey.",
-                   "It lags the economy: it tends to rise after growth has already slowed and fall after it has recovered. The Reserve Bank reads it as a gauge of spare capacity in the labour market."],
-    cpi: ["The annual change in the Consumers Price Index, the main measure of inflation in New Zealand.",
-          "The Reserve Bank aims to keep annual inflation between 1% and 3%, focusing on 2% over the medium term. Inflation above the band tends to keep interest rates higher for longer and erodes what wages and savings can buy."],
-    nontradables: ["Annual inflation in goods and services that are not traded internationally, such as rents, rates, insurance and local services.",
-                   "It reflects domestic demand and domestic demand is a key channel through which the Reserve Bank can use monetary policy to achieve its inflation goals."],
-    houses: ["The annual change in house prices, using the Bank for International Settlements residential property price index.",
-             "Housing is the largest asset for most New Zealand households, so price changes affect wealth, spending and borrowing. The series is quarterly and published with a lag."],
-    consumer_conf: ["An OECD composite index built from household surveys, scaled so that 100 is the long-run average.",
-                    "Confidence leads spending: households that feel worse about jobs and incomes tend to hold back. Above 100 is more upbeat than usual, below 100 is gloomier."],
-    business_conf: ["An OECD composite index built from business surveys on output, orders and the outlook, scaled so that 100 is the long-run average.",
-                    "Firms that expect weaker demand tend to cut back on hiring and investment, so it often turns before output and jobs do."],
-    current_account: ["The balance of New Zealand's transactions with the rest of the world: trade in goods and services, investment income paid and received, and transfers. Shown in NZ$ billion per quarter.",
-                      "A deficit means the country is borrowing from overseas to fund spending. A persistent, large deficit can leave the NZ dollar more exposed to shifts in global sentiment."],
-    ocr: ["The Reserve Bank's policy interest rate, set at scheduled reviews during the year. The chart shows each change as a step.",
-          "Raising the OCR makes borrowing dearer and cools spending and inflation. Cutting it does the opposite. It sets the tone for mortgage and savings rates."],
-    bond10: ["The interest rate the government pays to borrow for ten years, taken from the secondary-market closing yield.",
-             "It reflects expectations for inflation and the OCR, and it anchors longer-term fixed mortgage rates."],
-    twi: ["The trade-weighted index measures the NZ dollar against a basket of 17 currencies, weighted by trade with each country.",
-          "It gives a fuller picture than any single exchange rate, because it reflects the partners New Zealand actually trades with."]
-  };
+  // Plain-English notes for each indicator's own page, loaded from data/notes.json so that the nightly job can write
+  // the same words into the pre-rendered pages (scripts/prerender.py). Charts still draw if the file is missing.
+  var NOTES = {};
+  function loadNotes() {
+    return fetch("data/notes.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j) Object.keys(j).forEach(function (k) { if (!NOTES[k]) NOTES[k] = j[k]; }); })
+      .catch(function () { });
+  }
 
   // The Key Indicators tiles, in reading order: economy and prices on the first row, rates and sentiment on the second.
   var KEY_TILES = ["gdp", "unemployment", "wages", "cpi", "nontradables", "houses",
@@ -167,7 +176,7 @@
   ];
 
   // Chart time range (years back from the newest point; 0 = everything we hold).
-  var rangeYears = 5;   // charts open on the last five years; the buttons widen or narrow it
+  var rangeYears = 10;  // charts open on the last ten years, so comparisons are not anchored on a Covid quarter; the buttons widen or narrow it
   var charts = [];
 
   // Indicators the site no longer carries. An older data.json can still hold them until the next daily update drops them.
@@ -175,8 +184,15 @@
   function retire(data) {
     if (data && data.indicators) data.indicators = data.indicators.filter(function (i) { return !RETIRED[i.id]; });
     if (data) data.placeholder = (data.indicators || []).some(function (i) { return i.placeholder; });
+    // The nightly job stamps each indicator with the slug of its pre-rendered page, so links point at the real URL.
+    if (data && data.indicators) data.indicators.forEach(function (i) { if (i.slug) SLUGS[i.id] = i.slug; });
     return data;
   }
+
+  // The canonical address of an indicator's page. The nightly job gives each indicator a slug and pre-renders
+  // <slug>.html; indicator.html?id= still works for links shared before that, and points here with rel=canonical.
+  var SLUGS = {};
+  function indHref(id) { return SLUGS[id] ? SLUGS[id] + ".html" : "indicator.html?id=" + encodeURIComponent(id); }
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -195,7 +211,10 @@
   var JOBS = ["unemployment", "participation", "employment", "underutilisation", "neet", "wages"];
   var JOBS_LABEL = { unemployment: "Unemployment rate", participation: "Participation rate", employment: "Employment growth (annual)", underutilisation: "Underutilisation rate",
                      neet: "Young people not in work or study", wages: "Wage growth (annual)" };
-  var M_NATIONAL = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean", "underutilisation", "neet", "cp_bhc", "cp_ahc", "cp_hardship", "cp_severe", "crime_total", "crime_burglary", "crime_vehicle", "crime_assault", "leavers_l2", "leavers_l3"];
+  // Underutilisation and NEET are deliberately absent: they are now quarterly Stats NZ indicators of their own, and
+  // promoting the annual MBIE versions too put two different charts with the same title on the page. They are still
+  // used for the regional comparisons below, which is the only place the MBIE figures belong.
+  var M_NATIONAL = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean", "cp_bhc", "cp_ahc", "cp_hardship", "cp_severe", "crime_total", "crime_burglary", "crime_vehicle", "crime_assault", "leavers_l2", "leavers_l3"];
   var M_END = { June: "-06-30", March: "-03-31", August: "-08-31", December: "-12-31", "census year": "-03-31" };
 
   // Two files in the same layout (MBIE regional series, Stats NZ child poverty) are merged into one set of groups and metrics.
@@ -248,7 +267,10 @@
   // A point shows its own label (e.g. "2026 Q2") if it has one, else its date.
   function fmtDate(p) { return p.label || isoToText(p.date); }
 
-  function fmt(v, unit) {
+  // Displayed numbers use a true minus sign (U+2212), so they match the +/− in the change lines and line up in a column.
+  // Raw values are untouched: the CSV downloads write p.value, not this.
+  function fmt(v, unit) { return fmtRaw(v, unit).replace(/^-/, "−"); }
+  function fmtRaw(v, unit) {
     if (unit === "NZ$") return "$" + Math.round(v).toLocaleString("en-NZ");
     if (unit === "NZ$m") return v >= 1000 ? "$" + (v / 1000).toFixed(1) + " billion" : "$" + Math.round(v).toLocaleString("en-NZ") + " million";
     if (unit === "units") return Math.round(v).toLocaleString("en-NZ");
@@ -297,11 +319,22 @@
     return { text: text, dir: diff > 0 ? "up" : diff < 0 ? "down" : "flat" };
   }
 
+  // The change a question row shows, if that row shows one: "yoy" against a year ago, "yoybp" the same in basis
+  // points (for the OCR), "delta" against the previous period, "ytd" since the last year end.
+  function rowChange(ind, kind) {
+    if (kind === "delta") return delta(ind, "prev");
+    if (kind === "ytd") return delta(ind, "ytd");
+    if (kind === "yoy") return deltaVs(ind, yearAgoOf(ind), "prev");
+    if (kind === "yoybp") return deltaVs(ind, yearAgoOf(ind), "ytd");
+    return null;
+  }
+
   function metric(ind, kind) {
     var s = ind.series, d, i;
     if (kind === "latest") return fmt(latest(ind).value, ind.unit);
     if (kind === "delta") { d = delta(ind, "prev"); return d ? d.text : "–"; }
     if (kind === "ytd") { d = delta(ind, "ytd"); return d ? d.text : "–"; }
+    if (kind === "yoy" || kind === "yoybp") { d = rowChange(ind, kind); return d ? d.text : "–"; }
     if (kind === "inband") {
       var cv = latest(ind).value;
       return cv > 3 ? "No: " + (cv - 3).toFixed(1) + " pp above" : cv < 1 ? "No: " + (1 - cv).toFixed(1) + " pp below" : "Yes";
@@ -311,7 +344,8 @@
       return "No change in period";
     }
     if (kind === "range") {
-      var v = s.map(function (p) { return p.value; });
+      // The label says 12 months, so use the last 12 points, not the whole history.
+      var v = s.slice(-12).map(function (p) { return p.value; });
       return fmt(Math.min.apply(null, v), ind.unit) + "–" + fmt(Math.max.apply(null, v), ind.unit);
     }
     return "–";
@@ -355,7 +389,7 @@
     var c = CFG[ind.id] || { label: ind.name, tip: "" };
     var el = document.createElement(ind.placeholder ? "div" : "a");
     el.className = "tile";
-    if (!ind.placeholder) el.href = "indicator.html?id=" + encodeURIComponent(ind.id);
+    if (!ind.placeholder) el.href = indHref(ind.id);
     if (ind.placeholder) {  // not connected yet: no figures, just the label
       el.className += " soon";
       el.innerHTML = '<div class="tile-top"><span class="label" title="' + esc(c.tip) + '">' + esc(c.label) + "</span></div>" +
@@ -383,12 +417,15 @@
       if (!ind) return;
       if (ind.placeholder) { sample = true; return; }
       var yr = parseInt(latest(ind).date.slice(0, 4), 10) - 1;
-      var dd = r[2] === "delta" ? delta(ind, "prev") : r[2] === "ytd" ? delta(ind, "ytd") : null;
+      var dd = rowChange(ind, r[2]);
       html += '<div class="qrow"><span>' + esc(r[0].replace("{y}", yr)) + "</span><b" + (dd ? ' class="chg ' + dd.dir + '"' : "") + ">" + esc(metric(ind, r[2])) + "</b></div>";
     });
+    var ans = null;
+    try { ans = q.answer ? q.answer(by) : null; } catch (e) { ans = null; }   // a missing series must not take the card down
     el.innerHTML = "<h3>" + esc(q.title) + (sample ? '<span class="tag">Coming soon</span>' : "") + "</h3>" +
+      (ans ? '<p class="qans"><b>' + esc(ans.verdict) + "</b> " + esc(ans.detail) + "</p>" : "") +
       (sample && !html ? '<p class="soon-text">Not connected to official data yet.</p>' : html) +
-      '<p class="qnote">' + esc(q.note) + '</p><a class="qlink" href="indicator.html?id=' + esc(q.link) + '" aria-label="Full history: ' + esc(q.title) + '">Full history →</a>';
+      '<p class="qnote">' + esc(q.note) + '</p><a class="qlink" href="' + esc(indHref(q.link)) + '" aria-label="Full history: ' + esc(q.title) + '">Full history →</a>';
     return el;
   }
 
@@ -397,12 +434,12 @@
     el.className = "card";
     el.id = "trend-" + ind.id;
     el.innerHTML =
-      "<h2>" + (ind.placeholder ? esc(ind.name) : '<a href="indicator.html?id=' + encodeURIComponent(ind.id) + '">' + esc(ind.name) + "</a>") + '<span class="tag">' + esc(ind.frequency) + "</span>" +
+      "<h2>" + (ind.placeholder ? esc(ind.name) : '<a href="' + esc(indHref(ind.id)) + '">' + esc(ind.name) + "</a>") + '<span class="tag">' + esc(ind.frequency) + "</span>" +
         (ind.placeholder ? '<span class="tag">Coming soon</span>' : "") + "</h2>" +
       (ind.placeholder ? '<p class="soon-text">Not connected to official data yet.</p>'
         : '<div class="chart-host"></div>') +
       '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a>" +
-        (ind.placeholder ? "" : " · Latest: " + esc(fmtDate(latest(ind))) + ' · <a href="indicator.html?id=' + encodeURIComponent(ind.id) + '" aria-label="Full history of ' + esc((CFG[ind.id] || {}).label || ind.name) + '">Full history →</a>' +
+        (ind.placeholder ? "" : " · Latest: " + esc(fmtDate(latest(ind))) + ' · <a href="' + esc(indHref(ind.id)) + '" aria-label="Full history of ' + esc((CFG[ind.id] || {}).label || ind.name) + '">Full history →</a>' +
           ' · <button type="button" class="linkbtn" data-save>Save chart</button>') + "</p>" +
       (ind.placeholder ? "" : '<p class="summary">' + esc(caption(ind)) + "</p>");
     return el;
@@ -489,7 +526,7 @@
       ? (thin ? "Bold line: " : "Solid line: ") + (ci.legend || ind.name) +
         (thin ? ". Thin line: " : ". Dashed line: ") + (ci.legendB || ind.compare.name) + "."
       : caption(ind);
-    var foot = ["Source: " + sourceText + ". NZ Vitals, nz-vitals.pages.dev"];
+    var foot = ["Source: " + sourceText + ". NZ Vitals, " + SITE_HOST];
     if (svg.querySelector(".rec")) foot.push("Grey bands mark recessions (two or more quarters in a row of falling real GDP).");
     var img = new Image();
     img.onload = function () {
@@ -711,8 +748,11 @@
         if (k === s.length - 1 || (!m[1] && iLo === iHi)) return;
         if (vals[k] < lo || vals[k] > hi) return;   // off the capped axis, so there is nothing to point at
         var a = xs[k] < L + 26 ? "start" : xs[k] > W - R - 26 ? "end" : "middle", up = m[1];
+        // Keep the label off the x-axis rule: a low sitting near the bottom gets its label above the point instead.
+        var ly = up ? ys[k] - 9 : ys[k] + 17;
+        if (!up && ly > H - B - 4) ly = ys[k] - 9;
         marks += '<circle class="hlm" cx="' + xs[k].toFixed(1) + '" cy="' + ys[k].toFixed(1) + '" r="4"/>' +
-          '<text class="hlt" x="' + xs[k].toFixed(1) + '" y="' + (up ? ys[k] - 9 : ys[k] + 17).toFixed(1) + '" text-anchor="' + a + '">' + esc((up ? "High " : "Low ") + fmt(vals[k], ind.unit)) + "</text>";
+          '<text class="hlt" x="' + xs[k].toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + a + '">' + esc((up ? "High " : "Low ") + fmt(vals[k], ind.unit)) + "</text>";
       });
     }
     var rchg = "";
@@ -821,7 +861,7 @@
       var c = CFG[i.id] || {}, last = latest(i);
       var a = document.createElement("article");
       a.className = "card mini";
-      a.innerHTML = '<h3 class="ctitle"><a href="indicator.html?id=' + encodeURIComponent(i.id) + '">' + esc(JOBS_LABEL[i.id] || i.name) + "</a>" +
+      a.innerHTML = '<h3 class="ctitle"><a href="' + esc(indHref(i.id)) + '">' + esc(JOBS_LABEL[i.id] || i.name) + "</a>" +
         (i.unit && i.unit !== "index" ? ' <span class="csub">(' + esc(i.unit) + ")</span>" : "") + "</h3>" +
         '<p class="minival"><b>' + esc(fmt(last.value, i.unit)) + "</b> <span>" + esc(fmtDate(last)) + "</span></p>" +
         '<div class="chart-host" data-h="150"></div>' + csrc(i.source, i.url);
@@ -1358,7 +1398,7 @@
     var box = $("range");
     if (!box) return;
     if (data && data.indicators) {
-      var want = new URLSearchParams(location.search).get("id");   // an indicator page only counts its own series
+      var want = pageIndicatorId();   // an indicator page only counts its own series
       trimRange(box, want ? data.indicators.filter(function (i) { return i.id === want; }) : data.indicators);
     }
     markRange(box);
@@ -1386,8 +1426,24 @@
     return d ? '<span class="chg ' + d.dir + '">' + esc(d.text) + "</span>" : "–";
   }
 
+  // Which indicator this page is for: the ?id= on indicator.html, or the meta tag the nightly job writes into a
+  // pre-rendered page such as /unemployment-rate.html (scripts/prerender.py).
+  // indicator.html and region.html ship without a canonical (one file serves many pages), so make one when needed.
+  function setCanonical(href) {
+    var l = document.querySelector('link[rel="canonical"]');
+    if (!l) { l = document.createElement("link"); l.rel = "canonical"; document.head.appendChild(l); }
+    l.href = href;
+  }
+
+  function pageIndicatorId() {
+    var q = new URLSearchParams(location.search).get("id");
+    if (q) return q;
+    var m = document.querySelector('meta[name="nzv-id"]');
+    return m ? m.getAttribute("content") : null;
+  }
+
   function renderDetail(data) {
-    var root = $("detail"), id = new URLSearchParams(location.search).get("id");
+    var root = $("detail"), id = pageIndicatorId();
     var ind = data.indicators.filter(function (i) { return i.id === id; })[0];
     if (!ind) {
       root.innerHTML = '<p class="crumb"><a href="index.html">← Dashboard</a></p><h1>Indicator not found</h1>' +
@@ -1397,14 +1453,13 @@
     var c = CFG[ind.id] || { label: ind.name, tip: "" }, notes = NOTES[ind.id] || [c.tip || "", ""];
     document.title = ind.name + " | NZ Vitals";
     // Each indicator is its own page, so give it its own canonical URL.
-    var canon = document.querySelector('link[rel="canonical"]');
-    if (canon) canon.href = "https://nz-vitals.pages.dev/indicator.html?id=" + encodeURIComponent(ind.id);
+    setCanonical(SITE_URL + indHref(ind.id));
 
     var linked = data.indicators.filter(function (i) { return !i.placeholder; });
     var pos = linked.indexOf(ind), prev = pos > 0 ? linked[pos - 1] : null, next = pos >= 0 && pos < linked.length - 1 ? linked[pos + 1] : null;
     var pn = '<nav class="pn" aria-label="Other indicators">' +
-      (prev ? '<a href="indicator.html?id=' + encodeURIComponent(prev.id) + '">← ' + esc((CFG[prev.id] || {}).label || prev.name) + "</a>" : "<span></span>") +
-      (next ? '<a href="indicator.html?id=' + encodeURIComponent(next.id) + '">' + esc((CFG[next.id] || {}).label || next.name) + " →</a>" : "<span></span>") + "</nav>";
+      (prev ? '<a href="' + esc(indHref(prev.id)) + '">← ' + esc((CFG[prev.id] || {}).label || prev.name) + "</a>" : "<span></span>") +
+      (next ? '<a href="' + esc(indHref(next.id)) + '">' + esc((CFG[next.id] || {}).label || next.name) + " →</a>" : "<span></span>") + "</nav>";
 
     var head = '<p class="crumb"><a href="index.html">← Dashboard</a></p>' +
       "<h1>" + esc(ind.name) + '<span class="tag">' + esc(ind.frequency) + "</span></h1>";
@@ -1491,13 +1546,14 @@
   }
 
   function startDetail() {
-    rangeYears = 5;   // detail pages open on the last five years
+    rangeYears = 10;  // detail pages open on the last ten years
     fetch("data/data.json", { cache: "no-cache" })
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json().then(retire);
       })
       .then(function (data) { return loadMetrics().then(function (M) { addMbie(data, M); return data; }); })
+      .then(function (data) { return loadNotes().then(function () { return data; }); })
       .then(function (data) { return loadReleases().then(function () { findRecessions(data); renderDetail(data); setupRange(data); }); })
       .catch(function (err) {
         $("detail").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
@@ -1506,7 +1562,14 @@
 
   // ---- region page (region.html?r=Auckland) ---------------------------------------
 
-  function rurl(name) { return "region.html?r=" + encodeURIComponent(name).replace(/'/g, "%27"); }
+  // A region's own pre-rendered page. Must match region_slug() in scripts/prerender.py.
+  function rurl(name) { return String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-economy.html"; }
+  function pageRegionName() {
+    var q = new URLSearchParams(location.search).get("r");
+    if (q) return q;
+    var m = document.querySelector('meta[name="nzv-region"]');
+    return m ? m.getAttribute("content") : null;
+  }
   function ordinal(n) {
     var v = n % 100;
     return n + ((v >= 11 && v <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
@@ -1515,7 +1578,7 @@
   function pctHtml(v) { return '<span class="chg ' + (v > 0.05 ? "up" : v < -0.05 ? "down" : "flat") + '">' + esc(pctText(v)) + "</span>"; }
 
   function renderRegion(data, prof, M) {
-    var root = $("rpage"), name = new URLSearchParams(location.search).get("r");
+    var root = $("rpage"), name = pageRegionName();
     var R = data.regions, items = R && R.items ? R.items : [];
     var it = items.filter(function (i) { return i.name === name; })[0];
     if (!it || !R.history || !R.history.regions[name]) {
@@ -1525,8 +1588,7 @@
     }
     var nat = R.national, H = R.history, hr = H.regions[name], hn = H.regions["New Zealand"], years = H.years;
     document.title = name + " | NZ Vitals";
-    var canon = document.querySelector('link[rel="canonical"]');
-    if (canon) canon.href = "https://nz-vitals.pages.dev/" + rurl(name);
+    setCanonical(SITE_URL + rurl(name));
 
     // ---- numbers -------------------------------------------------------------
     var rank = function (key, list, getter) {
@@ -1799,7 +1861,7 @@
   }
 
   function startRegion() {
-    rangeYears = 5;   // region pages open on the last five years
+    rangeYears = 10;  // region pages open on the last ten years
     var profile = fetch("data/regional_profile.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     Promise.all([fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -1882,7 +1944,7 @@
         if (ind.placeholder || !ind.series.length) { soon.push(ind.name); return; }
         var c = CFG[ind.id] || {}, chg = c.change ? delta(ind, c.change) : null, cx = context(ind), l = latest(ind);
         sources[ind.source] = ind.url;
-        rows += "<tr><td><a href=\"indicator.html?id=" + encodeURIComponent(ind.id) + '">' + esc(c.label || ind.name) + "</a></td>" +
+        rows += "<tr><td><a href=\"" + esc(indHref(ind.id)) + '">' + esc(c.label || ind.name) + "</a></td>" +
           '<td class="num"><b>' + esc(fmt(l.value, ind.unit)) + "</b>" + (c.suffix ? " " + esc(c.suffix) : "") + "</td>" +
           "<td>" + esc(fmtDate(l)) + '</td><td class="num">' + (chg ? chgHtml(chg) + " <small>" + esc(c.changeNote || "") + "</small>" : "–") + "</td>" +
           "<td>" + (cx ? esc(cx.text) : "–") + "</td></tr>";
@@ -1895,7 +1957,7 @@
     if (soon.length) html += '<p class="hint">Not yet connected to official data: ' + esc(soon.join(", ")) + ".</p>";
     html += '<p class="source">Sources: ' + Object.keys(sources).map(function (n) { return '<a href="' + esc(sources[n]) + '">' + esc(n) + "</a>"; }).join(" · ") +
       ". Context notes compare each reading with the history held here, which is about ten years for most series. " +
-      "This page is for general information only and is not financial advice. nz-vitals.pages.dev</p>";
+      "This page is for general information only and is not financial advice. " + SITE_HOST + "</p>";
     root.innerHTML = html;
     QUESTIONS.forEach(function (q) { $("bq").appendChild(question(q, by)); });
     $("print").addEventListener("click", function () { window.print(); });
