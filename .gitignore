@@ -1,0 +1,9 @@
+# The authors' R bundle downloads and writes inside its own folder when it runs.
+# Only the two tables it produces belong in the repo, and those are copied into data/raw/.
+scripts/r/data/
+scripts/r/outputs/
+ 
+__pycache__/
+*.pyc
+.DS_Store
+ 
