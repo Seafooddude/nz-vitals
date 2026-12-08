@@ -118,6 +118,22 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .chart .bar { fill: var(--blue); fill-opacity: 0.85; }
 .chart .vmark { stroke: #8a8a8a; stroke-width: 1; stroke-dasharray: 2 3; }
 .chart .vmt { fill: #6b6b6b; font-size: 11px; }
+
+/* The authors' own palette and line weights, carried over from their R charts (run_web_charts.R, CFG):
+   col_blend #C8102E for the headline measure, col_bn #9AA7B2 for the thin GDP-only line, and red columns
+   for potential growth. Keeping these means their charts look the same here as in the papers they come from. */
+.chart.pal-authors .line { stroke: #c8102e; stroke-width: 2.4; }
+.chart.pal-authors .line2 { stroke: #9aa7b2; stroke-width: 1.2; stroke-dasharray: none; }
+.chart.pal-authors .dot { stroke: #c8102e; }
+.chart.pal-authors .dot.last { fill: #c8102e; }
+.chart.pal-authors .bar { fill: #c8102e; fill-opacity: 1; }
+.chart.pal-authors .hdot { fill: #c8102e; }
+.chart.pal-authors .hlm { stroke: #c8102e; }
+/* His zero line is plain grey, so the "output at potential" marker stays grey here rather than reading as a third series. */
+.chart.pal-authors .ref { stroke: #8a8a8a; stroke-opacity: 0.8; }
+.chart.pal-authors .reft { fill: #6b6b6b; }
+.legend.pal-authors .lg { border-top: 2.4px solid #c8102e; }
+.legend.pal-authors .lg.b { border-top: 1.2px solid #9aa7b2; }
 .chart .dot { fill: var(--white); stroke: var(--blue); stroke-width: 1.5; }
 .chart .dot.last { fill: var(--blue); }
 .chart .hline { stroke: var(--black); stroke-width: 1; stroke-dasharray: 3 3; }

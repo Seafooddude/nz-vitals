@@ -18,10 +18,11 @@
            tip: "Quarterly growth in production GDP, Stats NZ's official measure: the volume of goods and services produced in New Zealand, adjusted for inflation and seasonal patterns." },
     gdp_annual: { label: "Real GDP (annual average)", suffix: "annual avg", change: "prev", changeNote: "vs prev. qtr", growth: true,
            tip: "Growth in production GDP over the latest four quarters compared with the four quarters before. This is the annual-average growth rate Stats NZ reports." },
+    // The authors' two charts keep their own palette and line weights, so they read the same here as in the R originals.
     output_gap: { label: "Output gap", suffix: "% of potential", change: "prev", changeNote: "vs prev. qtr", ref: 0, refLabel: "Output at potential",
-           legend: "Unemployment-augmented",
+           palette: "authors", legend: "Unemployment-augmented output gap", legendB: "GDP only output gap", clip: [-4, 4],
            tip: "How far GDP is above (positive) or below (negative) its estimated potential, as a % of potential. The authors' estimate, blended with an unemployment-based measure at the recent end." },
-    potential_growth: { label: "Potential growth", suffix: "annual avg", change: "prev", changeNote: "vs prev. year", growth: true, bars: true,
+    potential_growth: { label: "Potential growth", suffix: "annual avg", change: "prev", changeNote: "vs prev. year", growth: true, bars: true, palette: "authors",
            tip: "Estimated annual-average growth in the economy's capacity to produce, for complete calendar years. The authors' estimate (Beveridge-Nelson decomposition of GDP)." },
     underutilisation: { label: "Underutilisation", change: "prev", changeNote: "vs prev. qtr",
            tip: "The share of the extended labour force that is unemployed, underemployed or available to work but not looking. It is a broader measure of spare labour capacity than unemployment." },
@@ -92,7 +93,7 @@
           "It is the broadest measure of whether the economy is growing or shrinking. Two negative quarters in a row is a common rule of thumb for a recession. Quarterly figures jump around, so the trend matters more than any single quarter."],
     gdp_annual: ["Annual-average growth in production GDP: the average level of the latest four quarters compared with the average of the four quarters before. It is the annual growth rate Stats NZ reports, and it moves more slowly than quarterly growth.",
           "Smoothing out the quarter-to-quarter noise shows the underlying pace of growth. The quarterly and annual-average figures can tell different stories at turning points."],
-    output_gap: ["The gap between actual GDP and its estimated potential, as a percentage of potential. Negative means the economy is running below capacity. Authors' estimate: a Beveridge-Nelson gap on GDP, blended over the last eight quarters into a gap implied by the unemployment rate, because recent GDP is often revised. The chart shows both: the solid line is the blended measure, the dashed line is the gap from GDP alone, and the dotted vertical line marks where the blend starts. Before that line the two are the same. Source: authors' calculation using GDP and the unemployment rate from Stats NZ.",
+    output_gap: ["The gap between actual GDP and its estimated potential, as a percentage of potential. Negative means the economy is running below capacity. Authors' estimate: a Beveridge-Nelson gap on GDP, blended over the last eight quarters into a gap implied by the unemployment rate, because recent GDP is often revised. The chart shows both: the bold red line is the blended measure, the thin grey line is the gap from GDP alone, and the dotted vertical line marks where the blend starts. Before that line the two are the same. The axis is capped at plus or minus 4%, as in the authors' own chart, so the 2020 lockdown quarters run past the bottom of the chart; hover over the line or open the data table to see those readings. Source: authors' calculation using GDP and the unemployment rate from Stats NZ.",
           "A negative gap means spare capacity, which tends to hold inflation down. A positive gap means the economy is stretched and inflation pressure is likely to build. Output gaps cannot be observed directly and estimates are revised, so treat the latest quarters as indicative."],
     potential_growth: ["Estimated growth in the economy's productive capacity, as the annual-average % change in Beveridge-Nelson potential output, for complete calendar years only. Authors' calculation using GDP from Stats NZ.",
           "Potential growth sets the speed limit for the economy: growth above it uses up spare capacity and adds to inflation, growth below it opens up a gap."],
@@ -483,7 +484,11 @@
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     clone.removeAttribute("tabindex");
     var w = parseInt(svg.getAttribute("width"), 10), h = parseInt(svg.getAttribute("height"), 10);
-    var sub = ind.compare ? "Solid line: " + ((CFG[ind.id] || {}).legend || ind.name) + ". Dashed line: " + ind.compare.name + "." : caption(ind);
+    var ci = CFG[ind.id] || {}, thin = ci.palette === "authors";   // the authors' second line is a thin solid one, not a dashed one
+    var sub = ind.compare
+      ? (thin ? "Bold line: " : "Solid line: ") + (ci.legend || ind.name) +
+        (thin ? ". Thin line: " : ". Dashed line: ") + (ci.legendB || ind.compare.name) + "."
+      : caption(ind);
     var foot = ["Source: " + sourceText + ". NZ Vitals, nz-vitals.pages.dev"];
     if (svg.querySelector(".rec")) foot.push("Grey bands mark recessions (two or more quarters in a row of falling real GDP).");
     var img = new Image();
@@ -591,8 +596,9 @@
     return sign + fmt(abs, ind.unit);
   }
 
+  var uid = 0;   // unique ids for per-chart SVG defs, since several charts share a page
   function drawChart(host, ind) {
-    var cfg = CFG[ind.id] || {}, step = cfg.step;
+    var cfg = CFG[ind.id] || {}, step = cfg.step, clipId = "clip" + (++uid);
     var s = windowed(ind, step);
     var W = Math.max(host.clientWidth, 220), H = parseInt(host.getAttribute("data-h"), 10) || 200, L = (ind.unit === "units" || ind.unit === "NZ$m") ? 56 : (ind.unit === "NZ$/wk" || ind.unit === "people" || ind.unit === "NZ$") ? 50 : 40, R = 12, T = 14, B = 26;
     var t = s.map(function (p) { return Date.parse(p.date); });
@@ -611,8 +617,17 @@
     if (cfg.bars) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }   // bars are drawn from zero, so zero has to be on the axis
     var pad = (hi - lo) * 0.12 || 1;
     lo -= pad; hi += pad;
+    // A capped axis, as the authors use on the output gap: one extreme quarter (Covid) would otherwise flatten
+    // the other 24 years. Points beyond the cap are clipped, not dropped, so hover and the data table still show them.
+    var clipped = false;
+    if (cfg.clip) {
+      if (lo < cfg.clip[0]) { lo = cfg.clip[0]; clipped = true; }
+      if (hi > cfg.clip[1]) { hi = cfg.clip[1]; clipped = true; }
+    }
     var nt = niceTicks(lo, hi, H > 260 ? 6 : 4);
-    var X = function (v) { return L + (v - t[0]) / span * (W - L - R); };
+    // Columns are centred on their point, so the scale is inset by half a slot at each end to keep them inside the axes.
+    var inner = W - L - R, slot = cfg.bars ? inner / Math.max(s.length, 1) : 0;
+    var X = function (v) { return L + slot / 2 + (v - t[0]) / span * (inner - slot); };
     var Y = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (H - T - B); };
     var xs = t.map(X), ys = vals.map(Y);
     // Recession bands are quarterly, so they are left off yearly column charts where they would fall between columns.
@@ -640,7 +655,7 @@
     // Discrete yearly figures (potential growth) read better as columns than as a line, the way the authors draw them.
     var bars = "";
     if (cfg.bars) {
-      var bw = Math.max(1, (W - L - R) / Math.max(s.length, 1) * 0.72);
+      var bw = Math.max(1, slot * 0.72);
       bars = xs.map(function (x, k) {
         var y0 = Y(0), y1 = ys[k];
         return '<rect class="bar' + (k === xs.length - 1 ? " last" : "") + '" x="' + (x - bw / 2).toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) +
@@ -694,6 +709,7 @@
       [[iHi, true], [iLo, false]].forEach(function (m) {
         var k = m[0];
         if (k === s.length - 1 || (!m[1] && iLo === iHi)) return;
+        if (vals[k] < lo || vals[k] > hi) return;   // off the capped axis, so there is nothing to point at
         var a = xs[k] < L + 26 ? "start" : xs[k] > W - R - 26 ? "end" : "middle", up = m[1];
         marks += '<circle class="hlm" cx="' + xs[k].toFixed(1) + '" cy="' + ys[k].toFixed(1) + '" r="4"/>' +
           '<text class="hlt" x="' + xs[k].toFixed(1) + '" y="' + (up ? ys[k] - 9 : ys[k] + 17).toFixed(1) + '" text-anchor="' + a + '">' + esc((up ? "High " : "Low ") + fmt(vals[k], ind.unit)) + "</text>";
@@ -708,16 +724,19 @@
     }
 
     host.innerHTML = rchg +
-      '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(ind.name) + " trend chart. " + esc(caption(ind)) + ' Use the arrow keys to read each value.">' +
+      '<svg class="chart' + (cfg.palette ? " pal-" + cfg.palette : "") + '" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(ind.name) + " trend chart. " + esc(caption(ind)) + ' Use the arrow keys to read each value.">' +
+      (clipped ? '<clipPath id="' + clipId + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath>' : "") +
       rec + grid + band + zero + ref + vline +
       '<line class="axis" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '"/>' + xt +
+      '<g' + (clipped ? ' clip-path="url(#' + clipId + ')"' : "") + ">" +
       (d2 ? '<path class="line2" d="' + d2 + '"/>' : "") +
-      (cfg.bars ? bars : '<path class="line" d="' + d + '"/>') + dots + marks +
+      (cfg.bars ? bars : '<path class="line" d="' + d + '"/>') + dots + "</g>" + marks +
       '<rect class="sel" y="' + T + '" height="' + (H - T - B) + '" visibility="hidden"/>' +
       '<line class="hline" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/>' +
       '<circle class="hdot" r="5" visibility="hidden"/>' +
       '</svg><div class="tip" role="status"></div>' +
-      (cmap ? '<div class="legend"><span><i class="lg a"></i>' + esc(cfg.legend || ind.name) + '</span><span><i class="lg b"></i>' + esc(ind.compare.name) + "</span></div>" : "");
+      (cmap ? '<div class="legend' + (cfg.palette ? " pal-" + cfg.palette : "") + '"><span><i class="lg a"></i>' + esc(cfg.legend || ind.name) +
+        '</span><span><i class="lg b"></i>' + esc(cfg.legendB || ind.compare.name) + "</span></div>" : "");
 
     var svg = host.querySelector("svg"), hl = svg.querySelector(".hline"), hd = svg.querySelector(".hdot"), tip = host.querySelector(".tip");
     var cur = s.length - 1;
