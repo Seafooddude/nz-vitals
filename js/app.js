@@ -7,15 +7,27 @@
 
   // Display settings per indicator. Add an entry here when you add an indicator.
   var CFG = {
-    cpi: { label: "CPI inflation", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+    cpi: { growth: true, label: "CPI inflation", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
            band: [1, 3], ref: 2, refLabel: "RBNZ target 1–3%",
            tip: "Annual change in the Consumers Price Index, the main measure of inflation in New Zealand." },
     unemployment: { label: "Unemployment", change: "prev", changeNote: "vs prev. qtr",
            tip: "Share of the labour force without a job and actively looking for one." },
     ocr: { label: "Official Cash Rate", change: "ytd", changeNote: "YTD", step: true,
            tip: "The Reserve Bank's policy interest rate. It sets the tone for mortgage and savings rates." },
-    gdp: { label: "Real GDP", suffix: "q/q", change: "prev", changeNote: "vs prev. qtr",
-           tip: "Quarterly growth in the volume of goods and services produced in New Zealand, adjusted for inflation." },
+    gdp: { label: "Real GDP", suffix: "q/q", change: "prev", changeNote: "vs prev. qtr", growth: true,
+           tip: "Quarterly growth in production GDP, Stats NZ's official measure: the volume of goods and services produced in New Zealand, adjusted for inflation and seasonal patterns." },
+    gdp_annual: { label: "Real GDP (annual average)", suffix: "annual avg", change: "prev", changeNote: "vs prev. qtr", growth: true,
+           tip: "Growth in production GDP over the latest four quarters compared with the four quarters before. This is the annual-average growth rate Stats NZ reports." },
+    output_gap: { label: "Output gap", suffix: "% of potential", change: "prev", changeNote: "vs prev. qtr", ref: 0, refLabel: "Output at potential",
+           tip: "How far GDP is above (positive) or below (negative) its estimated potential, as a % of potential. The authors' estimate, blended with an unemployment-based measure at the recent end." },
+    potential_growth: { label: "Potential growth", suffix: "annual avg", change: "prev", changeNote: "vs prev. year", growth: true,
+           tip: "Estimated annual-average growth in the economy's capacity to produce, for complete calendar years. The authors' estimate (Beveridge-Nelson decomposition of GDP)." },
+    underutilisation: { label: "Underutilisation", change: "prev", changeNote: "vs prev. qtr",
+           tip: "The share of the extended labour force that is unemployed, underemployed or available to work but not looking. It is a broader measure of spare labour capacity than unemployment." },
+    neet: { label: "Young people not in work or study", change: "prev", changeNote: "vs prev. qtr",
+           tip: "The share of 15 to 24 year olds not in employment, education or training (the NEET rate), from the Household Labour Force Survey." },
+    tradables: { label: "Tradables", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr", growth: true,
+           tip: "Annual inflation in goods and services that are traded internationally (petrol, cars, appliances, imported food). It follows the NZ dollar and world prices more than domestic demand." },
     retail_sales: { label: "Retail sales (value)", change: "prev", changeNote: "vs prev. qtr",
            tip: "What households spent in shops each quarter, in dollars, seasonally adjusted. It includes price rises." },
     retail_volume: { label: "Retail sales (volume)", change: "prev", changeNote: "vs prev. qtr",
@@ -36,13 +48,13 @@
            tip: "The Gini coefficient of household disposable income: 0 means everyone has the same income, 1 means one household has it all. A lower number is a more equal distribution." },
     participation: { label: "Participation rate", change: "prev", changeNote: "vs prev. qtr",
            tip: "Share of working-age people who are employed or looking for work, seasonally adjusted. A high rate means more of the population is in the labour market." },
-    employment: { label: "Employment growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+    employment: { growth: true, label: "Employment growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
            tip: "Annual change in the number of people employed, from the Household Labour Force Survey." },
-    wages: { label: "Wage growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
-           tip: "Annual growth in the Labour Cost Index: what employers pay for the same job. Feeds into inflation." },
-    nontradables: { label: "Non-tradables", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
-           tip: "Annual inflation in goods and services not traded internationally (rents, rates, insurance, services). It is generated at home, so the RBNZ watches it closely." },
-    houses: { label: "House prices", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+    wages: { growth: true, label: "Wage growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+           tip: "The labour cost index measures changes in salary and wage rates for a fixed quantity and quality of labour input. This is its annual growth rate." },
+    nontradables: { growth: true, label: "Non-tradables", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+           tip: "Annual inflation in goods and services not traded internationally (rents, rates, insurance, services). It reflects domestic demand and domestic demand is a key channel through which the Reserve Bank can use monetary policy to achieve its inflation goals." },
+    houses: { growth: true, label: "House prices", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
            tip: "Annual change in house prices. Housing is a big part of household wealth and spending in New Zealand." },
     current_account: { label: "Current account", suffix: "NZ$bn", change: "prev", changeNote: "vs prev. qtr",
            tip: "Quarterly balance of New Zealand's trade, investment income and transfers with the world, in NZ$ billion. A deficit means the country is borrowing from abroad to fund spending." },
@@ -75,38 +87,50 @@
 
   // Plain-English notes for each indicator's own page.
   var NOTES = {
-    gdp: ["The change in the volume of goods and services New Zealand produces from one quarter to the next, adjusted for inflation and seasonal patterns.",
+    gdp: ["Production GDP, Stats NZ's official measure of the economy: the change in the volume of goods and services New Zealand produces from one quarter to the next (chain volume, seasonally adjusted). The annual-average growth rate is shown on the next card.",
           "It is the broadest measure of whether the economy is growing or shrinking. Two negative quarters in a row is a common rule of thumb for a recession. Quarterly figures jump around, so the trend matters more than any single quarter."],
-    wages: ["Annual growth in the Labour Cost Index, which tracks what employers pay for the same job over time.",
+    gdp_annual: ["Annual-average growth in production GDP: the average level of the latest four quarters compared with the average of the four quarters before. It is the annual growth rate Stats NZ reports, and it moves more slowly than quarterly growth.",
+          "Smoothing out the quarter-to-quarter noise shows the underlying pace of growth. The quarterly and annual-average figures can tell different stories at turning points."],
+    output_gap: ["The gap between actual GDP and its estimated potential, as a percentage of potential. Negative means the economy is running below capacity. Authors' estimate: a Beveridge-Nelson gap on GDP, blended over the last eight quarters into a gap implied by the unemployment rate, because recent GDP is often revised. Source: authors' calculation using GDP and the unemployment rate from Stats NZ.",
+          "A negative gap means spare capacity, which tends to hold inflation down. A positive gap means the economy is stretched and inflation pressure is likely to build. Output gaps cannot be observed directly and estimates are revised, so treat the latest quarters as indicative."],
+    potential_growth: ["Estimated growth in the economy's productive capacity, as the annual-average % change in Beveridge-Nelson potential output, for complete calendar years only. Authors' calculation using GDP from Stats NZ.",
+          "Potential growth sets the speed limit for the economy: growth above it uses up spare capacity and adds to inflation, growth below it opens up a gap."],
+    underutilisation: ["The underutilisation rate from Stats NZ's Household Labour Force Survey, quarterly, for all of New Zealand: people who are unemployed, underemployed (want more hours) or available to work but not looking, as a share of the extended labour force.",
+          "It captures spare labour capacity that the unemployment rate misses, such as part-timers who want more hours."],
+    neet: ["The share of 15 to 24 year olds who are not in employment, education or training, quarterly, from Stats NZ's Household Labour Force Survey (not seasonally adjusted, so compare the same quarter across years).",
+          "A high rate points to young people missing out on the work and study that build their later earnings. The survey is small for this age group, so quarterly figures move around."],
+    tradables: ["Annual inflation in tradable goods and services: those that are, or could be, traded internationally. Stats NZ's Consumers Price Index splits the basket into tradables and non-tradables.",
+          "Tradables inflation follows the NZ dollar and world prices, so the Reserve Bank has less influence over it than over non-tradables inflation, which reflects domestic demand."],
+    wages: ["The labour cost index measures changes in salary and wage rates for a fixed quantity and quality of labour input. The figure shown is its annual growth rate.",
             "Fast wage growth can keep inflation high, while slow growth squeezes household budgets. The Reserve Bank watches it for signs of pressure on prices."],
-    retail_sales: ["The value of retail sales each quarter, in millions of dollars and seasonally adjusted, from Stats NZ's Retail Trade Survey, republished by the Reserve Bank (table M2). It includes price rises, so it overstates real growth when prices are going up.",
+    retail_sales: ["The value of retail sales each quarter, in millions of dollars and seasonally adjusted, from Stats NZ's Retail Trade Survey. It includes price rises, so it overstates real growth when prices are going up.",
                    "Retail sales are a timely read on household spending, which is the largest part of GDP. Compare it with retail sales volume to see how much of the growth is only higher prices."],
-    retail_volume: ["The quantity of goods sold in shops each quarter, adjusted for price changes and seasonally adjusted, in millions of real dollars. From Stats NZ's Retail Trade Survey via the Reserve Bank (table M2). It starts in 2003.",
+    retail_volume: ["The quantity of goods sold in shops each quarter, adjusted for price changes and seasonally adjusted, in millions of real dollars. From Stats NZ's Retail Trade Survey. It starts in 2003.",
                     "Volumes show whether households are really buying more, which is what matters for retailers' employment and for the economy's growth."],
-    spend_c: ["Private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ via the Reserve Bank (table M5). The four spending shares on this page (household spending, investment, government spending, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
+    spend_c: ["Private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ. The four spending shares on this page (household spending, investment, government spending, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
               "Household spending is more than half of the economy, so a change in how much people spend matters more than almost anything else. A falling share can mean households are saving or that other parts of the economy are growing faster."],
-    spend_i: ["Investment as a share of nominal GDP, seasonally adjusted: new homes, other buildings and structures, machinery and equipment, and changes in stocks (inventories). From the expenditure measure of GDP, via the Reserve Bank (table M5).",
+    spend_i: ["Investment as a share of nominal GDP, seasonally adjusted: new homes, other buildings and structures, machinery and equipment, and changes in stocks (inventories). From the expenditure measure of GDP.",
               "Investment builds future capacity and is the most volatile part of GDP. It falls sharply in downturns and recovers when interest rates fall and confidence returns."],
-    spend_g: ["Government final consumption (the cost of running public services, such as wages and supplies, not transfers like benefits) as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, via the Reserve Bank (table M5).",
+    spend_g: ["Government final consumption (the cost of running public services, such as wages and supplies, not transfers like benefits) as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP.",
               "It shows how much of the economy is the government's own spending. Changes feed straight into growth, employment and debate about the size of the public sector."],
-    spend_nx: ["Exports of goods and services minus imports, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, via the Reserve Bank (table M5). Negative means imports exceeded exports in that quarter.",
+    spend_nx: ["Exports of goods and services minus imports, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means imports exceeded exports in that quarter.",
                "Net exports show whether the rest of the world is adding to or taking away from New Zealand's growth. A persistent deficit has to be financed by borrowing from overseas."],
-    consents_q: ["The number of consents for new homes (houses, flats, apartments and townhouses) issued each quarter, seasonally adjusted, from Stats NZ via the Reserve Bank (table M3). A consent is an approval, not a completed home. The annual figures under Housing are from MBIE.",
+    consents_q: ["The number of consents for new homes (houses, flats, apartments and townhouses) issued each quarter, seasonally adjusted, from Stats NZ. A consent is an approval, not a completed home. The annual figures under Housing are from MBIE.",
                  "Consents lead construction by a year or more, so they are an early signal of housing supply and of the building industry's workload."],
-    migration: ["Estimated net migration each quarter (arrivals minus departures, counting people by how long they actually stay or are away), seasonally adjusted, from Stats NZ via the Reserve Bank (table M12). The latest quarters are provisional: Stats NZ revises them as it learns how long people actually stay or are away, so recent figures can change, sometimes by a few thousand, and the trend is more reliable than any one quarter.",
+    migration: ["Estimated net migration each quarter (arrivals minus departures, counting people by how long they actually stay or are away), seasonally adjusted, from Stats NZ. The latest quarters are provisional: Stats NZ revises them as it learns how long people actually stay or are away, so recent figures can change, sometimes by a few thousand, and the trend is more reliable than any one quarter.",
                 "Migration is the biggest swing factor in population growth, and so in housing demand, the labour market and spending."],
     gini: ["The Gini coefficient measures how evenly household disposable income (after tax and transfers, adjusted for household size) is spread. It runs from 0, where everyone has the same income, to 1, where one household has everything.",
            "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition (from 2012), so it is not directly comparable with older published figures."],
     participation: ["The share of the working-age population that is either employed or actively looking for work, seasonally adjusted, from the Household Labour Force Survey.",
                     "It shows how much of the population is taking part in the labour market. A rising rate can mean people are being drawn back into work, and it changes how to read the unemployment rate: unemployment can rise simply because more people start looking."],
-    employment: ["The annual change in the number of people in work, from the Household Labour Force Survey.",
+    employment: ["The annual change in the number of people in work (year-on-year, not quarterly), from the Household Labour Force Survey.",
                  "It shows whether the economy is adding or losing jobs, and it moves with population growth, so it is best read alongside the unemployment and participation rates."],
     unemployment: ["The share of the labour force that has no job and is actively looking for one, from the Household Labour Force Survey.",
                    "It lags the economy: it tends to rise after growth has already slowed and fall after it has recovered. The Reserve Bank reads it as a gauge of spare capacity in the labour market."],
     cpi: ["The annual change in the Consumers Price Index, the main measure of inflation in New Zealand.",
           "The Reserve Bank aims to keep annual inflation between 1% and 3%, focusing on 2% over the medium term. Inflation above the band tends to keep interest rates higher for longer and erodes what wages and savings can buy."],
-    nontradables: ["Inflation in goods and services that are not traded internationally, such as rents, rates, insurance and local services.",
-                   "Because it is driven by domestic demand and costs, it is a sign of underlying inflation pressure that the Reserve Bank watches closely."],
+    nontradables: ["Annual inflation in goods and services that are not traded internationally, such as rents, rates, insurance and local services.",
+                   "It reflects domestic demand and domestic demand is a key channel through which the Reserve Bank can use monetary policy to achieve its inflation goals."],
     houses: ["The annual change in house prices, using the Bank for International Settlements residential property price index.",
              "Housing is the largest asset for most New Zealand households, so price changes affect wealth, spending and borrowing. The series is quarterly and published with a lag."],
     consumer_conf: ["An OECD composite index built from household surveys, scaled so that 100 is the long-run average.",
@@ -129,9 +153,9 @@
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
   var GROUPS = [
-    { id: "growth", title: "Growth and jobs", ids: ["gdp", "unemployment", "participation", "employment", "wages", "m_underutilisation", "m_neet", "migration"] },
+    { id: "growth", title: "Growth and jobs", ids: ["gdp", "gdp_annual", "output_gap", "potential_growth", "unemployment", "participation", "employment", "wages", "underutilisation", "neet", "migration"] },
     { id: "spending", title: "Spending and trade", ids: ["retail_sales", "retail_volume", "spend_c", "spend_i", "spend_g", "spend_nx"] },
-    { id: "prices", title: "Prices", ids: ["cpi", "nontradables", "houses"] },
+    { id: "prices", title: "Prices", ids: ["cpi", "nontradables", "tradables", "houses"] },
     { id: "housing", title: "Housing", ids: ["consents_q", "m_rent", "m_consents", "m_dwellings", "m_rent_aff", "m_mort_aff", "m_dep_aff"] },
     { id: "households", title: "Households", ids: ["gini", "m_income_median", "m_income_mean", "m_cp_bhc", "m_cp_ahc", "m_cp_hardship", "m_cp_severe"] },
     { id: "communities", title: "Crime and education", ids: ["m_crime_total", "m_crime_burglary", "m_crime_vehicle", "m_crime_assault", "m_leavers_l2", "m_leavers_l3"] },
@@ -166,9 +190,9 @@
 
   // ---- MBIE regional metrics (data/regional_metrics.json) -------------------------------
   // The New Zealand series become ordinary indicators (ids start "m_") so they get Trends cards and their own pages.
-  var JOBS = ["unemployment", "participation", "employment", "m_underutilisation", "m_neet", "wages"];
-  var JOBS_LABEL = { unemployment: "Unemployment rate", participation: "Participation rate", employment: "Employment growth", m_underutilisation: "Underutilisation rate",
-                     m_neet: "Young people not in work or study", wages: "Wage growth" };
+  var JOBS = ["unemployment", "participation", "employment", "underutilisation", "neet", "wages"];
+  var JOBS_LABEL = { unemployment: "Unemployment rate", participation: "Participation rate", employment: "Employment growth (annual)", underutilisation: "Underutilisation rate",
+                     neet: "Young people not in work or study", wages: "Wage growth (annual)" };
   var M_NATIONAL = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean", "underutilisation", "neet", "cp_bhc", "cp_ahc", "cp_hardship", "cp_severe", "crime_total", "crime_burglary", "crime_vehicle", "crime_assault", "leavers_l2", "leavers_l3"];
   var M_END = { June: "-06-30", March: "-03-31", August: "-08-31", December: "-12-31", "census year": "-03-31" };
 
@@ -651,7 +675,7 @@
       });
     }
     var rchg = "";
-    if (s.length > 2 && H >= 200) {
+    if (s.length > 2 && H >= 200 && !cfg.growth) {
       var yrs = (t[t.length - 1] - t[0]) / 31557600000;
       rchg = '<p class="rchg"><span>Change over this range</span> <strong>' + esc(spanChange(ind, s[0], s[s.length - 1])) + "</strong> " +
         esc(fmt(s[0].value, ind.unit)) + " (" + esc(fmtDate(s[0])) + ") → " + esc(fmt(s[s.length - 1].value, ind.unit)) + " (" + esc(fmtDate(s[s.length - 1])) + ")" +
@@ -703,7 +727,7 @@
       var lo2 = Math.min(a, b), hi2 = Math.max(a, b);
       sel.setAttribute("x", xs[lo2]); sel.setAttribute("width", xs[hi2] - xs[lo2]); sel.setAttribute("visibility", "visible");
       hl.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden");
-      tip.innerHTML = "<strong>" + esc(spanChange(ind, s[lo2], s[hi2])) + "</strong><span>" + esc(fmt(s[lo2].value, ind.unit)) + " → " + esc(fmt(s[hi2].value, ind.unit)) + "</span><span>" + esc(fmtDate(s[lo2])) + " to " + esc(fmtDate(s[hi2])) + "</span>";
+      tip.innerHTML = (cfg.growth ? "" : "<strong>" + esc(spanChange(ind, s[lo2], s[hi2])) + "</strong>") + "<span>" + esc(fmt(s[lo2].value, ind.unit)) + " → " + esc(fmt(s[hi2].value, ind.unit)) + "</span><span>" + esc(fmtDate(s[lo2])) + " to " + esc(fmtDate(s[hi2])) + "</span>";
       tip.style.left = Math.min(Math.max((xs[lo2] + xs[hi2]) / 2, 70), W - 70) + "px";
       tip.style.top = (T + 6) + "px";
       tip.className = "tip on below";
@@ -1074,10 +1098,10 @@
     regionView(host, geo, {
       initial: "pc",
       group: "Regional economy measure",
-      modes: [{ id: "pc", label: "GDP per person" }, { id: "g5", label: "Growth, 5 yrs" }, { id: "gdp", label: "Total GDP" }, { id: "biz", label: "Business units" }]
+      modes: [{ id: "pc", label: "GDP per person (nominal)" }, { id: "g5", label: "Growth, 5 yrs" }, { id: "gdp", label: "Total GDP (nominal)" }, { id: "biz", label: "Business units" }]
         .concat(X ? [{ id: "retail", label: "Retail sales" }, { id: "dwell", label: "New dwellings" }, { id: "mig", label: "Net migration" }] : []),
       mapLabel: function (m) {
-        return { pc: "Map of GDP per person by region", g5: "Map of five-year growth in GDP per person by region", gdp: "Map of total GDP by region", biz: "Map of business units by region",
+        return { pc: "Map of GDP per person by region", g5: "Map of five-year growth in GDP per person by region", gdp: "Map of total nominal GDP by region", biz: "Map of business units by region",
           retail: "Map of retail sales by region", dwell: "Map of new dwelling consents per 10,000 people by region", mig: "Map of net migration by region" }[m];
       },
       build: function (mode) {
@@ -1085,21 +1109,21 @@
           var f = function (v) { return fmt(v, "NZ$"); };
           return { fmt: f, nat: nz.gdpPerCapita[gk],
             rows: rowsFor(function (r) { return r.gdpPerCapita[gk]; }, f, function (r, v) {
-              return pctText(v / nz.gdpPerCapita[gk] * 100 - 100) + " vs New Zealand · " + fmt(r.gdp[gk], "NZ$m") + " total GDP";
+              return pctText(v / nz.gdpPerCapita[gk] * 100 - 100) + " vs New Zealand · " + fmt(r.gdp[gk], "NZ$m") + " nominal GDP";
             }),
-            note: "GDP per person, year to March " + esc(last) + ": regional GDP divided by the region's population. Dashed line: New Zealand overall (" + esc(fmt(nz.gdpPerCapita[gk], "NZ$")) + "). " +
+            note: "Nominal GDP per person, year to March " + esc(last) + ": regional GDP in current prices (nominal, not real GDP) divided by the region's population. Dashed line: New Zealand overall (" + esc(fmt(nz.gdpPerCapita[gk], "NZ$")) + "). " +
               "A high figure can reflect a region with many jobs and few residents, or one with big capital-intensive industries, so it is not the same as household income." + src };
         }
         if (mode === "g5") {
           return { fmt: pct, nat: chg(nz.gdpPerCapita, gk, 5),
             rows: rowsFor(function (r) { return chg(r.gdpPerCapita, gk, 5); }, pct, function (r) { return fmt(r.gdpPerCapita[gk - 5], "NZ$") + " in " + gy[gk - 5] + " → " + fmt(r.gdpPerCapita[gk], "NZ$") + " in " + last; }),
-            note: "Change in GDP per person between the years to March " + esc(gy[gk - 5]) + " and " + esc(last) + ". Dashed line: New Zealand overall (" + esc(pct(chg(nz.gdpPerCapita, gk, 5))) + ")." + src };
+            note: "Change in nominal GDP per person (current prices, so it includes price rises) between the years to March " + esc(gy[gk - 5]) + " and " + esc(last) + ". Dashed line: New Zealand overall (" + esc(pct(chg(nz.gdpPerCapita, gk, 5))) + ")." + src };
         }
         if (mode === "gdp") {
           var g = function (v) { return fmt(v, "NZ$m"); };
           return { fmt: g, nat: null,
             rows: rowsFor(function (r) { return r.gdp[gk]; }, g, function (r, v) { return (v / nz.gdp[gk] * 100).toFixed(1) + "% of New Zealand's " + fmt(nz.gdp[gk], "NZ$m"); }),
-            note: "Total regional GDP, year to March " + esc(last) + ". New Zealand: " + esc(fmt(nz.gdp[gk], "NZ$m")) + "." + src };
+            note: "Total regional nominal GDP (current prices, not real GDP), year to March " + esc(last) + ". New Zealand: " + esc(fmt(nz.gdp[gk], "NZ$m")) + "." + src };
         }
         if (mode === "retail") {
           var R = X.retail, rf = function (v) { return fmt(v, "NZ$m"); }, gr = function (o) { return (o.value / o.before - 1) * 100; };
@@ -1557,22 +1581,22 @@
       }).join("");
       var pcGap = (pcNow / pcNat - 1) * 100;
       econ = '<section><h2 class="section-title">Economic activity</h2>' +
-        '<p class="lede">' + esc(name) + "'s GDP per person was " + esc(fmt(pcNow, "NZ$")) + " in the " + esc(prof.gdpPeriod) + ", " + esc(pctText(Math.abs(pcGap)).replace(/^[+−]/, "")) +
+        '<p class="lede">' + esc(name) + "'s nominal GDP per person was " + esc(fmt(pcNow, "NZ$")) + " in the " + esc(prof.gdpPeriod) + ", " + esc(pctText(Math.abs(pcGap)).replace(/^[+−]/, "")) +
         (pcGap >= 0 ? " above" : " below") + " the New Zealand figure (" + esc(fmt(pcNat, "NZ$")) + "), " + esc(ordinal(pcRank)) + " highest of the " + pnames.length + " regions.</p>" +
         '<div class="stats s4">' +
-          box("GDP per person, " + gy[gk], esc(fmt(pcNow, "NZ$")), esc(ordinal(pcRank) + " of " + pnames.length + " regions")) +
-          box("GDP per person, 5 years", pctHtml(pc5), "New Zealand: " + esc(pctText(pc5n))) +
-          box("Total GDP", esc(fmt(PR.gdp[gk], "NZ$m")), esc((PR.gdp[gk] / PN.gdp[gk] * 100).toFixed(1) + "% of New Zealand")) +
+          box("Nominal GDP per person, " + gy[gk], esc(fmt(pcNow, "NZ$")), esc(ordinal(pcRank) + " of " + pnames.length + " regions")) +
+          box("Nominal GDP per person, 5 years", pctHtml(pc5), "New Zealand: " + esc(pctText(pc5n))) +
+          box("Total nominal GDP", esc(fmt(PR.gdp[gk], "NZ$m")), esc((PR.gdp[gk] / PN.gdp[gk] * 100).toFixed(1) + "% of New Zealand")) +
           box("Business units, " + byr[bk], esc(fmt(PR.businesses[bk], "units")), esc(pctText(b5) + " in 5 years (New Zealand " + pctText(b5n) + ")")) +
         "</div>" +
         '<article class="card bigchart">' + ctitle("GDP per person, " + name, "compared with New Zealand") + '<div class="chart-host" data-h="260" id="ch-gdp"></div></article>' + csrc(prof.source, prof.url) +
-        '<p class="hint">GDP per person, years to March, in current prices (not adjusted for inflation). Solid line: ' + esc(name) + ". Dashed line: New Zealand overall.</p>" +
+        '<p class="hint">Nominal GDP per person, years to March: regional GDP in current prices, not real (inflation-adjusted) GDP, so growth includes price rises. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall.</p>" +
         '<article class="card bigchart">' + ctitle("Business units, " + name, "2000 = 100") + '<div class="chart-host" data-h="240" id="ch-biz"></div></article>' + csrc(prof.source, prof.url) +
         '<p class="hint">Business units, February each year, with 2000 set to 100 so the region and New Zealand can be compared.</p>' +
         '<details class="datasec"><summary>Data tables: industries and last ten years</summary><h3 class="group-title">Biggest industries, year to March ' + esc(prof.industryYear) + '</h3>' +
         '<table class="dtable"><thead><tr><th scope="col">Industry</th><th scope="col" class="num">Share of ' + esc(name.length > 14 ? "region" : name) + ' GDP</th><th scope="col" class="num">New Zealand</th></tr></thead><tbody>' + rowsInd + "</tbody></table>" +
         '<h3 class="group-title">Last ten years</h3>' +
-        '<table class="dtable"><thead><tr><th scope="col">Year to March</th><th scope="col" class="num">GDP per person</th><th scope="col" class="num">New Zealand</th><th scope="col" class="num">Difference</th><th scope="col" class="num">Total GDP</th><th scope="col" class="num">Business units</th></tr></thead><tbody>' + rowsYr + "</tbody></table>" + "</details>" +
+        '<table class="dtable"><thead><tr><th scope="col">Year to March</th><th scope="col" class="num">Nominal GDP per person</th><th scope="col" class="num">New Zealand</th><th scope="col" class="num">Difference</th><th scope="col" class="num">Total nominal GDP</th><th scope="col" class="num">Business units</th></tr></thead><tbody>' + rowsYr + "</tbody></table>" + "</details>" +
         '<p class="source">Source: <a href="' + esc(prof.url) + '">' + esc(prof.source) + "</a>. " + esc(prof.licence) + ". " +
           (/\//.test(name) ? "This region combines more than one regional council. " : "") +
           'More on this region elsewhere: <a href="https://webrear.mbie.govt.nz/">MBIE Regional Economic Activity tool</a> · <a href="https://regions.infometrics.co.nz/new-zealand">Infometrics Regional Economic Profile</a> (an independent site, not part of NZ Vitals).</p></section>';

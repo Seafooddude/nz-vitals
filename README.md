@@ -86,19 +86,43 @@ in-page links such as `#regions` from hiding behind the header, so change those 
 - Tiles and pages show the period of the latest reading and the date the site data was last refreshed. Official release dates are not
   stored, so they are not shown.
 
-## Prices and labour market from Reserve Bank tables M1 and M9
+## Stats NZ release files (GDP, labour market, prices, retail)
 
-Wage growth (Labour Cost Index, y/y), non-tradables inflation (y/y), the participation rate, employment growth (y/y) and the
-unemployment rate are Stats NZ figures that the Reserve Bank republishes in table M1 (prices) and table M9 (labour market). They are
-read the same way as B1 and B2: the script tries the Reserve Bank download, and when the Reserve Bank refuses it uses the copies in
-`data/raw/hm1.xlsx` and `data/raw/hm9.xlsx`. The series are picked out by Series Id (`CPIN.Q.C.iay`, `LCI.Q.W1S0T0.iay`,
-`HLFS.Q.L05G001.ns`, `HLFS.Q.L01G001.nay`, `HLFS.Q.L06G001.ns`).
+These now come straight from Stats NZ's public release files, with no API key. `scripts/statsnz.py` reads the durable page
+https://www.stats.govt.nz/large-datasets/csv-files-for-download/ , finds the current file for each release, streams it and keeps only the
+rows for the series ids it needs (`Series_reference`). It is the Python version of the authors' `scripts/r/statsnz_download.R`
+(see `scripts/r/README_statsnz.txt`).
 
-**These two files need refreshing by hand each quarter** while the Reserve Bank blocks downloads: open https://www.rbnz.govt.nz/statistics/m1
-and /statistics/m9, download the Excel files, and upload them over `data/raw/hm1.xlsx` and `data/raw/hm9.xlsx`. The download URLs in
-`M1_URL` and `M9_URL` are a best guess from the B-table pattern, so if the live download ever works, check the log.
-Unemployment falls back to the OECD's series on FRED if M9 cannot be read. The Labour Cost Index tracks pay for the same job, while
-the Reserve Bank's table also has average hourly earnings (`QESS21.Q.E03S0.nay`) if you ever want the broader measure.
+| Site series | Stats NZ series id | File |
+|---|---|---|
+| Real GDP growth q/q, annual average | `SNEQ.SG01RSC00B01` (production GDP, chain volume, seasonally adjusted) | GDP csv |
+| Unemployment, participation, employment growth | `HLFQ.S1F3S`, `HLFQ.S1E3S`, `HLFQ.S1A3S` | labour market zip |
+| Underutilisation, NEET (national) | `HLFQ.S2I3QZ`, `HLFQ.S8CJQZ9` | labour market zip |
+| Wage growth (Labour Cost Index) | `LCIQ.SD53Z9` | labour market zip |
+| Retail sales value, volume | `RTTQ.SF91CS`, `RTTQ.SF91KS` | retail trade zip |
+| Non-tradables, tradables inflation | `CPIQ.SE9NS6500`, `CPIQ.SE9NS6000` | CPI tradeables/non-tradeables csv |
+
+If the live download fails, the script uses `data/raw/statsnz_series.csv` (a small copy of those rows, rewritten after every successful
+download). For retail, CPI, wages, labour and GDP it then also compares the Reserve Bank copies in `data/raw/hm*.xlsx` and keeps whichever has
+the newest quarter. GDP also falls back to the OECD on FRED.
+
+**Not yet tested against the live Stats NZ site** (this was built where stats.govt.nz could not be reached): the GDP, labour and wage series
+were checked against the real September 2026 files; the retail and CPI series ids come from the authors' R script and have not been
+checked against those files. Check the first Actions log for "Stats NZ ... download failed" warnings.
+
+To rebuild `data/raw/statsnz_series.csv` from files you downloaded by hand:
+`NZV_STATSNZ_GDP_FILE=gdp.csv NZV_STATSNZ_LABOUR_FILE=labour.zip python scripts/statsnz.py --extract`
+(also `NZV_STATSNZ_RETAIL_FILE`, `NZV_STATSNZ_CPI_FILE`).
+
+Still read from Reserve Bank copies (Stats NZ figures, refreshed by hand): building consents (M3), spending shares (M5, GDP expenditure
+side) and net migration (M12). These are `data/raw/hm3.xlsx`, `hm5.xlsx` and `hm12.xlsx`.
+
+## Output gap and potential growth
+
+These are the authors' own estimates, calculated in R with the scripts in `scripts/r/` (see `scripts/r/README_web_charts.txt`). The site reads
+the two tables the script writes: `data/raw/nz_output_gap_web.csv` (column `composite`, % of potential) and
+`data/raw/nz_potential_growth_web.csv` (annual-average % change, complete calendar years). To refresh after each GDP release, run
+`Rscript run_web_charts.R` (it needs `httr2`, `data.table`, `ggplot2`) and copy the two CSVs from `outputs/tables/` into `data/raw/`.
 
 The old Stats NZ Data Explorer route for wages and non-tradables (`data/statsnz_series.json`, `scripts/discover_statsnz.py` and the
 "Discover Stats NZ dataflows" action) is no longer used: that API has census, population, income and business tables, but not the
@@ -129,7 +153,7 @@ One-off setup:
 If the key is missing or the API call fails, the script uses `data/raw/INC_INC_001.csv` and prints a NOTE or WARNING in the
 Actions log. The figures only change once a year, so that copy is fine until the next release.
 
-## GDP growth (FRED)
+## GDP growth (FRED, now only a backup)
 
 GDP growth comes from the OECD's series on FRED (St. Louis Fed). Add a second repo secret named `FRED_API_KEY`
 (free key from https://fred.stlouisfed.org > My Account > API Keys). The workflow must pass it to the job (see `update.yml`).
