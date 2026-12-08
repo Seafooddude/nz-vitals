@@ -307,6 +307,7 @@ def fetch_cpi(quarters=HIST_Q):
 # a failure is logged as a WARNING and the script moves on to the next source.
 BIS_URL = "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.NZ?format=csv"
 SOURCE_NOTES = {}   # indicator id -> (source, url) when a backup source supplied the data
+EXTRAS = {}         # indicator id -> extra keys to store alongside the series (a comparison line, a marked quarter)
 
 
 def _fred_daily_or_monthly(series_id):
@@ -698,16 +699,44 @@ def _authors_csv(name):
 
 def fetch_output_gap():
     """The authors' output gap (% of potential): Beveridge-Nelson gap blended with an unemployment-implied gap at the recent end.
-    Read from data/raw/nz_output_gap_web.csv, which the R script scripts/r/run_web_charts.R writes. The latest quarter is blank until GDP is out."""
-    out = []
-    for row in _authors_csv("nz_output_gap_web.csv"):
-        v = (row.get("composite") or "").strip()
+    Read from data/raw/nz_output_gap_web.csv, which the R script scripts/r/run_web_charts.R writes. The latest quarter is blank until GDP is out.
+
+    His chart draws two lines, so this keeps both: the composite (the headline series) and the GDP-only Beveridge-Nelson gap
+    (the `gap_bn` column) as a comparison line, plus the quarter where the blend starts, so the site can mark it the way he does.
+    The two are identical until the blend begins; only the last few quarters differ."""
+    def point(row, col):
+        v = (row.get(col) or "").strip()
         if not v:
-            continue
+            return None
         d = date.fromisoformat(row["date"][:10])
-        d = date(d.year, d.month, 1)
         end = {3: 31, 6: 30, 9: 30, 12: 31}[d.month]
-        out.append({"date": date(d.year, d.month, end).isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(float(v), 2)})
+        return {"date": date(d.year, d.month, end).isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(float(v), 2)}
+
+    rows = _authors_csv("nz_output_gap_web.csv")
+    out = [p for p in (point(r, "composite") for r in rows) if p]
+    gdp_only = [p for p in (point(r, "gap_bn") for r in rows) if p]
+
+    # Where the blend starts: the last quarter still weighted wholly on the Beveridge-Nelson gap. His chart marks it
+    # with a dotted vertical line. Derived from the weights, so it follows if he changes blend_quarters in the R config.
+    cutoff, prev = None, None
+    for r in rows:
+        try:
+            w = float((r.get("weight_on_implied") or "0").strip() or 0)
+        except ValueError:
+            continue
+        if w > 0:
+            cutoff = prev
+            break
+        prev = r
+    extras = {}
+    if gdp_only:
+        extras["compare"] = {"name": "GDP only", "series": gdp_only}
+    if cutoff:
+        p = point(cutoff, "weight_on_implied") or point(cutoff, "gap_bn")
+        if p:
+            extras["vline"] = {"date": p["date"], "label": "Blend starts"}
+    if extras:
+        EXTRAS["output_gap"] = extras
     return out
 
 
@@ -993,6 +1022,7 @@ def main():
             entry["series"] = series
             if meta["id"] in SOURCE_NOTES:   # a backup source supplied this series: say so on the page
                 entry["source"], entry["url"] = SOURCE_NOTES[meta["id"]]
+            entry.update(EXTRAS.get(meta["id"], {}))   # a comparison line, a marked quarter
         except Exception as exc:  # keep last good data for this indicator
             if not isinstance(exc, NotImplementedError):
                 errors.append(f"{meta['id']}: {exc}")

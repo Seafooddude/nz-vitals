@@ -1,0 +1,1071 @@
+#!/usr/bin/env python3
+"""Fetch NZ indicators, validate them, and write data/data.json.
+
+Design rules:
+- One fetcher per indicator, each returning [{"date": str, "value": float}, ...].
+- A fetcher that is not written yet (NotImplementedError) is skipped quietly and
+  that indicator keeps its existing data, flagged "placeholder".
+- A fetcher that breaks, or fails validation, keeps the previous data and makes
+  the script exit non-zero so the GitHub Action emails you.
+- Always overwrite the full series (sources revise past values).
+
+Testing without the network: set NZV_B2_FILE / NZV_B1_FILE to downloaded copies
+of hb2-daily-close.xlsx / hb1-monthly.xlsx (NZV_B2M_FILE for hb2-monthly-close.xlsx).
+"""
+import csv
+import io
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+from datetime import date, datetime
+from pathlib import Path
+
+import openpyxl
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import statsnz   # Stats NZ public release files (scripts/statsnz.py)
+DATA_FILE = ROOT / "data" / "data.json"
+SITEMAP_FILE = ROOT / "sitemap.xml"
+
+# RBNZ statistical tables. Licence: free to copy and adapt, with attribution.
+RBNZ_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/"
+B2_URL = RBNZ_BASE + "b2/hb2-daily-close.xlsx"   # daily wholesale interest rates
+B1_URL = RBNZ_BASE + "b1/hb1-monthly.xlsx"       # monthly exchange rates and TWI
+B2M_URL = RBNZ_BASE + "b2/hb2-monthly-close.xlsx"  # monthly wholesale interest rates (10-year bond)
+# Tables M1 (prices) and M9 (labour market) are quarterly. They are republished Stats NZ figures (CPI, Labour Cost Index, Household Labour Force Survey).
+M_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/m/"
+M1_URL = M_BASE + "m1/hm1.xlsx"   # URL is a best guess from the B-table pattern; if it fails the copy in data/raw/ is used
+M9_URL = M_BASE + "m9/hm9.xlsx"
+M2_URL = M_BASE + "m2/hm2.xlsx"     # consumption: retail sales
+M3_URL = M_BASE + "m3/hm3.xlsx"     # investment: residential building consents
+M5_URL = M_BASE + "m5/hm5.xlsx"     # GDP, production and expenditure
+M12_URL = M_BASE + "m12/hm12.xlsx"  # population and migration
+RETAIL_VALUE_ID = "RTS06.Q.S1G.ns"          # retail trade sales, $m seasonally adjusted
+RETAIL_VOLUME_ID = "RTS06.Q.S1G.rs"         # retail trade volumes, real $m seasonally adjusted
+CONSENTS_ID = "QBLD.Q.B11N1BZR1.ns"         # residential dwelling consents, number seasonally adjusted
+NET_MIGRATION_ID = "ITM.Q.R03M04.ns"        # estimated net migration, number seasonally adjusted
+# Expenditure GDP, nominal seasonally adjusted ($m), from table M5
+GDE_GDP = "GDE.Q.EY.NS"
+GDE_C = ["GDE.Q.EC1.NS"]                                         # private consumption
+GDE_G = ["GDE.Q.EG13.NS"]                                        # government consumption
+GDE_I = ["GDE.Q.EI24.NS", "GDE.Q.EI25.NS", "GDE.Q.EI23.NS"]      # investment: residential, other fixed assets, inventories
+GDE_X, GDE_M = "GDE.Q.EX.NS", "GDE.Q.EM.NS"
+NONTRADABLES_SERIES_ID = "CPIN.Q.C.iay"       # non-tradable inflation, y/y %
+TRADABLES_SERIES_ID = "CPIT.Q.C.iay"          # tradable inflation, y/y %
+LCI_SERIES_ID = "LCI.Q.W1S0T0.iay"            # Labour Cost Index, y/y %
+UNEMPLOYMENT_SERIES_ID = "HLFS.Q.L06G001.ns"   # unemployment rate, % seasonally adjusted
+PARTICIPATION_SERIES_ID = "HLFS.Q.L05G001.ns"  # labour force participation rate, % seasonally adjusted
+EMPLOYED_YY_SERIES_ID = "HLFS.Q.L01G001.nay"   # employed people, y/y %
+OCR_SERIES_ID = "INM.DP1.N"      # Official Cash Rate (OCR), %pa
+TWI_SERIES_ID = "EXRT.MS41.NZB17"  # Trade-weighted index (nominal), 17 currency basket, monthly
+BOND10_SERIES_ID = "INM.MG110.NZZCF"  # Govt bond yield, 10 year, %pa, monthly
+
+
+SITE = "https://nz-vitals.pages.dev/"
+MBIE_PAGES = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean",
+              "underutilisation", "neet", "cp_bhc", "cp_ahc", "cp_hardship", "cp_severe"]
+
+
+def bump_sitemap(today, indicators=(), regions=()):
+    """Rewrite sitemap.xml: home page (lastmod = today), the about page (lastmod kept),
+    and one entry per connected indicator's detail page."""
+    about_mod = today
+    if SITEMAP_FILE.exists():
+        m = re.search(r"about\.html</loc>\s*<lastmod>([^<]*)</lastmod>", SITEMAP_FILE.read_text())
+        if m:
+            about_mod = m.group(1)
+
+    def url(loc, mod, freq, prio):
+        return ("  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n    <changefreq>%s</changefreq>\n"
+                "    <priority>%s</priority>\n  </url>\n" % (loc, mod, freq, prio))
+
+    body = url(SITE, today, "daily", "1.0") + url(SITE + "about.html", about_mod, "monthly", "0.5")
+    body += url(SITE + "briefing.html", today, "daily", "0.6")
+    for ind in indicators:
+        if ind.get("placeholder") or not ind.get("series"):
+            continue
+        body += url(SITE + "indicator.html?id=" + ind["id"], ind["series"][-1]["date"], "weekly", "0.7")
+    for mid in MBIE_PAGES:   # national series built from the MBIE and Stats NZ files in data/ (see M_NATIONAL in js/app.js)
+        body += url(SITE + "indicator.html?id=m_" + mid, today, "monthly", "0.5")
+    for name in regions:
+        body += url(SITE + "region.html?r=" + urllib.parse.quote(name, safe=""), today, "monthly", "0.6")
+    SITEMAP_FILE.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n")
+
+
+BROWSER_HEADERS = {
+    # Some sites refuse requests that don't look like a normal browser visit.
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*;q=0.8",
+    "Accept-Language": "en-NZ,en;q=0.9",
+    "Referer": "https://www.rbnz.govt.nz/statistics",
+}
+
+
+def http_get(url, headers=None):
+    req = urllib.request.Request(url, headers=headers or BROWSER_HEADERS)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return resp.read()
+
+
+_RAW = {}     # url -> file bytes of a live download (or test file), so B1/B2 are downloaded once even if used twice
+_FAILED = {}  # url -> why the download failed, so a blocked site is tried once per run, not once per series
+RAW_DIR = ROOT / "data" / "raw"  # fallback copies you upload by hand if downloads are blocked
+
+
+def get_file(url, env_var, allow_raw=True):
+    """Return an RBNZ spreadsheet as bytes: test file, else download, else data/raw copy.
+
+    With allow_raw=False a failed download raises instead of using the repo copy, so the caller can try a backup source first.
+    The repo copy is never cached as if it were a download (that would hide the failure from the next series using the same file).
+    """
+    if url in _RAW:
+        return _RAW[url]
+    local = os.environ.get(env_var)
+    if local:
+        _RAW[url] = Path(local).read_bytes()
+        return _RAW[url]
+    try:
+        if url in _FAILED:
+            raise OSError(_FAILED[url])
+        raw = http_get(url)
+        if not raw.startswith(b"PK"):  # .xlsx files are zip files
+            raise ValueError("response was not an Excel file")
+        _RAW[url] = raw
+        return raw
+    except Exception as exc:
+        _FAILED[url] = str(exc)
+        fallback = RAW_DIR / url.rsplit("/", 1)[-1]
+        if not allow_raw or not fallback.exists():
+            raise
+        print(f"WARNING: download failed ({exc}); using {fallback.name} from the repo.", file=sys.stderr)
+        return fallback.read_bytes()
+
+
+def _find_series(raw, series_id, read_only):
+    wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=read_only, data_only=True)
+    rows = wb["Data"].iter_rows(values_only=True)
+    col = None
+    for row in rows:
+        if row and row[0] == "Series Id":
+            if series_id not in row:
+                raise ValueError(f"series {series_id} not found in file")
+            col = row.index(series_id)
+            break
+    if col is None:
+        return None
+    return [(r[0], float(r[col])) for r in rows
+            if isinstance(r[0], datetime) and isinstance(r[col], (int, float))]
+
+
+def rbnz_points(url, env_var, series_id, allow_raw=True):
+    """Return [(datetime, float), ...] for one series in an RBNZ 'Data' sheet.
+
+    The column is found by its Series Id, so a reordered file doesn't break us.
+    Some Reserve Bank files (the M tables) have no size header, which makes openpyxl's fast reader see an empty sheet,
+    so if the fast reader finds nothing we read the file again in normal mode.
+    """
+    raw = get_file(url, env_var, allow_raw)
+    points = _find_series(raw, series_id, True)
+    if points is None:
+        points = _find_series(raw, series_id, False)
+    if points is None:
+        raise ValueError("'Series Id' row not found: file layout has changed")
+    if not points:
+        raise ValueError(f"no observations found for {series_id}")
+    return points
+
+
+# How much history to keep: everything the sources have. The charts have a 1Y / 3Y / 5Y / 10Y / Show all switch (the site hides
+# the buttons that would show the same thing), and these caps are only a safety limit of about a century.
+HIST_Q = 400   # quarters
+HIST_M = 1200  # months
+
+STATS = "https://www.stats.govt.nz/"
+AUTHORS_GAP_SRC = "Authors' calculation using GDP and the unemployment rate from Stats NZ"
+AUTHORS_POT_SRC = "Authors' calculation (Beveridge-Nelson decomposition) using GDP from Stats NZ"
+AUTHORS_URL = "https://nz-vitals.pages.dev/about.html#output-gap"
+STATS_GDP = "Stats NZ National Accounts (production GDP)"
+STATS_GDP_URL = "https://www.stats.govt.nz/topics/gross-domestic-product"
+STATS_LABOUR_URL = "https://www.stats.govt.nz/topics/labour-market"
+STATS_CPI_URL = "https://www.stats.govt.nz/topics/consumers-price-index"
+RBNZ = "Reserve Bank of New Zealand"
+
+
+def _ind(id, name, unit, freq, source, url, lo, hi):
+    return {"id": id, "name": name, "unit": unit, "frequency": freq,
+            "source": source, "url": url, "min": lo, "max": hi}
+
+
+# Order here = order of the tiles on the page. Only the series is fetched.
+INDICATORS = [
+    _ind("gdp", "Real GDP growth (q/q)", "%", "Quarterly", STATS_GDP, STATS_GDP_URL, -15, 15),
+    _ind("gdp_annual", "Real GDP growth (annual average)", "%", "Quarterly", STATS_GDP, STATS_GDP_URL, -15, 15),
+    _ind("wages", "Wage growth (annual)", "%", "Quarterly", "Stats NZ Labour Cost Index", STATS_LABOUR_URL, -2, 12),
+    _ind("participation", "Labour force participation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 50, 80),
+    _ind("employment", "Employment growth (annual)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, -10, 12),
+    _ind("unemployment", "Unemployment rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 20),
+    _ind("underutilisation", "Underutilisation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
+    _ind("neet", "Young people not in work or study (NEET rate)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
+    _ind("output_gap", "Output gap (% of potential)", "%", "Quarterly", AUTHORS_GAP_SRC, AUTHORS_URL, -15, 15),
+    _ind("potential_growth", "Potential GDP growth (annual average)", "%", "Annual", AUTHORS_POT_SRC, AUTHORS_URL, -5, 10),
+    _ind("cpi", "Annual CPI inflation", "%", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -15, 40),
+    _ind("nontradables", "Non-tradables inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index", STATS_CPI_URL, -5, 15),
+    _ind("tradables", "Tradables inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index", STATS_CPI_URL, -10, 20),
+    _ind("houses", "House price growth (annual)", "%", "Quarterly", "BIS via FRED", "https://fred.stlouisfed.org/series/QNZN628BIS", -40, 70),
+    _ind("consumer_conf", "Consumer confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
+    _ind("business_conf", "Business confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
+    _ind("current_account", "Current account balance", "NZ$bn", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -20, 15),
+    _ind("gini", "Income inequality (Gini coefficient)", "Gini", "Annual", "OECD Income Distribution Database", "https://data-explorer.oecd.org/", 0.1, 0.7),
+    _ind("retail_sales", "Retail sales (value)", "NZ$m", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", 1000, 100000),
+    _ind("retail_volume", "Retail sales (volume)", "NZ$m", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", 1000, 100000),
+    _ind("spend_c", "Household spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", "https://www.stats.govt.nz/topics/gross-domestic-product", 30, 90),
+    _ind("spend_i", "Investment (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", "https://www.stats.govt.nz/topics/gross-domestic-product", 5, 50),
+    _ind("spend_g", "Government spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", "https://www.stats.govt.nz/topics/gross-domestic-product", 5, 40),
+    _ind("spend_nx", "Net exports (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", "https://www.stats.govt.nz/topics/gross-domestic-product", -20, 20),
+    _ind("consents_q", "Building consents for new homes (quarterly)", "units", "Quarterly", "Stats NZ Building Consents", "https://www.stats.govt.nz/topics/building-consents", 500, 40000),
+    _ind("migration", "Net migration (quarterly)", "people", "Quarterly", "Stats NZ International Migration", "https://www.stats.govt.nz/topics/migration", -60000, 100000),
+    _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
+    _ind("bond10", "10-year government bond yield", "%", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
+    _ind("twi", "NZ dollar (TWI)", "index", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
+]
+
+
+OECD_CPI_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/"
+                "NZL.Q.N.CPI.PA._T.N.GY?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+
+
+def _oecd_csv(text):
+    """OECD SDMX CSV -> {'2026-Q3': 3.71, ...} (quarterly rows only)."""
+    out = {}
+    for row in csv.DictReader(io.StringIO(text)):
+        q, v = row.get("TIME_PERIOD", ""), row.get("OBS_VALUE", "")
+        if re.fullmatch(r"\d{4}-Q[1-4]", q) and v not in ("", "NaN"):
+            out[q] = float(v)
+    return out
+
+
+# Income inequality: the Gini coefficient of household disposable income (0 = everyone has the same, 1 = one household has everything),
+# from the OECD Income Distribution Database, current income definition (2012 methodology), all ages. Annual, and published with a
+# lag of about two to three years. Earlier years use an older income definition, so they are not mixed in.
+OECD_GINI_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,1.0/"
+                 "NZL.A.INC_DISP_GINI..._T.METH2012.D_CUR.?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+
+
+def _gini_rows(text):
+    out = {}
+    for row in csv.DictReader(io.StringIO(text)):
+        y, v = (row.get("TIME_PERIOD") or "").strip(), (row.get("OBS_VALUE") or "").strip()
+        if row.get("MEASURE", "INC_DISP_GINI") != "INC_DISP_GINI" or row.get("METHODOLOGY", "METH2012") != "METH2012":
+            continue
+        if re.fullmatch(r"\d{4}", y) and v not in ("", "NaN"):
+            out[int(y)] = float(v)
+    return out
+
+
+def fetch_gini():
+    try:
+        data = _gini_rows(http_get(OECD_GINI_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))
+        if len(data) < 5:
+            raise ValueError("too few rows")
+    except Exception as exc:
+        print(f"WARNING: OECD Gini download failed ({type(exc).__name__}: {exc}); using data/raw/OECD_Gini_NZL.csv.", file=sys.stderr)
+        data = _gini_rows((RAW_DIR / "OECD_Gini_NZL.csv").read_text(encoding="utf-8-sig"))
+    return [{"date": f"{y}-12-31", "label": str(y), "value": round(data[y], 3)} for y in sorted(data)]
+
+
+def fetch_cpi(quarters=HIST_Q):
+    """Annual CPI inflation (growth over 1 year) for New Zealand from the OECD's SDMX API (no key).
+
+    Falls back to data/raw/OECD_CPI_NZL.csv if the download fails or looks wrong.
+    """
+    data = {}
+    try:
+        data = _oecd_csv(http_get(OECD_CPI_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))
+        if len(data) < 20:
+            raise ValueError("too few rows")
+    except Exception as exc:
+        print(f"WARNING: OECD CPI download failed ({type(exc).__name__} {getattr(exc, 'code', '')}); "
+              "using data/raw/OECD_CPI_NZL.csv.", file=sys.stderr)
+        data = _oecd_csv((RAW_DIR / "OECD_CPI_NZL.csv").read_text(encoding="utf-8-sig"))
+    out = []
+    for q in sorted(data)[-quarters:]:
+        n = int(q[-1])
+        out.append({"date": f"{q[:4]}-{QUARTER_END[n]}", "label": f"{q[:4]} Q{n}", "value": round(data[q], 1)})
+    return out
+
+
+# ---- Backup sources for the Reserve Bank series ----
+# The Reserve Bank's site often refuses automated downloads. The order is: the Reserve Bank download, then a backup
+# source (below), then the copy in data/raw/. Whichever of the last two has the newer figure wins, and when the backup
+# is used the tile's source line says so. None of these backups has been run against the live services yet:
+# a failure is logged as a WARNING and the script moves on to the next source.
+BIS_URL = "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.NZ?format=csv"
+SOURCE_NOTES = {}   # indicator id -> (source, url) when a backup source supplied the data
+EXTRAS = {}         # indicator id -> extra keys to store alongside the series (a comparison line, a marked quarter)
+
+
+def _fred_daily_or_monthly(series_id):
+    """FRED points as [(datetime, value)]. FRED dates a monthly value by the 1st of the month; we use the month end."""
+    out = []
+    for d, v in fred_points(series_id, raw=False):
+        dt = datetime.strptime(d, "%Y-%m-%d")
+        if series_id.endswith("M156N"):
+            nxt = date(dt.year + (dt.month == 12), dt.month % 12 + 1, 1)
+            dt = datetime.combine(nxt - date.resolution, datetime.min.time())
+        out.append((dt, v))
+    return out
+
+
+def alt_bond10():
+    return _fred_daily_or_monthly("IRLTLT01NZM156N")   # OECD 10-year bond yield, monthly
+
+
+def alt_ocr():
+    """BIS central bank policy rate for New Zealand (the OCR), daily."""
+    rows = csv.DictReader(io.StringIO(http_get(BIS_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig")))
+    out = []
+    for r in rows:
+        t, v = (r.get("TIME_PERIOD") or "").strip(), (r.get("OBS_VALUE") or "").strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t) and v not in ("", "NaN"):
+            out.append((datetime.strptime(t, "%Y-%m-%d"), float(v)))
+    if len(out) < 100:
+        raise ValueError("BIS response had too few rows")
+    return sorted(out)
+
+
+ALT_LABELS = {
+    "ocr": ("Bank for International Settlements (Reserve Bank download unavailable)", "https://data.bis.org/topics/CBPOL"),
+    "bond10": ("OECD via FRED, monthly (Reserve Bank download unavailable)", "https://fred.stlouisfed.org/series/IRLTLT01NZM156N"),
+}
+
+
+_ALT = {}   # ind_id -> backup points (or the error), so a backup source is asked once per run
+
+
+def _alt_points(ind_id, alt):
+    if ind_id not in _ALT:
+        try:
+            _ALT[ind_id] = alt()
+        except Exception as exc:
+            print(f"WARNING: backup source for {ind_id} failed ({type(exc).__name__}: {exc}).", file=sys.stderr)
+            _ALT[ind_id] = None
+    return _ALT[ind_id]
+
+
+def rbnz_series(url, env_var, series_id, ind_id, alt=None):
+    """[(datetime, value)] for one Reserve Bank series, with the backup chain described above.
+
+    The Reserve Bank files and the repo copies in data/raw/ start in 2018. Where a backup source goes back further
+    (BIS for the OCR, the OECD for the 10-year yield), its older history is put in front, so the charts run as long as possible.
+    """
+    pts = _rbnz_chain(url, env_var, series_id, ind_id, alt)
+    if alt and ind_id not in SOURCE_NOTES:          # the backup was not already used as the main source
+        older = _alt_points(ind_id, alt)
+        head = [p for p in (older or []) if p[0] < pts[0][0]]
+        if head:
+            print(f"NOTE: {ind_id}: added earlier history from the backup source ({head[0][0].date()} to {head[-1][0].date()}).", file=sys.stderr)
+            pts = head + pts
+    return pts
+
+
+def _rbnz_chain(url, env_var, series_id, ind_id, alt=None):
+    try:
+        return rbnz_points(url, env_var, series_id, allow_raw=False)
+    except Exception as exc:
+        print(f"WARNING: Reserve Bank download failed for {ind_id} ({exc}).", file=sys.stderr)
+    alt_pts = _alt_points(ind_id, alt) if alt else None
+    raw_pts = None
+    try:
+        raw_pts = rbnz_points(url, env_var, series_id)   # now allowed to use the data/raw copy
+    except Exception as exc:
+        print(f"WARNING: no usable repo copy for {ind_id} ({exc}).", file=sys.stderr)
+    if raw_pts and (not alt_pts or raw_pts[-1][0] >= alt_pts[-1][0]):
+        print(f"NOTE: {ind_id}: using the copy in data/raw/ (latest {raw_pts[-1][0].date()}).", file=sys.stderr)
+        return raw_pts
+    if alt_pts:
+        print(f"NOTE: {ind_id}: using the backup source (latest {alt_pts[-1][0].date()}).", file=sys.stderr)
+        SOURCE_NOTES[ind_id] = ALT_LABELS[ind_id]
+        return alt_pts
+    raise ValueError(f"{ind_id}: no source available (Reserve Bank, backup and repo copy all failed)")
+
+
+def fetch_ocr(max_changes=1000):
+    """OCR as a short series: each of the last few changes, plus the latest day.
+
+    The RBNZ file is daily, but the OCR only moves a handful of times a year,
+    so we keep the change points. That also lets the caption say "unchanged
+    since <date of last change>" when the rate has held.
+    """
+    points = rbnz_series(B2_URL, "NZV_B2_FILE", OCR_SERIES_ID, "ocr", alt_ocr)
+    changes = [points[0]] + [cur for prev, cur in zip(points, points[1:]) if cur[1] != prev[1]]
+    chosen = changes[-max_changes:]
+    if chosen[-1][0] != points[-1][0]:
+        chosen.append(points[-1])  # latest day, so the card shows how current it is
+    return [{"date": d.date().isoformat(), "value": v} for d, v in chosen]
+
+
+def month_ends(points, months=HIST_M):
+    """Last observation of each of the last `months` months, plus the latest day."""
+    last_of_month = {}
+    for d, v in points:
+        last_of_month[(d.year, d.month)] = (d, v)  # later days overwrite earlier ones
+    chosen = list(last_of_month.values())[-months:]
+    if chosen[-1][0] != points[-1][0]:
+        chosen.append(points[-1])
+    return [{"date": d.date().isoformat(), "label": d.strftime("%b %Y"), "value": v} for d, v in chosen]
+
+
+def rbnz_quarterly(url, env_var, series_id):
+    """A quarterly Reserve Bank series as stored points: the live file if it can be downloaded, otherwise the copy in data/raw/."""
+    out = []
+    for d, v in rbnz_points(url, env_var, series_id):
+        out.append({"date": d.date().isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(v, 2)})
+    return out
+
+
+def rbnz_share(num_ids, den_id, minus_ids=()):
+    """(sum of num_ids - sum of minus_ids) as a % of den_id, quarter by quarter, from table M5."""
+    def col(i):
+        return {d: v for d, v in rbnz_points(M5_URL, "NZV_M5_FILE", i)}
+    den = col(den_id)
+    plus = [col(i) for i in num_ids]
+    minus = [col(i) for i in minus_ids]
+    out = []
+    for d in sorted(den):
+        if all(d in c for c in plus + minus):
+            v = (sum(c[d] for c in plus) - sum(c[d] for c in minus)) / den[d] * 100
+            out.append({"date": d.date().isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(v, 2)})
+    return out
+
+
+def fetch_twi():
+    # No like-for-like backup exists (other trade-weighted indexes use a different currency basket).
+    return month_ends(rbnz_series(B1_URL, "NZV_B1_FILE", TWI_SERIES_ID, "twi"))
+
+
+def fetch_bond10():
+    return month_ends(rbnz_series(B2M_URL, "NZV_B2M_FILE", BOND10_SERIES_ID, "bond10", alt_bond10))
+
+
+# ---- GDP growth and unemployment: OECD series distributed by FRED (St. Louis Fed) ----
+# Needs a free key from https://fred.stlouisfed.org (set as FRED_API_KEY).
+# Note: FRED's NZ CPI series stopped in 2023, so CPI comes straight from the OECD API instead.
+FRED_API = "https://api.stlouisfed.org/fred/series/observations"
+QUARTER_END = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}
+
+
+def _fred_csv(text):
+    """Parse a FRED CSV download: observation_date,SERIES_ID -> [(date, value)]."""
+    rows = list(csv.reader(io.StringIO(text)))[1:]
+    return [(r[0], float(r[1])) for r in rows if len(r) > 1 and r[1] not in ("", ".")]
+
+
+def fred_points(series_id, raw=True):
+    """[(date, value)]: test file, else the FRED API (if a key is set), else data/raw copy.
+
+    With raw=False there is no repo copy: if the API cannot be used this raises (used for backup series).
+    """
+    local = os.environ.get("NZV_FRED_" + series_id)
+    if local:
+        return _fred_csv(Path(local).read_text(encoding="utf-8-sig"))
+    key = os.environ.get("FRED_API_KEY")
+    if key:
+        try:
+            url = f"{FRED_API}?series_id={series_id}&api_key={key}&file_type=json"
+            data = json.loads(http_get(url, {"User-Agent": "nz-vitals-data-bot/1.0"}))
+            points = [(o["date"], float(o["value"])) for o in data["observations"]
+                      if o["value"] not in ("", ".")]
+            if not points:
+                raise ValueError("no observations returned")
+            return points
+        except Exception as exc:  # never print the URL: it contains the key
+            print(f"WARNING: FRED request for {series_id} failed ({type(exc).__name__} "
+                  f"{getattr(exc, 'code', '')}); using data/raw/{series_id}.csv.", file=sys.stderr)
+    else:
+        if raw:
+            print("NOTE: FRED_API_KEY is not set; using the copies in data/raw/.", file=sys.stderr)
+    if not raw:
+        raise ValueError(f"FRED series {series_id} is not available (no key, or the request failed)")
+    return _fred_csv((RAW_DIR / f"{series_id}.csv").read_text(encoding="utf-8-sig"))
+
+
+def quarterly(points, quarters=HIST_Q):
+    """Last N quarters. FRED dates are quarter starts; we store quarter ends plus a label."""
+    out = []
+    for d, v in points[-quarters:]:
+        y, q = int(d[:4]), (int(d[5:7]) - 1) // 3 + 1
+        out.append({"date": f"{y}-{QUARTER_END[q]}", "label": f"{y} Q{q}", "value": round(v, 2)})
+    return out
+
+
+def fetch_gdp():
+    """Production GDP, chain volume, seasonally adjusted (Stats NZ's official measure): quarter-on-quarter % change.
+    Falls back to the OECD's copy on FRED if the Stats NZ file cannot be read."""
+    try:
+        return statsnz.change("gdp", 1, 1)
+    except Exception as exc:
+        print(f"WARNING: production GDP from Stats NZ failed ({exc}); trying FRED.", file=sys.stderr)
+        pts = quarterly(fred_points("NAEXKP01NZQ657S"))
+        SOURCE_NOTES["gdp"] = ("OECD via FRED (Stats NZ production GDP unavailable)", "https://fred.stlouisfed.org/series/NAEXKP01NZQ657S")
+        return pts
+
+
+def fetch_unemployment():
+    """Stats NZ's own unemployment rate; the Reserve Bank copy, then the OECD's on FRED, are the fallbacks."""
+    try:
+        return _newest(lambda: statsnz.level("unemployment", 1), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", UNEMPLOYMENT_SERIES_ID))
+    except Exception as exc:
+        print(f"WARNING: unemployment from Stats NZ failed ({exc}); trying FRED.", file=sys.stderr)
+        pts = quarterly(fred_points("LRUNTTTTNZQ156S"))
+        SOURCE_NOTES["unemployment"] = ("OECD via FRED (Stats NZ unavailable)", "https://fred.stlouisfed.org/series/LRUNTTTTNZQ156S")
+        return pts
+
+
+def fetch_houses(quarters=HIST_Q):
+    """Annual % change in the BIS residential property price index for NZ (via FRED), by quarter."""
+    pts = quarterly(fred_points("QNZN628BIS"), quarters=quarters + 4)
+    level = {p["label"]: p for p in pts}
+    out = []
+    for p in pts:
+        y, q = p["label"].split(" Q")
+        prior = level.get(f"{int(y) - 1} Q{q}")
+        if prior:
+            out.append({"date": p["date"], "label": p["label"],
+                        "value": round((p["value"] / prior["value"] - 1) * 100, 1)})
+    return out[-quarters:]
+
+
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+OECD_CONF_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/"
+                 "NZL.M.BCICP+CCICP......?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+_conf_cache = {}
+
+
+def _conf_rows(text):
+    """Parse either the OECD API CSV or the cleaned data/raw copy -> {code: {'2026-09': 102.9}}."""
+    out = {}
+    for r in csv.DictReader(io.StringIO(text)):
+        code = r.get("MEASURE") or r.get("indicator_code")
+        month = r.get("TIME_PERIOD") or r.get("date")
+        value = r.get("OBS_VALUE") or r.get("value")
+        unit = r.get("UNIT_MEASURE") or r.get("unit_code")
+        adj = r.get("ADJUSTMENT")
+        if code not in ("BCICP", "CCICP") or not month or value in (None, "", "NaN"):
+            continue
+        if unit and unit != "IX" or (adj and adj != "AA"):
+            continue
+        if re.fullmatch(r"\d{4}-\d{2}", month):
+            out.setdefault(code, {})[month] = float(value)
+    return out
+
+
+def _confidence():
+    if not _conf_cache:
+        try:
+            rows = _conf_rows(http_get(OECD_CONF_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))
+            if len(rows.get("BCICP", {})) < 24 or len(rows.get("CCICP", {})) < 24:
+                raise ValueError("too few rows")
+        except Exception as exc:
+            print(f"WARNING: OECD confidence download failed ({type(exc).__name__} {getattr(exc, 'code', '')}); "
+                  "using data/raw/OECD_confidence_NZL.csv.", file=sys.stderr)
+            rows = _conf_rows((RAW_DIR / "OECD_confidence_NZL.csv").read_text(encoding="utf-8-sig"))
+        _conf_cache.update(rows)
+    return _conf_cache
+
+
+def _monthly(data, months=HIST_M):
+    out = []
+    for m in sorted(data)[-months:]:
+        y, mo = int(m[:4]), int(m[5:])
+        last = (date(y + (mo == 12), mo % 12 + 1, 1) - date.resolution).day
+        out.append({"date": f"{m}-{last:02d}", "label": f"{MONTHS[mo - 1]} {y}", "value": round(data[m], 1)})
+    return out
+
+
+def fetch_consumer_conf():
+    return _monthly(_confidence()["CCICP"])
+
+
+def fetch_business_conf():
+    return _monthly(_confidence()["BCICP"])
+
+
+OECD_CA_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_BOP@DF_BOP,1.0/"
+               "NZL..CA...Q.XDC.Y?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+
+
+def fetch_current_account(quarters=HIST_Q):
+    """Quarterly current account balance in NZ$ billion (seasonally adjusted), from the OECD API (no key).
+
+    The query returns credits, debits and the balance; only the balance row is used. If it cannot
+    be identified the error lists the accounting entries found, so the Actions log shows what to fix.
+    """
+    rows = list(csv.DictReader(io.StringIO(
+        http_get(OECD_CA_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))))
+    entries = {r.get("ACCOUNTING_ENTRY", "") + " = " + r.get("Accounting entry", "") for r in rows}
+    bal = [r for r in rows if r.get("ACCOUNTING_ENTRY") == "B" or "balance" in r.get("Accounting entry", "").lower()]
+    if not bal:
+        raise ValueError("no balance rows; accounting entries returned: " + "; ".join(sorted(entries)))
+    out = {}
+    for r in bal:
+        q, v = r.get("TIME_PERIOD", ""), r.get("OBS_VALUE", "")
+        if re.fullmatch(r"\d{4}-Q[1-4]", q) and v not in ("", "NaN"):
+            out[q] = float(v) * 10 ** int(r.get("UNIT_MULT") or 0) / 1e9  # to NZ$ billion
+    return [{"date": f"{q[:4]}-{QUARTER_END[int(q[-1])]}", "label": f"{q[:4]} Q{q[-1]}", "value": round(out[q], 2)}
+            for q in sorted(out)[-quarters:]]
+
+
+# ---- Wage growth and non-tradables inflation: Stats NZ Aotearoa Data Explorer ----
+# These need the exact dataflow and filters, set in data/statsnz_series.json (see scripts/discover_statsnz.py and the README).
+# Until a dataflow is filled in, the indicator stays a "Coming soon" placeholder. The fetcher refuses to guess:
+# if the filters leave more than one value for a period it raises an error instead of picking one.
+STATSNZ_CFG = ROOT / "data" / "statsnz_series.json"
+ADE_DATA = "https://api.data.stats.govt.nz/rest/data/"
+
+
+def _period(p):
+    """'2026-Q3', '2026Q3' or a quarter-end month like '2026-09' -> ((year, quarter), 'YYYY-MM-DD', '2026 Q3')."""
+    p = p.strip()
+    m = re.fullmatch(r"(\d{4})-?Q([1-4])", p)
+    if m:
+        y, q = int(m.group(1)), int(m.group(2))
+    else:
+        m = re.fullmatch(r"(\d{4})-(\d{2})", p)
+        if not m or int(m.group(2)) not in (3, 6, 9, 12):
+            raise ValueError(f"unrecognised period {p!r}")
+        y, q = int(m.group(1)), int(m.group(2)) // 3
+    return (y, q), f"{y}-{QUARTER_END[q]}", f"{y} Q{q}"
+
+
+def parse_statsnz_series(text, cfg, quarters=HIST_Q):
+    """SDMX-CSV -> [{"date", "label", "value"}] for one quarterly series picked out by cfg["filters"].
+
+    cfg["kind"] is "percent" (use the values as they are) or "index" (turn an index into annual % change).
+    """
+    reader = csv.DictReader(io.StringIO(text))
+    cols = reader.fieldnames or []
+    c_per = next((c for c in cols if c.strip().startswith(("TIME_PERIOD", "PERIOD"))), None)
+    if c_per is None:
+        raise ValueError("no period column in the response (columns: " + ", ".join(cols)[:200] + ")")
+    c_val = _find(cols, "OBS_VALUE")
+    filt = [(_find(cols, dim), str(code)) for dim, code in (cfg.get("filters") or {}).items()]
+    values, info = {}, {}
+    for row in reader:
+        if any(_code(row[c]) != code for c, code in filt) or not (row[c_val] or "").strip():
+            continue
+        yq, d, label = _period(row[c_per])
+        if yq in values:
+            raise ValueError(f"more than one value for {label}: the filters in statsnz_series.json do not pick a single series")
+        values[yq], info[yq] = float(row[c_val]), (d, label)
+    if len(values) < 8:
+        raise ValueError(f"only {len(values)} periods matched the filters")
+    out = []
+    for yq in sorted(values):
+        v = values[yq]
+        if cfg.get("kind", "percent") == "index":
+            prior = values.get((yq[0] - 1, yq[1]))   # same quarter a year earlier
+            if prior is None:
+                continue
+            v = (v / prior - 1) * 100
+        out.append({"date": info[yq][0], "label": info[yq][1], "value": round(v, 1)})
+    return out[-quarters:]
+
+
+def fetch_statsnz(ind_id):
+    try:
+        cfg = (json.loads(STATSNZ_CFG.read_text()) if STATSNZ_CFG.exists() else {}).get(ind_id) or {}
+    except ValueError as exc:
+        raise ValueError(f"data/statsnz_series.json is not valid JSON ({exc})")
+    if not cfg.get("dataflow"):
+        raise NotImplementedError(ind_id)
+    url = (f"{ADE_DATA}STATSNZ,{cfg['dataflow']},{cfg.get('version', '1.0')}/{cfg.get('key', 'all')}"
+           "?dimensionAtObservation=AllDimensions")
+    text = ade_text(url, RAW_DIR / f"statsnz_{ind_id}.csv", "NZV_STATSNZ_" + ind_id.upper())
+    return parse_statsnz_series(text, cfg)
+
+
+def _authors_csv(name):
+    path = RAW_DIR / name
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing (the authors' R script writes it; see scripts/r/README_web_charts.txt)")
+    return list(csv.DictReader(path.open(encoding="utf-8")))
+
+
+def fetch_output_gap():
+    """The authors' output gap (% of potential): Beveridge-Nelson gap blended with an unemployment-implied gap at the recent end.
+    Read from data/raw/nz_output_gap_web.csv, which the R script scripts/r/run_web_charts.R writes. The latest quarter is blank until GDP is out.
+
+    His chart draws two lines, so this keeps both: the composite (the headline series) and the GDP-only Beveridge-Nelson gap
+    (the `gap_bn` column) as a comparison line, plus the quarter where the blend starts, so the site can mark it the way he does.
+    The two are identical until the blend begins; only the last few quarters differ."""
+    def point(row, col):
+        v = (row.get(col) or "").strip()
+        if not v:
+            return None
+        d = date.fromisoformat(row["date"][:10])
+        end = {3: 31, 6: 30, 9: 30, 12: 31}[d.month]
+        return {"date": date(d.year, d.month, end).isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(float(v), 2)}
+
+    rows = _authors_csv("nz_output_gap_web.csv")
+    out = [p for p in (point(r, "composite") for r in rows) if p]
+    gdp_only = [p for p in (point(r, "gap_bn") for r in rows) if p]
+
+    # Where the blend starts: the last quarter still weighted wholly on the Beveridge-Nelson gap. His chart marks it
+    # with a dotted vertical line. Derived from the weights, so it follows if he changes blend_quarters in the R config.
+    cutoff, prev = None, None
+    for r in rows:
+        try:
+            w = float((r.get("weight_on_implied") or "0").strip() or 0)
+        except ValueError:
+            continue
+        if w > 0:
+            cutoff = prev
+            break
+        prev = r
+    extras = {}
+    if gdp_only:
+        extras["compare"] = {"name": "GDP only", "series": gdp_only}
+    if cutoff:
+        p = point(cutoff, "weight_on_implied") or point(cutoff, "gap_bn")
+        if p:
+            extras["vline"] = {"date": p["date"], "label": "Blend starts"}
+    if extras:
+        EXTRAS["output_gap"] = extras
+    return out
+
+
+def fetch_potential_growth():
+    """The authors' potential GDP growth, annual average % change, complete calendar years (data/raw/nz_potential_growth_web.csv)."""
+    out = []
+    for row in _authors_csv("nz_potential_growth_web.csv"):
+        v = (row.get("potential_growth_bn_annual_avg") or "").strip()
+        if v:
+            y = int(row["year"])
+            out.append({"date": f"{y}-12-31", "label": str(y), "value": round(float(v), 2)})
+    return out
+
+
+def _newest(*makers):
+    """Run each maker in turn (a function returning stored points) and keep the one whose latest quarter is newest.
+    A maker that fails is skipped; if all fail the first error is raised. Earlier makers win ties."""
+    best, err = None, None
+    for mk in makers:
+        try:
+            pts = mk()
+        except Exception as exc:
+            err = err or exc
+            continue
+        if best is None or pts[-1]["date"] > best[0][-1]["date"]:
+            best = (pts, mk)
+    if best is None:
+        raise err or RuntimeError("no source")
+    return best[0]
+
+
+FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_growth,
+            "wages": lambda: _newest(lambda: statsnz.change("lci", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID)),
+            "nontradables": lambda: _newest(lambda: statsnz.change("nontradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID)),
+            "tradables": lambda: _newest(lambda: statsnz.change("tradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", TRADABLES_SERIES_ID)),
+            "gdp_annual": lambda: _newest(statsnz.official_annual_average_growth, lambda: statsnz.annual_average_growth("gdp", 1)),
+            "underutilisation": lambda: statsnz.level("underutilisation", 1),
+            "neet": lambda: statsnz.level("neet", 1),
+            "gini": fetch_gini,
+            "retail_sales": lambda: _newest(lambda: statsnz.level("retail_value", 0), lambda: rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VALUE_ID)),
+            "retail_volume": lambda: _newest(lambda: statsnz.level("retail_volume", 0), lambda: rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VOLUME_ID)),
+            "consents_q": lambda: rbnz_quarterly(M3_URL, "NZV_M3_FILE", CONSENTS_ID),
+            "migration": lambda: rbnz_quarterly(M12_URL, "NZV_M12_FILE", NET_MIGRATION_ID),
+            "spend_c": lambda: rbnz_share(GDE_C, GDE_GDP),
+            "spend_i": lambda: rbnz_share(GDE_I, GDE_GDP),
+            "spend_g": lambda: rbnz_share(GDE_G, GDE_GDP),
+            "spend_nx": lambda: rbnz_share([GDE_X], GDE_GDP, [GDE_M]),
+            "participation": lambda: _newest(lambda: statsnz.level("participation", 1), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", PARTICIPATION_SERIES_ID)),
+            "employment": lambda: _newest(lambda: statsnz.change("employed", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", EMPLOYED_YY_SERIES_ID)),
+            "cpi": fetch_cpi, "houses": fetch_houses, "current_account": fetch_current_account, "consumer_conf": fetch_consumer_conf, "business_conf": fetch_business_conf, "gdp": fetch_gdp, "unemployment": fetch_unemployment,
+            "ocr": fetch_ocr,
+            "twi": fetch_twi, "bond10": fetch_bond10}
+
+
+# ---- Earnings by region: Stats NZ Aotearoa Data Explorer (dataflow INC_INC_001) ----
+# The query is the one the Explorer's "Developer API" panel gives for: all regions,
+# all measures, all years, total ethnic groups / both sexes / all ages.
+# Needs a free key from https://portal.apis.stats.govt.nz (set as STATSNZ_API_KEY).
+ADE_URL = ("https://api.data.stats.govt.nz/rest/data/STATSNZ,INC_INC_001,1.0/"
+           ".98..98.98.?dimensionAtObservation=AllDimensions")
+ADE_FALLBACK = RAW_DIR / "INC_INC_001.csv"
+REGION_NAMES = {
+    "1": "Northland", "2": "Auckland", "3": "Waikato", "4": "Bay of Plenty",
+    "5": "Gisborne/Hawke's Bay", "6": "Taranaki", "7": "Manawatu-Whanganui",
+    "8": "Wellington", "9": "Nelson/Tasman/Marlborough/West Coast",
+    "10": "Canterbury", "11": "Otago", "12": "Southland",
+    "98": "New Zealand",
+}
+MEASURES = {"MED_HOUR_INC": "median_hourly", "MED_WEEK_INC": "median_weekly", "NO_PEOPLE": "people",
+            "AV_HOUR_INC": "average_hourly", "AV_WEEK_INC": "average_weekly"}
+LIMITS = {"median_hourly": (10, 80), "median_weekly": (300, 4000), "people": (1, 3000),
+          "average_hourly": (10, 100), "average_weekly": (300, 5000)}
+
+
+def sdmx_xml_to_csv(xml_text):
+    """Turn an SDMX 2.1 GenericData message (observations keyed by all dimensions) into CSV text."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(xml_text.encode("utf-8"))
+    rows, cols = [], []
+    for obs in root.iter():
+        if not obs.tag.endswith("}Obs"):
+            continue
+        row = {}
+        for child in obs:
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag == "ObsKey":
+                for v in child:
+                    row[v.get("id")] = v.get("value")
+            elif tag == "ObsValue":
+                row["OBS_VALUE"] = child.get("value")
+        for k in row:
+            if k not in cols and k != "OBS_VALUE":
+                cols.append(k)
+        rows.append(row)
+    if not rows:
+        raise ValueError("SDMX XML contained no observations")
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(cols + ["OBS_VALUE"])
+    for r in rows:
+        w.writerow([r.get(c, "") for c in cols] + [r.get("OBS_VALUE", "")])
+    return out.getvalue()
+
+
+def ade_text(url=ADE_URL, fallback=ADE_FALLBACK, env_var="NZV_ADE_FILE"):
+    """CSV text: test file, else the Stats NZ API (if a key is set), else the data/raw copy."""
+    local = os.environ.get(env_var)
+    if local:
+        return Path(local).read_text(encoding="utf-8-sig")
+    key = os.environ.get("STATSNZ_API_KEY")
+    if key:
+        try:
+            headers = {"Ocp-Apim-Subscription-Key": key, "Accept": "application/vnd.sdmx.data+csv",
+                       "User-Agent": "nz-vitals-data-bot/1.0"}
+            text = http_get(url, headers).decode("utf-8-sig")
+            if text.lstrip().startswith("<"):   # some dataflows answer in SDMX XML whatever Accept says
+                text = sdmx_xml_to_csv(text)
+            if "OBS_VALUE" not in text.split("\n", 1)[0]:
+                raise ValueError("response was not SDMX-CSV; it began: " + text[:200].replace("\n", " ").strip())
+            return text
+        except Exception as exc:
+            print(f"WARNING: Stats NZ API request failed ({exc}); using data/raw/{fallback.name}.",
+                  file=sys.stderr)
+    else:
+        print("NOTE: STATSNZ_API_KEY is not set; using the copy in data/raw/.", file=sys.stderr)
+    return fallback.read_text(encoding="utf-8-sig")
+
+
+def _find(cols, *names):
+    """Find a column by id, tolerating 'ID: label' style headers."""
+    for n in names:
+        for c in cols:
+            if c.strip() == n or c.strip().startswith(n + ":"):
+                return c
+    raise ValueError(f"column {names[0]} not found (columns: {', '.join(cols)[:200]})")
+
+
+def _code(value):
+    """'6' and '6: Taranaki Region' both give '6'."""
+    return value.split(":", 1)[0].strip()
+
+
+def fetch_regions():
+    reader = csv.DictReader(io.StringIO(ade_text()))
+    cols = reader.fieldnames or []
+    c_per = _find(cols, "PERIOD_INC_INC_001", "TIME_PERIOD")
+    c_reg = _find(cols, "LGR_INC_INC_001")
+    c_mea = _find(cols, "MEASURE_INC_INC_001")
+    c_val = _find(cols, "OBS_VALUE")
+
+    cells = {}  # (year, region code, measure) -> value
+    for row in reader:
+        measure = MEASURES.get(_code(row[c_mea]))
+        if measure is None or not (row[c_val] or "").strip():
+            continue
+        region = _code(row[c_reg])
+        if region not in REGION_NAMES:
+            raise ValueError(f"unknown region code {region!r}: Stats NZ may have changed the regions")
+        cells[(row[c_per].strip()[:4], region, measure)] = float(row[c_val])
+
+    years = sorted({k[0] for k in cells})
+    if len(years) < 2:
+        raise ValueError("fewer than two years of data")
+    latest, previous = years[-1], years[-2]
+
+    items, national = [], None
+    for code, name in REGION_NAMES.items():
+        cur = {m: cells.get((latest, code, m)) for m in MEASURES.values()}
+        if None in cur.values():
+            raise ValueError(f"{name}: missing {latest} figures")
+        for m, v in cur.items():
+            lo, hi = LIMITS[m]
+            if not lo <= v <= hi:
+                raise ValueError(f"{name} {m} out of range: {v}")
+        entry = dict(cur,
+                     prev_median_hourly=cells.get((previous, code, "median_hourly")),
+                     prev_median_weekly=cells.get((previous, code, "median_weekly")))
+        if code == "98":
+            national = entry
+        else:
+            items.append(dict(entry, name=name))
+    # Full history for the region pages: one list per measure, oldest year first, for every region and for
+    # New Zealand overall. A year missing for one cell is stored as null.
+    history = {"years": [int(y) for y in years], "regions": {}}
+    for code, name in REGION_NAMES.items():
+        history["regions"][name] = {m: [cells.get((y, code, m)) for y in years] for m in MEASURES.values()}
+        for m, vals in history["regions"][name].items():
+            lo, hi = LIMITS[m]
+            if any(v is not None and not lo <= v <= hi for v in vals):
+                raise ValueError(f"{name} {m}: a historical value is out of range")
+    return {"title": "Earnings by region", "source": "Stats NZ",
+            "url": "https://explore.data.stats.govt.nz/", "latest": latest, "previous": previous,
+            "periodLabel": f"June {latest}", "national": national, "items": items, "history": history}
+
+# ---- Population by region: Stats NZ subnational population projections (POPPR_SUB_014) ----
+# Medium projection, both sexes, all ages, every area and year. The base year is 30 June 2023;
+# later years are projections at 5-year steps. Same free API key as the earnings data above.
+POP_URL = ("https://api.data.stats.govt.nz/rest/data/STATSNZ,POPPR_SUB_014,1.0/"
+           "MEDIUM...SEX3.TOTALALLAGES?dimensionAtObservation=AllDimensions")
+POP_FALLBACK = RAW_DIR / "POPPR_SUB_014.csv"
+# The 16 regional councils, merged into the same 12 regions as the earnings data and the map.
+POP_GROUPS = {
+    "Northland": ["01"], "Auckland": ["02"], "Waikato": ["03"], "Bay of Plenty": ["04"],
+    "Gisborne/Hawke's Bay": ["05", "06"], "Taranaki": ["07"], "Manawatu-Whanganui": ["08"],
+    "Wellington": ["09"], "Nelson/Tasman/Marlborough/West Coast": ["16", "17", "18", "12"],
+    "Canterbury": ["13"], "Otago": ["14"], "Southland": ["15"],
+}
+POP_TOTAL_CODE = "NZRC"   # "Total, New Zealand by region"
+
+
+def fetch_population():
+    reader = csv.DictReader(io.StringIO(ade_text(POP_URL, POP_FALLBACK, "NZV_POP_FILE")))
+    cols = reader.fieldnames or []
+    c_area = _find(cols, "AREA_POPPR_SUB_014")
+    c_year = _find(cols, "YEAR_POPPR_SUB_014")
+    c_val = _find(cols, "OBS_VALUE")
+    c_proj = next((c for c in cols if c.strip().startswith("PROJECTION_POPPR_SUB_014")), None)
+    c_sex = next((c for c in cols if c.strip().startswith("SEX_POPPR_SUB_014")), None)
+    c_age = next((c for c in cols if c.strip().startswith("AGE_POPPR_SUB_014")), None)
+
+    cells = {}  # (area code, year) -> people
+    for row in reader:
+        # The query already narrows these, but check, so a changed query can't mix scenarios.
+        if c_proj and _code(row[c_proj]) != "MEDIUM": continue
+        if c_sex and _code(row[c_sex]) != "SEX3": continue
+        if c_age and _code(row[c_age]) != "TOTALALLAGES": continue
+        if not (row[c_val] or "").strip(): continue
+        cells[(_code(row[c_area]), int(_code(row[c_year])))] = float(row[c_val])
+
+    years = sorted({y for (_, y) in cells})
+    if len(years) < 2:
+        raise ValueError("fewer than two years of data")
+    items, totals = [], {}
+    for y in years:
+        total = cells.get((POP_TOTAL_CODE, y))
+        if total is None:
+            raise ValueError(f"missing national total for {y}")
+        if not 3_000_000 <= total <= 12_000_000:
+            raise ValueError(f"national total out of range for {y}: {total}")
+        totals[str(y)] = int(total)
+        # The 16 regions must add up to the national total (a few hundred people live "outside region").
+        added = sum(cells[(c, y)] for cs in POP_GROUPS.values() for c in cs if (c, y) in cells)
+        if abs(added - total) / total > 0.01:
+            raise ValueError(f"regions add up to {added:.0f} but the total is {total:.0f} in {y}")
+    for name, codes in POP_GROUPS.items():
+        values = {}
+        for y in years:
+            missing = [c for c in codes if (c, y) not in cells]
+            if missing:
+                raise ValueError(f"{name}: missing area {missing} in {y}")
+            v = sum(cells[(c, y)] for c in codes)
+            if v < 20_000:
+                raise ValueError(f"{name} population out of range in {y}: {v}")
+            values[str(y)] = int(v)
+        items.append({"name": name, "values": values})
+    return {"title": "Population by region", "source": "Stats NZ",
+            "url": "https://explore.data.stats.govt.nz/", "projection": "Medium",
+            "baseYear": years[0], "years": years, "national": totals, "items": items}
+
+
+def validate(meta, series):
+    if not series or len(series) < 2:
+        raise ValueError("series too short")
+    for point in series:
+        v = point["value"]
+        if not isinstance(v, (int, float)) or not (meta["min"] <= v <= meta["max"]):
+            raise ValueError(f"value out of range: {point}")
+
+
+def main():
+    old = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else {"indicators": []}
+    old_by_id = {i["id"]: i for i in old["indicators"]}
+    out, errors = [], []
+
+    for meta in INDICATORS:
+        entry = {k: meta[k] for k in ("id", "name", "unit", "frequency", "source", "url")}
+        try:
+            fetcher = FETCHERS.get(meta["id"])
+            if fetcher is None:  # no fetcher written yet: keep the placeholder
+                raise NotImplementedError(meta["id"])
+            series = fetcher()
+            validate(meta, series)
+            entry["series"] = series
+            if meta["id"] in SOURCE_NOTES:   # a backup source supplied this series: say so on the page
+                entry["source"], entry["url"] = SOURCE_NOTES[meta["id"]]
+            entry.update(EXTRAS.get(meta["id"], {}))   # a comparison line, a marked quarter
+        except Exception as exc:  # keep last good data for this indicator
+            if not isinstance(exc, NotImplementedError):
+                errors.append(f"{meta['id']}: {exc}")
+            prev = old_by_id.get(meta["id"])
+            if prev is None:
+                continue
+            entry["series"] = prev["series"]
+            if prev.get("placeholder"):
+                entry["placeholder"] = True
+        out.append(entry)
+
+    regions = old.get("regions")
+    try:
+        regions = fetch_regions()
+    except Exception as exc:  # keep the previous regions block
+        errors.append(f"regions: {exc}")
+
+    population = old.get("population")
+    try:
+        population = fetch_population()
+    except Exception as exc:  # keep the previous population block
+        errors.append(f"population: {exc}")
+
+    # Only treat it as an update if the numbers actually changed. This stops
+    # a pointless commit and redeploy every day when nothing new was published.
+    today = date.today().isoformat()
+    changed = (out != old.get("indicators") or regions != old.get("regions")
+               or population != old.get("population"))
+    result = {"updated": today if changed else old.get("updated", today),
+              "placeholder": any(e.get("placeholder") for e in out),
+              "indicators": out}
+    if regions:
+        result["regions"] = regions
+    if population:
+        result["population"] = population
+    DATA_FILE.write_text(json.dumps(result, indent=2) + "\n")
+    if changed:
+        bump_sitemap(today, out, [i["name"] for i in (regions or {}).get("items", [])])
+
+    if errors:
+        print("Problems:\n" + "\n".join(errors), file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

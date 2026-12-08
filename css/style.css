@@ -114,6 +114,10 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .chart .ref { stroke: var(--blue); stroke-opacity: 0.55; stroke-width: 1; stroke-dasharray: 4 3; }
 .chart .reft { fill: var(--blue); font-size: 12px; }
 .chart .line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
+/* Columns for discrete yearly figures (potential growth), and the dotted line marking where the output gap blend starts. */
+.chart .bar { fill: var(--blue); fill-opacity: 0.85; }
+.chart .vmark { stroke: #8a8a8a; stroke-width: 1; stroke-dasharray: 2 3; }
+.chart .vmt { fill: #6b6b6b; font-size: 11px; }
 .chart .dot { fill: var(--white); stroke: var(--blue); stroke-width: 1.5; }
 .chart .dot.last { fill: var(--blue); }
 .chart .hline { stroke: var(--black); stroke-width: 1; stroke-dasharray: 3 3; }

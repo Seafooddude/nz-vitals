@@ -119,10 +119,24 @@ side) and net migration (M12). These are `data/raw/hm3.xlsx`, `hm5.xlsx` and `hm
 
 ## Output gap and potential growth
 
-These are the authors' own estimates, calculated in R with the scripts in `scripts/r/` (see `scripts/r/README_web_charts.txt`). The site reads
-the two tables the script writes: `data/raw/nz_output_gap_web.csv` (column `composite`, % of potential) and
-`data/raw/nz_potential_growth_web.csv` (annual-average % change, complete calendar years). To refresh after each GDP release, run
-`Rscript run_web_charts.R` (it needs `httr2`, `data.table`, `ggplot2`) and copy the two CSVs from `outputs/tables/` into `data/raw/`.
+These are the authors' own estimates. **The R script in `scripts/r/` is the source of truth for the method**, not any Python here:
+the Beveridge-Nelson filter, the Okun mapping and the blend all live in `run_web_charts.R`, with every setting in the `CFG` block at
+the top of that file (sample start, NAIRU lambda, `blend_quarters`, `blend_decay`, colours, titles). Change a setting there and the site
+follows; nothing needs porting. See `scripts/r/README_web_charts.txt`.
+
+The site reads the two tables the script writes:
+- `data/raw/nz_output_gap_web.csv` — `composite` is the headline series, `gap_bn` is the GDP-only gap drawn as the second line, and
+  `weight_on_implied` is used to find the quarter where the blend starts (the dotted line on the chart).
+- `data/raw/nz_potential_growth_web.csv` — annual-average % change, complete calendar years, drawn as columns.
+
+**Refreshing them is automatic.** The `Refresh output gap` workflow (`.github/workflows/output-gap.yml`) runs the R script weekly and
+commits the two tables when they change; the nightly data job then picks them up. Run it by hand from the Actions tab after a GDP
+release or after changing the R config, instead of waiting for Monday. If Stats NZ cannot be reached the workflow fails and commits
+nothing, so the site keeps the last good numbers.
+
+By hand instead: `Rscript scripts/r/run_web_charts.R` (it needs `httr2`, `data.table`, `ggplot2`), then copy the two CSVs from
+`scripts/r/outputs/tables/` into `data/raw/`. The script writes its downloads and charts inside `scripts/r/`, which `.gitignore` keeps
+out of the repo.
 
 The old Stats NZ Data Explorer route for wages and non-tradables (`data/statsnz_series.json`, `scripts/discover_statsnz.py` and the
 "Discover Stats NZ dataflows" action) is no longer used: that API has census, population, income and business tables, but not the

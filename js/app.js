@@ -19,8 +19,9 @@
     gdp_annual: { label: "Real GDP (annual average)", suffix: "annual avg", change: "prev", changeNote: "vs prev. qtr", growth: true,
            tip: "Growth in production GDP over the latest four quarters compared with the four quarters before. This is the annual-average growth rate Stats NZ reports." },
     output_gap: { label: "Output gap", suffix: "% of potential", change: "prev", changeNote: "vs prev. qtr", ref: 0, refLabel: "Output at potential",
+           legend: "Unemployment-augmented",
            tip: "How far GDP is above (positive) or below (negative) its estimated potential, as a % of potential. The authors' estimate, blended with an unemployment-based measure at the recent end." },
-    potential_growth: { label: "Potential growth", suffix: "annual avg", change: "prev", changeNote: "vs prev. year", growth: true,
+    potential_growth: { label: "Potential growth", suffix: "annual avg", change: "prev", changeNote: "vs prev. year", growth: true, bars: true,
            tip: "Estimated annual-average growth in the economy's capacity to produce, for complete calendar years. The authors' estimate (Beveridge-Nelson decomposition of GDP)." },
     underutilisation: { label: "Underutilisation", change: "prev", changeNote: "vs prev. qtr",
            tip: "The share of the extended labour force that is unemployed, underemployed or available to work but not looking. It is a broader measure of spare labour capacity than unemployment." },
@@ -91,7 +92,7 @@
           "It is the broadest measure of whether the economy is growing or shrinking. Two negative quarters in a row is a common rule of thumb for a recession. Quarterly figures jump around, so the trend matters more than any single quarter."],
     gdp_annual: ["Annual-average growth in production GDP: the average level of the latest four quarters compared with the average of the four quarters before. It is the annual growth rate Stats NZ reports, and it moves more slowly than quarterly growth.",
           "Smoothing out the quarter-to-quarter noise shows the underlying pace of growth. The quarterly and annual-average figures can tell different stories at turning points."],
-    output_gap: ["The gap between actual GDP and its estimated potential, as a percentage of potential. Negative means the economy is running below capacity. Authors' estimate: a Beveridge-Nelson gap on GDP, blended over the last eight quarters into a gap implied by the unemployment rate, because recent GDP is often revised. Source: authors' calculation using GDP and the unemployment rate from Stats NZ.",
+    output_gap: ["The gap between actual GDP and its estimated potential, as a percentage of potential. Negative means the economy is running below capacity. Authors' estimate: a Beveridge-Nelson gap on GDP, blended over the last eight quarters into a gap implied by the unemployment rate, because recent GDP is often revised. The chart shows both: the solid line is the blended measure, the dashed line is the gap from GDP alone, and the dotted vertical line marks where the blend starts. Before that line the two are the same. Source: authors' calculation using GDP and the unemployment rate from Stats NZ.",
           "A negative gap means spare capacity, which tends to hold inflation down. A positive gap means the economy is stretched and inflation pressure is likely to build. Output gaps cannot be observed directly and estimates are revised, so treat the latest quarters as indicative."],
     potential_growth: ["Estimated growth in the economy's productive capacity, as the annual-average % change in Beveridge-Nelson potential output, for complete calendar years only. Authors' calculation using GDP from Stats NZ.",
           "Potential growth sets the speed limit for the economy: growth above it uses up spare capacity and adds to inflation, growth below it opens up a gap."],
@@ -482,7 +483,7 @@
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     clone.removeAttribute("tabindex");
     var w = parseInt(svg.getAttribute("width"), 10), h = parseInt(svg.getAttribute("height"), 10);
-    var sub = ind.compare ? "Solid line: " + ind.name + ". Dashed line: " + ind.compare.name + "." : caption(ind);
+    var sub = ind.compare ? "Solid line: " + ((CFG[ind.id] || {}).legend || ind.name) + ". Dashed line: " + ind.compare.name + "." : caption(ind);
     var foot = ["Source: " + sourceText + ". NZ Vitals, nz-vitals.pages.dev"];
     if (svg.querySelector(".rec")) foot.push("Grey bands mark recessions (two or more quarters in a row of falling real GDP).");
     var img = new Image();
@@ -607,14 +608,16 @@
     }
     if (cfg.band) { lo = Math.min(lo, cfg.band[0]); hi = Math.max(hi, cfg.band[1]); }
     if (cfg.ref != null) { lo = Math.min(lo, cfg.ref); hi = Math.max(hi, cfg.ref); }
+    if (cfg.bars) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }   // bars are drawn from zero, so zero has to be on the axis
     var pad = (hi - lo) * 0.12 || 1;
     lo -= pad; hi += pad;
     var nt = niceTicks(lo, hi, H > 260 ? 6 : 4);
     var X = function (v) { return L + (v - t[0]) / span * (W - L - R); };
     var Y = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (H - T - B); };
     var xs = t.map(X), ys = vals.map(Y);
+    // Recession bands are quarterly, so they are left off yearly column charts where they would fall between columns.
     var rec = "";
-    if (!/^region_/.test(ind.id)) {
+    if (!/^region_/.test(ind.id) && !cfg.bars) {
       recessions.forEach(function (r) {
         var a = Math.max(Date.parse(r.from), t[0]), b = Math.min(Date.parse(r.to), t[t.length - 1]);
         if (b > a) rec += '<rect class="rec" x="' + X(a).toFixed(1) + '" y="' + T + '" width="' + (X(b) - X(a)).toFixed(1) + '" height="' + (H - T - B) + '"/>';
@@ -634,7 +637,17 @@
         if (v != null) d2 += (d2 ? " L" : "M") + xs[k].toFixed(1) + " " + Y(v).toFixed(1);
       });
     }
-    var dots = xs.map(function (x, k) {
+    // Discrete yearly figures (potential growth) read better as columns than as a line, the way the authors draw them.
+    var bars = "";
+    if (cfg.bars) {
+      var bw = Math.max(1, (W - L - R) / Math.max(s.length, 1) * 0.72);
+      bars = xs.map(function (x, k) {
+        var y0 = Y(0), y1 = ys[k];
+        return '<rect class="bar' + (k === xs.length - 1 ? " last" : "") + '" x="' + (x - bw / 2).toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) +
+          '" width="' + bw.toFixed(1) + '" height="' + Math.max(Math.abs(y1 - y0), 0.8).toFixed(1) + '"/>';
+      }).join("");
+    }
+    var dots = cfg.bars ? "" : xs.map(function (x, k) {
       var last = k === xs.length - 1;
       if (!last && s.length > 24) return "";
       return '<circle class="dot' + (last ? " last" : "") + '" cx="' + x.toFixed(1) + '" cy="' + ys[k].toFixed(1) + '" r="' + (last ? 4 : 2.5) + '"/>';
@@ -662,9 +675,21 @@
              '<text x="' + x.toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + a + '">' + esc(k.text) + "</text>";
     }).join("");
 
+    // A marked quarter, drawn as a dotted vertical line: the output gap uses it where the blend to the
+    // unemployment-implied gap starts, as the authors' own chart does.
+    var vline = "";
+    if (ind.vline) {
+      var vt = Date.parse(ind.vline.date);
+      if (vt >= t[0] && vt <= t[t.length - 1]) {
+        var vx = X(vt);
+        vline = '<line class="vmark" x1="' + vx.toFixed(1) + '" x2="' + vx.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>' +
+          (ind.vline.label && W >= 420 ? '<text class="vmt" x="' + (vx - 5).toFixed(1) + '" y="' + (T + 11) + '" text-anchor="end">' + esc(ind.vline.label) + "</text>" : "");
+      }
+    }
+
     // High and low of the visible range, marked on the line (like a stock chart).
     var marks = "";
-    if (s.length >= 8 && W >= 300) {
+    if (!cfg.bars && s.length >= 8 && W >= 300) {
       var iHi = vals.indexOf(Math.max.apply(null, vals)), iLo = vals.indexOf(Math.min.apply(null, vals));
       [[iHi, true], [iLo, false]].forEach(function (m) {
         var k = m[0];
@@ -684,15 +709,15 @@
 
     host.innerHTML = rchg +
       '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(ind.name) + " trend chart. " + esc(caption(ind)) + ' Use the arrow keys to read each value.">' +
-      rec + grid + band + zero + ref +
+      rec + grid + band + zero + ref + vline +
       '<line class="axis" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '"/>' + xt +
       (d2 ? '<path class="line2" d="' + d2 + '"/>' : "") +
-      '<path class="line" d="' + d + '"/>' + dots + marks +
+      (cfg.bars ? bars : '<path class="line" d="' + d + '"/>') + dots + marks +
       '<rect class="sel" y="' + T + '" height="' + (H - T - B) + '" visibility="hidden"/>' +
       '<line class="hline" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/>' +
       '<circle class="hdot" r="5" visibility="hidden"/>' +
       '</svg><div class="tip" role="status"></div>' +
-      (cmap ? '<div class="legend"><span><i class="lg a"></i>' + esc(ind.name) + '</span><span><i class="lg b"></i>' + esc(ind.compare.name) + "</span></div>" : "");
+      (cmap ? '<div class="legend"><span><i class="lg a"></i>' + esc(cfg.legend || ind.name) + '</span><span><i class="lg b"></i>' + esc(ind.compare.name) + "</span></div>" : "");
 
     var svg = host.querySelector("svg"), hl = svg.querySelector(".hline"), hd = svg.querySelector(".hdot"), tip = host.querySelector(".tip");
     var cur = s.length - 1;
@@ -1898,6 +1923,15 @@
       // Everything else is still charted under Trends and has its own page.
       KEY_TILES.forEach(function (id) { if (by[id]) $("tiles").appendChild(tile(by[id])); });
       QUESTIONS.forEach(function (q) { $("qgrid").appendChild(question(q, by)); });
+      if ($("potential-grid")) {
+        ["output_gap", "potential_growth"].forEach(function (id) {
+          if (!by[id]) return;
+          var card = trendCard(by[id]), host = card.querySelector(".chart-host");
+          $("potential-grid").appendChild(card);
+          if (host) mountChart(host, by[id]);
+        });
+        if ($("potential-grid").children.length) $("potential").hidden = false;
+      }
       if ($("releases") && upcoming().length) {
         $("releases-body").innerHTML = releasesHtml(4);
         $("releases").hidden = false;
