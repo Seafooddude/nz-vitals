@@ -361,7 +361,7 @@ def alt_ocr():
 ALT_LABELS = {
     "ocr": ("Bank for International Settlements (Reserve Bank download unavailable)", "https://data.bis.org/topics/CBPOL"),
     "bond10": ("OECD via FRED, monthly (Reserve Bank download unavailable)", "https://fred.stlouisfed.org/series/IRLTLT01NZM156N"),
-    "twi": ("BIS narrow effective exchange rate via FRED, monthly - a different basket from the Reserve Bank's TWI (Reserve Bank download unavailable)", "https://fred.stlouisfed.org/series/NNNZBIS"),
+    "twi": ("Reserve Bank of New Zealand; the most recent months are the BIS narrow effective exchange rate via FRED, rescaled to the TWI (Reserve Bank download unavailable)", "https://fred.stlouisfed.org/series/NNNZBIS"),
 }
 
 
@@ -378,6 +378,35 @@ def _alt_points(ind_id, alt):
     return _ALT[ind_id]
 
 
+def _same_scale(ind_id, pts, older, tol=0.25):
+    """True if the backup's numbers sit on the same scale as the Reserve Bank's, so its older history can go in front.
+
+    The OCR and the 10-year yield are percentages either way, so this passes and the charts run back to the 1970s.
+    An index is the trap: the BIS trade-weighted dollar is a different basket on a different base, and pasting its
+    1964 reading of 234 in front of a series that lives near 60 would be nonsense. Rather than let that through to
+    the range check at the end of the run, which fails the whole job, refuse the splice here and say why.
+    """
+    by_month = {(t.year, t.month): v for t, v in (older or [])}
+    shared = [(v, by_month[(t.year, t.month)]) for t, v in pts if (t.year, t.month) in by_month]
+    if shared:
+        ratios = sorted(v / a for v, a in shared if a)
+        mid = ratios[len(ratios) // 2] if ratios else 0
+    else:
+        # No shared months - a backup series that was discontinued just as the Reserve Bank's copy starts, which is
+        # how the OECD yield behaves. Compare across the join instead: the last backup reading against the first
+        # Reserve Bank one. Two measures of the same thing meet near enough; two different indices do not.
+        head_vals = [v for t, v in (older or []) if t < pts[0][0] and v]
+        if not head_vals:
+            print(f"WARNING: {ind_id}: backup history not added (nothing to compare it against).", file=sys.stderr)
+            return False
+        mid = pts[0][1] / head_vals[-1]
+    if not (1 - tol <= mid <= 1 + tol):
+        print(f"WARNING: {ind_id}: backup history not added (its numbers are on a different scale, "
+              f"about {mid:.2f}x the Reserve Bank's).", file=sys.stderr)
+        return False
+    return True
+
+
 def rbnz_series(url, env_var, series_id, ind_id, alt=None):
     """[(datetime, value)] for one Reserve Bank series, with the backup chain described above.
 
@@ -388,6 +417,8 @@ def rbnz_series(url, env_var, series_id, ind_id, alt=None):
     if alt and ind_id not in SOURCE_NOTES:          # the backup was not already used as the main source
         older = _alt_points(ind_id, alt)
         head = [p for p in (older or []) if p[0] < pts[0][0]]
+        if head and not _same_scale(ind_id, pts, older):
+            head = []
         if head:
             print(f"NOTE: {ind_id}: added earlier history from the backup source ({head[0][0].date()} to {head[-1][0].date()}).", file=sys.stderr)
             pts = head + pts
@@ -467,14 +498,49 @@ def rbnz_share(num_ids, den_id, minus_ids=()):
 def alt_twi():
     """BIS narrow nominal effective exchange rate for New Zealand, monthly, as a last resort for the TWI.
 
-    Not the same index: the BIS uses its own basket and weights, so the level and the moves differ from the
-    Reserve Bank's TWI. It is here only so the chart keeps moving if the Reserve Bank file goes stale, and the
-    source line says which one is being shown."""
+    Not the same index: the BIS uses its own basket and weights, so the level is on a different scale
+    (the 1960s sit above 200) and the moves differ from the Reserve Bank's TWI. It is here only so the chart
+    keeps moving if the Reserve Bank file goes stale, and it is used on those terms: never as the whole series,
+    never to extend the history backwards, and only after being rescaled onto the TWI at the overlap. See
+    _splice_rebased. The source line says when it is being shown."""
     return _fred_daily_or_monthly("NNNZBIS")
 
 
+def _splice_rebased(ind_id, pts, older, min_overlap=12):
+    """Continue pts past its last month with a different index, rescaled to match at the overlap.
+
+    For the TWI. The two indices answer the same question - what is the trade-weighted New Zealand dollar doing -
+    but on different baskets and different bases, so the BIS level means nothing next to the Reserve Bank's.
+    Multiplying by the ratio of the two over the last shared year puts it on the TWI's scale, which makes the
+    recent moves usable and the level roughly right. It is still a different index, so it is only ever a tail
+    on the real series and the page says so.
+    """
+    if not older or not pts:
+        return pts
+    by_month = {(t.year, t.month): v for t, v in older}
+    shared = [(t, v, by_month[(t.year, t.month)]) for t, v in pts
+              if (t.year, t.month) in by_month and by_month[(t.year, t.month)]]
+    if len(shared) < min_overlap:
+        print(f"WARNING: {ind_id}: backup index not used (only {len(shared)} months overlap with the Reserve Bank series).",
+              file=sys.stderr)
+        return pts
+    ratios = sorted(v / alt for _, v, alt in shared[-min_overlap:])
+    ratio = ratios[len(ratios) // 2]            # median, so one odd month cannot move the scale
+    last = (pts[-1][0].year, pts[-1][0].month)
+    tail = [(t, v * ratio) for t, v in older if (t.year, t.month) > last]
+    if not tail:
+        return pts
+    print(f"NOTE: {ind_id}: the last {len(tail)} month(s) come from the backup index, rescaled by {ratio:.4f} "
+          f"({tail[0][0].date()} to {tail[-1][0].date()}).", file=sys.stderr)
+    SOURCE_NOTES[ind_id] = ALT_LABELS[ind_id]
+    return pts + tail
+
+
 def fetch_twi():
-    return month_ends(rbnz_series(B1_URL, "NZV_B1_FILE", TWI_SERIES_ID, "twi", alt_twi))
+    # The backup is a different index, so it never stands in for the whole series and never extends the history
+    # backwards - it only carries the last few months if the Reserve Bank file goes stale.
+    pts = rbnz_series(B1_URL, "NZV_B1_FILE", TWI_SERIES_ID, "twi")
+    return month_ends(_splice_rebased("twi", pts, _alt_points("twi", alt_twi)))
 
 
 def fetch_bond10():
