@@ -114,8 +114,18 @@ To rebuild `data/raw/statsnz_series.csv` from files you downloaded by hand:
 `NZV_STATSNZ_GDP_FILE=gdp.csv NZV_STATSNZ_LABOUR_FILE=labour.zip python scripts/statsnz.py --extract`
 (also `NZV_STATSNZ_RETAIL_FILE`, `NZV_STATSNZ_CPI_FILE`).
 
-Still read from Reserve Bank copies (Stats NZ figures, refreshed by hand): building consents (M3), spending shares (M5, GDP expenditure
-side) and net migration (M12). These are `data/raw/hm3.xlsx`, `hm5.xlsx` and `hm12.xlsx`.
+| Spending shares of GDP | `SNEQ.SG02NSC00B15`, `SNEQ.SG02NSC30P30G`, `SNEQ.SG02NSC30P30C`, `SNEQ.SG02NSC00P50` | GDP csv |
+
+The spending shares come from the same GDP file as production GDP, so they cost no extra download. Net exports is the residual once
+consumption, government and investment are taken out, because that file carries exports and imports only by type of good, not as totals;
+the residual therefore also absorbs the statistical discrepancy, which is under a point of GDP. The Reserve Bank's M5 is the fallback.
+
+Still read from Reserve Bank copies and refreshed by hand: building consents (M3) and net migration (M12), in `data/raw/hm3.xlsx` and
+`hm12.xlsx`. **This is not a URL problem and no fetching technique fixes it.** The Reserve Bank's site sits behind Cloudflare bot
+protection: the maintainer of the `RBNZ` R package documents the same block and offers only two workarounds, asking the Reserve Bank to
+allow a fixed IP address (GitHub Actions runners do not have one) or downloading by hand. The way to automate these two is to take them
+from Stats NZ instead, as the spending shares now are: building consents have their own Stats NZ release, and migration comes from the
+International Travel and Migration release. Both need someone to download the CSV once and read off the `Series_reference` codes.
 
 ## Output gap and potential growth
 
@@ -141,6 +151,23 @@ out of the repo.
 The old Stats NZ Data Explorer route for wages and non-tradables (`data/statsnz_series.json`, `scripts/discover_statsnz.py` and the
 "Discover Stats NZ dataflows" action) is no longer used: that API has census, population, income and business tables, but not the
 Labour Cost Index, CPI or labour force survey. It is still used for the earnings and population by region.
+
+## Indicators that come free with files already downloaded
+
+Several series live in spreadsheets the nightly job already fetches, so they cost one line in `INDICATORS` and one in `FETCHERS` and
+add no new source, no new manual refresh and no new licence question. Already added this way: core inflation and food prices (M1),
+export and import volumes and real domestic demand (M5), private and public average hourly earnings (M9), the resident population used
+for real GDP per person (M12), and the real TWI (B1).
+
+Others worth considering from the same files, not yet added: the GDP deflator (`GDE.Q.DY.rsy`, M5), producer price inputs and outputs
+(`PPI06.Q.T0I1` / `T0I2`, M1), and the working-age population (`HLFS.Q.L07G001.ns`, M9) which with employment gives the employment rate.
+Do **not** use the trimmed mean or weighted median in M1 (`CPIM.Q.C40T10B17.iay`, `CPIW.Q.C41P50B17.iay`): in this vintage of the file
+each holds only 14 quarters, ending 2021Q1. The short-rate series in the monthly B2 file (90-day bank bill, 2-year swap, the 2-10 spread)
+only start in 2018, which is too short for a yield-curve chart to say much.
+
+The biggest genuine gap is the **terms of trade**, from Stats NZ's quarterly International Trade release. It should be one more entry in
+`DATASETS` and `REFS` in `scripts/statsnz.py`, but someone has to download the CSV once and read the `Series_reference` codes off it, the
+way `scripts/r/README_statsnz.txt` describes. The Reserve Bank's table M8 carries the same figures as a fallback.
 
 ## Search engines: pre-rendered pages and the site address
 
@@ -184,6 +211,17 @@ python scripts/set_site_url.py --show      # print the address in use now
 Then run `python scripts/update_data.py` so the sitemap and the pre-rendered pages are rebuilt with the new address,
 and set up a redirect from the old address to the new one so existing links keep working. The address is read from
 the canonical tag in `index.html`, which is the one copy everything else follows.
+
+## Planned maintenance: the monthly CPI, from July 2027
+
+Stats NZ is moving the Consumers Price Index from quarterly to monthly. On the published timetable the final quarterly CPI on the current
+method is released on **23 April 2027**, with transitional releases in May and June, and the **first official monthly CPI on 29 July 2027**.
+The monthly Selected Price Indexes release, which is how food prices currently reach the public each month, is marked final for April and
+May 2027.
+
+That affects `cpi`, `core_cpi`, `nontradables`, `tradables` and `food_cpi`, and it means anything built on the current monthly price
+releases would need rebuilding within months. The sensible plan is to wait for the monthly CPI and change the price indicators once,
+rather than twice. Dates were correct as at the August 2026 Stats NZ briefing; confirm them nearer the time.
 
 ## Release calendar
 
@@ -245,10 +283,18 @@ The charts keep everything the sources have and open on **Show all**, with 1Y, 3
 chart has that much history (so 10Y only appears once a series is longer than ten years). `HIST_Q` and `HIST_M` near the top of
 `scripts/update_data.py` are only a safety cap of about a century.
 
-The Reserve Bank spreadsheets (live download and the copies in `data/raw/`) start in January 2018. For the OCR and the 10-year bond
-yield the job fills in the older years from the backup source (BIS and the OECD via FRED), and logs a NOTE when it does. **The TWI has no
-backup, so it starts in 2018 unless you add an older Reserve Bank file** (the Reserve Bank's B1 page may offer a historical download; if
-it does, `NZV_B1_FILE` can point at it). Target bands and reference lines (CPI 1-3%, confidence 100) are set per indicator in `CFG` in `js/app.js`.
+The Reserve Bank's **daily** B2 spreadsheet starts in January 2018. For the OCR and the 10-year bond yield the job fills in the older
+years from the backup source (BIS and the OECD via FRED) and logs a NOTE when it does, so **if the OCR chart starts in 2018 on the live
+site, the BIS backup did not run** - check the Actions log for a BIS warning, because the OCR's history before 2018 covers the global
+financial crisis and the 2021-23 tightening and matters more than most things on this page.
+
+The TWI now has a backup too: the BIS narrow nominal effective exchange rate for New Zealand, on FRED as `NNNZBIS`. It is **not** the
+same index - the BIS uses its own basket and weights - so it is a last resort that keeps the chart moving if the Reserve Bank file goes
+stale, and the source line on the page says when it is being shown rather than the real TWI.
+
+The monthly `hb1-monthly.xlsx` committed in `data/raw/` carries the TWI (`EXRT.MS41.NZB17`) and the real TWI (`EXRT.MR41.NZB17`) from
+January 1999, about 335 months, so the TWI needs no backup and no extra file. The same file also holds the historical TWI
+(`EXRT.MS41.N`, June 1979 = 100) if a longer nominal series is ever wanted. Target bands and reference lines (CPI 1-3%, confidence 100) are set per indicator in `CFG` in `js/app.js`.
 
 ## Regional map
 
@@ -308,7 +354,9 @@ It holds 22 annual series (rent, consents, affordability indices, labour market 
 The metric list, units and plain-English notes live in `METRICS` at the top of the script: add a metric there and rebuild, and it appears as a mode on the matching Regions tab and as a chart on each region page.
 Add its id to `M_NATIONAL` in `js/app.js` to put the New Zealand series under Trends as well (and to a group in `GROUPS`).
 Rules: counts are summed across the councils in a region, rates and averages are population-weighted, and a region is blank for a year if any of its councils has no figure.
-The affordability indices are published by the Ministry of Housing and Urban Development: the notes say higher means more affordable, so check that against their definition when you next refresh.
+The affordability indices are published by the Ministry of Housing and Urban Development. **The direction is unconfirmed**: the notes
+say higher means more affordable, but that has never been checked against their published definition, so the charts may be the wrong way
+round. This is a correctness risk on data already on the site and is worth settling before adding anything new.
 
 ### Reserve Bank tables M2, M3, M5 and M12
 
@@ -316,7 +364,13 @@ The affordability indices are published by the Ministry of Housing and Urban Dev
 
 ### Child poverty (`data/child_poverty.json`)
 
-Download the two CSV files from Stats NZ's yearly "Child poverty statistics" release (national, and regional/ethnic group/disability), save them over `data/raw/child_poverty_national.csv` and `data/raw/child_poverty_regional.csv`, and run `python scripts/build_child_poverty.py`. The ethnic group and disability breakdowns are in the regional file but are not shown yet.
+**This is now automatic.** Each nightly run downloads the yearly "Child poverty statistics" release, picks the national and the
+regional / ethnic group / disability CSVs out of the zip by their columns rather than their names (the names carry the release year),
+and rebuilds `data/child_poverty.json` only if the figures changed. Stats NZ publishes once a year, around February, so almost every
+run finds nothing to do. A failure is logged and never fatal: the committed CSVs and the existing JSON stand.
+
+To do it by hand anyway, download the two CSV files from the release page, save them over `data/raw/child_poverty_national.csv` and
+`data/raw/child_poverty_regional.csv`, and run `python scripts/build_child_poverty.py`. The ethnic group and disability breakdowns are in the regional file but are not shown yet.
 
 ### Accessibility and ease of use
 

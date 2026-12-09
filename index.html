@@ -35,7 +35,7 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="index.html"><span class="logo" aria-hidden="true">NZ</span><span class="brand-name">NZ Vitals</span></a>
-      <span class="asof">As of <span id="asof">–</span></span>
+      <span class="asof">Newest figure <span id="asof">–</span> <span class="asof-sep">&middot;</span> refreshed <span id="updated-top">–</span></span>
       <nav class="nav" aria-label="Main">
         <a href="#key-indicators">Key indicators</a>
         <a href="#questions">Questions</a>
@@ -51,18 +51,13 @@
     <p id="status" class="status">Loading data…</p>
 
     <section id="key-indicators">
-      <h2 class="section-title">Key Indicators</h2>
+      <h2 class="section-title">Key indicators</h2>
       <p class="hint tilehint">Select any tile to see its full history, source and what it means.</p>
       <div id="tiles" class="tiles"></div>
     </section>
 
-    <section id="releases" hidden>
-      <h2 class="section-title">Coming Up</h2>
-      <div id="releases-body"></div>
-    </section>
-
     <section id="questions">
-      <h2 class="section-title">The NZ Economy in Four Questions</h2>
+      <h2 class="section-title">The NZ economy in four questions</h2>
       <div id="qgrid" class="qgrid"></div>
     </section>
 
@@ -76,15 +71,15 @@
       <h2 class="section-title">Regions</h2>
       <div class="seg" id="rtabs" role="group" aria-label="Regional data"></div>
       <div id="pane-economy" hidden>
-        <p class="hint">GDP per person, total GDP and business units for each region. Hover over a region on the map or in the list for the details, or click it for its full profile.</p>
+        <p class="hint">GDP per person, total GDP and business units for each region. Hover over (or tap) a region on the map or in the list for the details, or click it for its full profile.</p>
         <div id="economy-body"></div>
       </div>
       <div id="pane-earnings" hidden>
-        <p class="hint">Median earnings by region. Hover over a region on the map or in the list for the details, or click it for its full history.</p>
+        <p class="hint">Median earnings by region. Hover over (or tap) a region on the map or in the list for the details, or click it for its full history.</p>
         <div id="regions-body"></div>
       </div>
       <div id="pane-population" hidden>
-        <p class="hint">Population by region in the 2023 base year, and Stats NZ's projections to 2053. Hover over a region on the map or in the list for the details, or click it for its projections and earnings history.</p>
+        <p class="hint">Population by region in the 2023 base year, and Stats NZ's projections to 2053. Hover over (or tap) a region on the map or in the list for the details, or click it for its projections and earnings history.</p>
         <div id="population-body"></div>
       </div>
     </section>
@@ -92,7 +87,7 @@
     <section id="trends">
       <h2 class="section-title">Trends</h2>
       <div class="trend-bar">
-        <p class="hint">Hover over (or tap) a chart to see the values, or drag across it to measure the change between two dates. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>
+        <p class="hint">Hover over (or tap) the chart to see the values. On charts that show a level, you can also drag across to measure the change between two dates. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>
         <div class="seg" id="range" role="group" aria-label="Chart time range">
           <button type="button" data-y="1" aria-pressed="false">1Y</button>
           <button type="button" data-y="3" aria-pressed="false">3Y</button>
@@ -105,12 +100,17 @@
       <div id="grid"></div>
     </section>
 
+    <section id="releases" hidden>
+      <h2 class="section-title">Coming up</h2>
+      <div id="releases-body"></div>
+    </section>
+
     <noscript><p class="status">This dashboard needs JavaScript to draw its charts. Data sources: Stats NZ and the Reserve Bank of New Zealand.</p></noscript>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Data: Reserve Bank of New Zealand, Stats NZ and the OECD (via FRED). Last updated: <span id="updated">–</span>.</p>
+      <p>Data: Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. Site last refreshed: <span id="updated">–</span>.</p>
       <p><a href="about.html">About &amp; methodology</a> · <a href="briefing.html">Printable briefing</a></p>
     </div>
   </footer>

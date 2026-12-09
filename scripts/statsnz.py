@@ -44,6 +44,15 @@ DATASETS = {
     "retail": dict(
         pattern=r"/assets/[^\"']*Retail-trade-survey[^\"']*/Download-data/[^\"']*\.zip",
         exclude=(), members=(r"retail-trade-survey-.*\.csv$",), env="NZV_STATSNZ_RETAIL_FILE"),
+    "consents": dict(
+        pattern=r"/assets/[^\"']*Building-consents-issued[^\"']*/Download-data/[^\"']*\.zip",
+        exclude=(), members=(r"by region \(Quarterly\)\.csv$",), env="NZV_STATSNZ_CONSENTS_FILE"),
+    "migration": dict(
+        pattern=r"/assets/[^\"']*[Ii]nternational-migration[^\"']*/Download-data/[^\"']*age-and-sex[^\"']*\.csv",
+        exclude=(), members=None, env="NZV_STATSNZ_MIGRATION_FILE"),
+    "childpoverty": dict(
+        pattern=r"/assets/[^\"']*[Cc]hild-poverty-statistics[^\"']*/Download-data/[^\"']*\.zip",
+        exclude=(), members=None, env="NZV_STATSNZ_CHILDPOVERTY_FILE"),
     "cpi": dict(
         pattern=r"/assets/[^\"']*Consumers-price-index[^\"']*tradeables-and-non-tradeables\.csv",
         exclude=(), members=None, env="NZV_STATSNZ_CPI_FILE"),
@@ -56,6 +65,12 @@ REFS = {
     "gdp_roll_J": ("gdp", "SNEA.SG00RAC00B01J"),   # the basis of Stats NZ's "annual average % change" in GDP
     "gdp_roll_S": ("gdp", "SNEA.SG00RAC00B01S"),
     "gdp_roll_D": ("gdp", "SNEA.SG00RAC00B01D"),
+    # Expenditure on GDP, nominal, seasonally adjusted: the four spending shares. In the same release file as
+    # production GDP, so these cost no extra download.
+    "gdpe": ("gdp", "SNEQ.SG02NSC00B15"),          # GDP, expenditure measure
+    "spend_c": ("gdp", "SNEQ.SG02NSC30P30G"),      # private consumption (households and non-profits)
+    "spend_g": ("gdp", "SNEQ.SG02NSC30P30C"),      # general government consumption
+    "spend_i": ("gdp", "SNEQ.SG02NSC00P50"),       # gross capital formation (fixed assets plus inventories)
     "unemployment": ("labour", "HLFQ.S1F3S"),      # unemployment rate, SA, %
     "participation": ("labour", "HLFQ.S1E3S"),     # participation rate, SA, %
     "employed": ("labour", "HLFQ.S1A3S"),          # employed people, SA, 000s
@@ -64,6 +79,7 @@ REFS = {
     "lci": ("labour", "LCIQ.SD53Z9"),              # Labour Cost Index, all sectors, salary and wage rates, index
     "retail_value": ("retail", "RTTQ.SF91CS"),     # retail sales value, SA, $m   (ids as in the authors' R script)
     "retail_volume": ("retail", "RTTQ.SF91KS"),    # retail sales volume, SA, $m
+    "consents": ("consents", "BLDQ.SFTZ1100A1S"),   # new dwellings consented, NZ, number, seasonally adjusted
     "nontradables": ("cpi", "CPIQ.SE9NS6500"),     # CPI non-tradables, index
     "tradables": ("cpi", "CPIQ.SE9NS6000"),        # CPI tradables, index
 }
@@ -224,6 +240,102 @@ def change(name, lag, nd=2):
     """% change over `lag` quarters (1 = quarter on quarter, 4 = on a year earlier)."""
     p = points(name)
     return _pack([(p[i][0], (p[i][1] / p[i - lag][1] - 1) * 100) for i in range(lag, len(p))], nd)
+
+
+def share_of_gdp(name, nd=2):
+    """One spending aggregate as a % of expenditure GDP, quarter by quarter."""
+    gdp = {d: v for d, v in points("gdpe")}
+    out = [(d, v / gdp[d] * 100) for d, v in points(name) if gdp.get(d)]
+    if len(out) < 20:
+        raise ValueError(f"too few quarters for {name} as a share of GDP")
+    return _pack(out, nd)
+
+
+def net_exports_share(nd=2):
+    """Net exports as a % of expenditure GDP, as the residual once consumption, government and investment are
+    taken out. The release file carries exports and imports only split by type of good, not as totals, so this
+    also absorbs the statistical discrepancy - under a point of GDP."""
+    gdp = {d: v for d, v in points("gdpe")}
+    parts = [{d: v for d, v in points(n)} for n in ("spend_c", "spend_g", "spend_i")]
+    out = []
+    for d, g in sorted(gdp.items()):
+        if all(d in p for p in parts):
+            out.append((d, (g - sum(p[d] for p in parts)) / g * 100))
+    if len(out) < 20:
+        raise ValueError("too few quarters for net exports")
+    return _pack(out, nd)
+
+
+def child_poverty_files(dest_dir):
+    """Download the yearly child poverty release and write its two CSVs where build_child_poverty.py expects them.
+
+    Returns the paths written, or raises. The release is a zip holding a national file and a regional / ethnic
+    group / disability file; they are matched on their contents rather than their names, because the names carry
+    the release year and change each February."""
+    path = os.environ.get(DATASETS["childpoverty"]["env"])
+    tmp = None
+    if not path:
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "childpoverty.zip")
+        _get(resolve("childpoverty"), path)
+    if not zipfile.is_zipfile(path):
+        raise RuntimeError("the child poverty download is not a zip file")
+    written = {}
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            if not name.lower().endswith(".csv"):
+                continue
+            head = z.open(name).readline().decode("utf-8-sig", "replace")
+            cols = [c.strip() for c in head.split(",")]
+            # The regional file is the one split by demographic group; both share the other columns.
+            if "MsCode" not in cols or "EstCode" not in cols:
+                continue
+            kind = "regional" if "DemCode" in cols else "national"
+            if kind in written:
+                continue
+            out = Path(dest_dir) / f"child_poverty_{kind}.csv"
+            with z.open(name) as src, out.open("wb") as dst:
+                dst.write(src.read())
+            written[kind] = out
+    if set(written) != {"national", "regional"}:
+        raise RuntimeError(f"expected a national and a regional CSV, found {sorted(written)}")
+    return written
+
+
+def migration_annual(nd=0):
+    """Net migration over the latest 12 months, reported at each quarter end.
+
+    The release publishes estimated migration as detailed breakdowns rather than one headline series, so this
+    totals the all-ages, both-sexes net figure. Each month appears once per release vintage, revised as more
+    departures are confirmed, so only the newest vintage of each month is kept. A rolling year is used because
+    the monthly figures are strongly seasonal and the file carries no seasonally adjusted series; it is also the
+    basis Stats NZ uses in its own headlines. The most recent months are provisional and will be revised up."""
+    path = os.environ.get(DATASETS["migration"]["env"])
+    if not path:
+        url = resolve("migration")
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "migration.csv")
+        _get(url, path)
+    best = {}
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            if row.get("direction") != "Net" or row.get("sex") != "TOTAL" or row.get("age") != "TOTAL":
+                continue
+            val, ym, rel = row.get("estimate", ""), row.get("year_month", ""), row.get("month_of_release", "")
+            if not val or not re.fullmatch(r"\d{4}-\d{2}", ym):
+                continue
+            if ym not in best or rel > best[ym][0]:
+                best[ym] = (rel, float(val))
+    months = sorted(best)
+    if len(months) < 24:
+        raise RuntimeError("too few months of migration data")
+    out = []
+    for i in range(11, len(months)):
+        y, m = (int(x) for x in months[i].split("-"))
+        if m in (3, 6, 9, 12):
+            total = sum(best[months[j]][1] for j in range(i - 11, i + 1))
+            out.append((date(y, m, {3: 31, 6: 30, 9: 30, 12: 31}[m]), total))
+    return _pack(out, nd)
 
 
 def official_annual_average_growth(nd=1):

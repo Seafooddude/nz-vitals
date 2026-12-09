@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import urllib.parse
 import urllib.request
 from datetime import date, datetime
@@ -55,6 +56,15 @@ GDE_C = ["GDE.Q.EC1.NS"]                                         # private consu
 GDE_G = ["GDE.Q.EG13.NS"]                                        # government consumption
 GDE_I = ["GDE.Q.EI24.NS", "GDE.Q.EI25.NS", "GDE.Q.EI23.NS"]      # investment: residential, other fixed assets, inventories
 GDE_X, GDE_M = "GDE.Q.EX.NS", "GDE.Q.EM.NS"
+CORE_CPI_SERIES_ID = "CPI.Q.ZC43.iay"       # RBNZ sectoral factor model core inflation, y/y %
+FOOD_CPI_SERIES_ID = "CPI.Q.C01.iay"        # CPI food subgroup, y/y %
+EXPORTS_VOL_ID = "GDE.Q.EX.RS"              # real exports of goods and services, $m
+IMPORTS_VOL_ID = "GDE.Q.EM.RS"              # real imports of goods and services, $m
+GNE_ID = "GDE.Q.EY1.RS"                     # real gross national expenditure (domestic demand), $m
+QES_PRIVATE_ID = "QESS21.Q.E03S2.nay"       # QES average hourly earnings, private sector, y/y %
+QES_PUBLIC_ID = "QESS21.Q.E03S1.nay"        # QES average hourly earnings, public sector, y/y %
+POPULATION_ID = "POP.Q.P.na"                # resident population, end of quarter
+REAL_TWI_SERIES_ID = "EXRT.MR41.NZB17"      # real trade-weighted exchange rate index
 NONTRADABLES_SERIES_ID = "CPIN.Q.C.iay"       # non-tradable inflation, y/y %
 TRADABLES_SERIES_ID = "CPIT.Q.C.iay"          # tradable inflation, y/y %
 LCI_SERIES_ID = "LCI.Q.W1S0T0.iay"            # Labour Cost Index, y/y %
@@ -208,10 +218,15 @@ def _ind(id, name, unit, freq, source, url, lo, hi):
 INDICATORS = [
     _ind("gdp", "Real GDP growth (q/q)", "%", "Quarterly", STATS_GDP, STATS_GDP_URL, -15, 15),
     _ind("gdp_annual", "Real GDP growth (annual average)", "%", "Quarterly", STATS_GDP, STATS_GDP_URL, -15, 15),
+    _ind("gdp_per_capita", "Real GDP per person (annual)", "%", "Quarterly", "Stats NZ national accounts and population, via the Reserve Bank (table M12)", STATS_GDP_URL, -20, 25),
     _ind("wages", "Wage growth (annual)", "%", "Quarterly", "Stats NZ Labour Cost Index", STATS_LABOUR_URL, -2, 12),
     _ind("participation", "Labour force participation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 50, 80),
     _ind("employment", "Employment growth (annual)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, -10, 12),
     _ind("unemployment", "Unemployment rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 20),
+    _ind("wages_private", "Average hourly earnings (annual)", "%", "Quarterly", "Stats NZ Quarterly Employment Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", -5, 20),
+    _ind("exports_vol", "Export volumes (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -30, 30),
+    _ind("imports_vol", "Import volumes (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -30, 30),
+    _ind("gne", "Real domestic demand (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -25, 30),
     _ind("underutilisation", "Underutilisation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
     _ind("neet", "Young people not in work or study (NEET rate)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
     _ind("output_gap", "Output gap (% of potential)", "%", "Quarterly", AUTHORS_GAP_SRC, AUTHORS_URL, -15, 15),
@@ -219,6 +234,8 @@ INDICATORS = [
     _ind("cpi", "Annual CPI inflation", "%", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -15, 40),
     _ind("nontradables", "Non-tradables inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index", STATS_CPI_URL, -5, 15),
     _ind("tradables", "Tradables inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index", STATS_CPI_URL, -10, 20),
+    _ind("core_cpi", "Core inflation (sectoral factor model)", "%", "Quarterly", "Reserve Bank of New Zealand", "https://www.rbnz.govt.nz/statistics/m1", -2, 15),
+    _ind("food_cpi", "Food price inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index, via the Reserve Bank (table M1)", "https://www.rbnz.govt.nz/statistics/m1", -10, 30),
     _ind("houses", "House price growth (annual)", "%", "Quarterly", "BIS via FRED", "https://fred.stlouisfed.org/series/QNZN628BIS", -40, 70),
     _ind("consumer_conf", "Consumer confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("business_conf", "Business confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
@@ -226,12 +243,12 @@ INDICATORS = [
     _ind("gini", "Income inequality (Gini coefficient)", "Gini", "Annual", "OECD Income Distribution Database", "https://data-explorer.oecd.org/", 0.1, 0.7),
     _ind("retail_sales", "Retail sales (value)", "NZ$m", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", 1000, 100000),
     _ind("retail_volume", "Retail sales (volume)", "NZ$m", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", 1000, 100000),
-    _ind("spend_c", "Household spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", "https://www.stats.govt.nz/topics/gross-domestic-product", 30, 90),
-    _ind("spend_i", "Investment (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", "https://www.stats.govt.nz/topics/gross-domestic-product", 5, 50),
-    _ind("spend_g", "Government spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", "https://www.stats.govt.nz/topics/gross-domestic-product", 5, 40),
-    _ind("spend_nx", "Net exports (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", "https://www.stats.govt.nz/topics/gross-domestic-product", -20, 20),
+    _ind("spend_c", "Household spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 30, 90),
+    _ind("spend_i", "Investment (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 50),
+    _ind("spend_g", "Government spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 40),
+    _ind("spend_nx", "Net exports (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, -20, 20),
     _ind("consents_q", "Building consents for new homes (quarterly)", "units", "Quarterly", "Stats NZ Building Consents", "https://www.stats.govt.nz/topics/building-consents", 500, 40000),
-    _ind("migration", "Net migration (quarterly)", "people", "Quarterly", "Stats NZ International Migration", "https://www.stats.govt.nz/topics/migration", -60000, 100000),
+    _ind("migration", "Net migration (annual)", "people", "Quarterly", "Stats NZ International Migration", "https://www.stats.govt.nz/topics/migration", -60000, 150000),
     _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
     _ind("bond10", "10-year government bond yield", "%", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
     _ind("twi", "NZ dollar (TWI)", "index", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
@@ -344,6 +361,7 @@ def alt_ocr():
 ALT_LABELS = {
     "ocr": ("Bank for International Settlements (Reserve Bank download unavailable)", "https://data.bis.org/topics/CBPOL"),
     "bond10": ("OECD via FRED, monthly (Reserve Bank download unavailable)", "https://fred.stlouisfed.org/series/IRLTLT01NZM156N"),
+    "twi": ("BIS narrow effective exchange rate via FRED, monthly - a different basket from the Reserve Bank's TWI (Reserve Bank download unavailable)", "https://fred.stlouisfed.org/series/NNNZBIS"),
 }
 
 
@@ -446,9 +464,17 @@ def rbnz_share(num_ids, den_id, minus_ids=()):
     return out
 
 
+def alt_twi():
+    """BIS narrow nominal effective exchange rate for New Zealand, monthly, as a last resort for the TWI.
+
+    Not the same index: the BIS uses its own basket and weights, so the level and the moves differ from the
+    Reserve Bank's TWI. It is here only so the chart keeps moving if the Reserve Bank file goes stale, and the
+    source line says which one is being shown."""
+    return _fred_daily_or_monthly("NNNZBIS")
+
+
 def fetch_twi():
-    # No like-for-like backup exists (other trade-weighted indexes use a different currency basket).
-    return month_ends(rbnz_series(B1_URL, "NZV_B1_FILE", TWI_SERIES_ID, "twi"))
+    return month_ends(rbnz_series(B1_URL, "NZV_B1_FILE", TWI_SERIES_ID, "twi", alt_twi))
 
 
 def fetch_bond10():
@@ -692,6 +718,27 @@ def fetch_statsnz(ind_id):
     return parse_statsnz_series(text, cfg)
 
 
+def refresh_child_poverty():
+    """Pull the yearly child poverty release and rebuild data/child_poverty.json if anything changed.
+
+    Stats NZ publishes this once a year, around February, so most runs find the same figures and do nothing.
+    Never fatal: on any failure the committed CSVs and the existing child_poverty.json stand."""
+    import build_child_poverty
+    with tempfile.TemporaryDirectory() as tmp:
+        got = statsnz.child_poverty_files(tmp)
+        changed = False
+        for kind, src in got.items():
+            dst = RAW_DIR / f"child_poverty_{kind}.csv"
+            new = Path(src).read_bytes()
+            if not dst.exists() or dst.read_bytes() != new:
+                dst.write_bytes(new)
+                changed = True
+    if changed:
+        build_child_poverty.main()
+        print("NOTE: child poverty figures refreshed from Stats NZ.", file=sys.stderr)
+    return changed
+
+
 def _authors_csv(name):
     path = RAW_DIR / name
     if not path.exists():
@@ -742,6 +789,29 @@ def fetch_output_gap():
     return out
 
 
+def _compare(ind_id, name, maker):
+    """Attach a second line to an indicator's chart, if its source can be read. Never fatal."""
+    try:
+        pts = maker()
+        if pts:
+            EXTRAS.setdefault(ind_id, {})["compare"] = {"name": name, "series": pts}
+    except Exception as exc:
+        print(f"NOTE: no comparison line for {ind_id} ({exc}).", file=sys.stderr)
+
+
+def fetch_wages_private():
+    """Average hourly earnings in the private sector, with the public sector as a second line. This is what people
+    are actually paid, as opposed to the Labour Cost Index, which holds the job and its quality fixed."""
+    _compare("wages_private", "Public sector", lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", QES_PUBLIC_ID))
+    return rbnz_quarterly(M9_URL, "NZV_M9_FILE", QES_PRIVATE_ID)
+
+
+def fetch_twi_with_real():
+    """The nominal trade-weighted index, with the real (inflation-adjusted) one as a second line."""
+    _compare("twi", "Real TWI", lambda: month_ends(rbnz_points(B1_URL, "NZV_B1_FILE", REAL_TWI_SERIES_ID)))
+    return fetch_twi()
+
+
 def fetch_potential_growth():
     """The authors' potential GDP growth, annual average % change, complete calendar years (data/raw/nz_potential_growth_web.csv)."""
     out = []
@@ -751,6 +821,30 @@ def fetch_potential_growth():
             y = int(row["year"])
             out.append({"date": f"{y}-12-31", "label": str(y), "value": round(float(v), 2)})
     return out
+
+
+def yoy(points, lag=4, nd=2):
+    """Annual % change of a quarterly level series held as stored points."""
+    return [{"date": points[i]["date"], "label": points[i]["label"],
+             "value": round((points[i]["value"] / points[i - lag]["value"] - 1) * 100, nd)}
+            for i in range(lag, len(points)) if points[i - lag]["value"]]
+
+
+def fetch_gdp_per_capita():
+    """Real GDP per person, annual % change. New Zealand's per-capita recession of 2023-25 is invisible on the
+    headline GDP chart, because population growth carried the total while output per person fell.
+
+    Production GDP (Stats NZ, chain volume, seasonally adjusted) over the resident population from the Reserve
+    Bank's table M12. The population series is an end-of-quarter stock and is not seasonally adjusted, while
+    Stats NZ's own per-capita measure uses a quarterly average, so growth rates differ slightly from theirs."""
+    pop = {p["date"]: p["value"] for p in rbnz_quarterly(M12_URL, "NZV_M12_FILE", POPULATION_ID)}
+    out = []
+    for p in statsnz.level("gdp", 2):
+        if pop.get(p["date"]):
+            out.append({"date": p["date"], "label": p["label"], "value": p["value"] / pop[p["date"]] * 1e6})
+    if len(out) < 20:
+        raise ValueError("too few quarters where GDP and population overlap")
+    return yoy(out)
 
 
 def _newest(*makers):
@@ -771,6 +865,13 @@ def _newest(*makers):
 
 
 FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_growth,
+            "core_cpi": lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", CORE_CPI_SERIES_ID),
+            "food_cpi": lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", FOOD_CPI_SERIES_ID),
+            "gdp_per_capita": fetch_gdp_per_capita,
+            "exports_vol": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", EXPORTS_VOL_ID)),
+            "imports_vol": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", IMPORTS_VOL_ID)),
+            "gne": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", GNE_ID)),
+            "wages_private": fetch_wages_private,
             "wages": lambda: _newest(lambda: statsnz.change("lci", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID)),
             "nontradables": lambda: _newest(lambda: statsnz.change("nontradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID)),
             "tradables": lambda: _newest(lambda: statsnz.change("tradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", TRADABLES_SERIES_ID)),
@@ -778,19 +879,24 @@ FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_
             "underutilisation": lambda: statsnz.level("underutilisation", 1),
             "neet": lambda: statsnz.level("neet", 1),
             "gini": fetch_gini,
+            # The spending shares come from the same Stats NZ GDP file the job already downloads, so they no
+            # longer depend on someone refreshing the Reserve Bank's M5 spreadsheet. M5 stays as the fallback.
+            "spend_c": lambda: _newest(lambda: statsnz.share_of_gdp("spend_c"), lambda: rbnz_share(GDE_C, GDE_GDP)),
+            "spend_g": lambda: _newest(lambda: statsnz.share_of_gdp("spend_g"), lambda: rbnz_share(GDE_G, GDE_GDP)),
+            "spend_i": lambda: _newest(lambda: statsnz.share_of_gdp("spend_i"), lambda: rbnz_share(GDE_I, GDE_GDP)),
+            "spend_nx": lambda: _newest(statsnz.net_exports_share, lambda: rbnz_share([GDE_X], GDE_GDP, [GDE_M])),
             "retail_sales": lambda: _newest(lambda: statsnz.level("retail_value", 0), lambda: rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VALUE_ID)),
             "retail_volume": lambda: _newest(lambda: statsnz.level("retail_volume", 0), lambda: rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VOLUME_ID)),
-            "consents_q": lambda: rbnz_quarterly(M3_URL, "NZV_M3_FILE", CONSENTS_ID),
-            "migration": lambda: rbnz_quarterly(M12_URL, "NZV_M12_FILE", NET_MIGRATION_ID),
-            "spend_c": lambda: rbnz_share(GDE_C, GDE_GDP),
-            "spend_i": lambda: rbnz_share(GDE_I, GDE_GDP),
-            "spend_g": lambda: rbnz_share(GDE_G, GDE_GDP),
-            "spend_nx": lambda: rbnz_share([GDE_X], GDE_GDP, [GDE_M]),
+            # Both now come straight from Stats NZ. Consents keeps the Reserve Bank copy as a fallback; migration
+            # cannot, because the Stats NZ measure is a rolling year and the Reserve Bank's is a seasonally
+            # adjusted quarter, so they are not interchangeable.
+            "consents_q": lambda: _newest(lambda: statsnz.level("consents", 0), lambda: rbnz_quarterly(M3_URL, "NZV_M3_FILE", CONSENTS_ID)),
+            "migration": statsnz.migration_annual,
             "participation": lambda: _newest(lambda: statsnz.level("participation", 1), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", PARTICIPATION_SERIES_ID)),
             "employment": lambda: _newest(lambda: statsnz.change("employed", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", EMPLOYED_YY_SERIES_ID)),
             "cpi": fetch_cpi, "houses": fetch_houses, "current_account": fetch_current_account, "consumer_conf": fetch_consumer_conf, "business_conf": fetch_business_conf, "gdp": fetch_gdp, "unemployment": fetch_unemployment,
             "ocr": fetch_ocr,
-            "twi": fetch_twi, "bond10": fetch_bond10}
+            "twi": fetch_twi_with_real, "bond10": fetch_bond10}
 
 
 # ---- Earnings by region: Stats NZ Aotearoa Data Explorer (dataflow INC_INC_001) ----
@@ -1062,6 +1168,13 @@ def main():
     if population:
         result["population"] = population
     DATA_FILE.write_text(json.dumps(result, indent=2) + "\n")
+
+    # The yearly child poverty release. Checked every run because it costs one small download, and missing it
+    # would leave the figures a year out of date.
+    try:
+        refresh_child_poverty()
+    except Exception as exc:
+        print(f"WARNING: child poverty refresh skipped ({exc}).", file=sys.stderr)
 
     # Real HTML for each indicator, so the figures and explanations are in the source for crawlers and for
     # anyone without JavaScript. Never fatal: a failure here must not cost us the data update.

@@ -60,12 +60,12 @@
   "Consents lead construction by a year or more, so they are an early signal of housing supply and of the building industry's workload."
  ],
  "migration": [
-  "Estimated net migration each quarter (arrivals minus departures, counting people by how long they actually stay or are away), seasonally adjusted, from Stats NZ. The latest quarters are provisional: Stats NZ revises them as it learns how long people actually stay or are away, so recent figures can change, sometimes by a few thousand, and the trend is more reliable than any one quarter.",
-  "Migration is the biggest swing factor in population growth, and so in housing demand, the labour market and spending."
+  "Net migration over the latest 12 months, reported at each quarter end: long-term arrivals minus long-term departures, from Stats NZ's estimated migration figures. A rolling year is used because the monthly figures are strongly seasonal, and it is the basis Stats NZ uses in its own headlines.",
+  "Migration drives population growth, and through it demand for housing, infrastructure and workers. The most recent months are provisional: Stats NZ estimates whether an arrival or departure is long-term from travel patterns over the following year, so recent figures are revised, usually upwards."
  ],
  "gini": [
   "The Gini coefficient measures how evenly household disposable income (after tax and transfers, adjusted for household size) is spread. It runs from 0, where everyone has the same income, to 1, where one household has everything.",
-  "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition (from 2012), so it is not directly comparable with older published figures."
+  "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition, and the series here starts in 2010 because earlier published figures were on a different basis."
  ],
  "participation": [
   "The share of the working-age population that is either employed or actively looking for work, seasonally adjusted, from the Household Labour Force Survey.",
@@ -114,5 +114,33 @@
  "twi": [
   "The trade-weighted index measures the NZ dollar against a basket of 17 currencies, weighted by trade with each country.",
   "It gives a fuller picture than any single exchange rate, because it reflects the partners New Zealand actually trades with."
+ ],
+ "core_cpi": [
+  "The Reserve Bank's sectoral factor model estimate of core inflation: the common movement across the CPI basket, with one-off price changes filtered out. Quarterly, annual % change, from the Reserve Bank's table M1.",
+  "Headline CPI bounces around on petrol and food. Core inflation is what the Monetary Policy Committee watches when deciding the OCR, because it is a better guide to where inflation is heading."
+ ],
+ "food_cpi": [
+  "Annual inflation in the food group of the Consumers Price Index, from Stats NZ via the Reserve Bank's table M1.",
+  "Food is roughly a fifth of household spending and moves faster than the rest of the basket, so it drives how inflation feels even when the headline rate is steady. It weighs most on lower-income households."
+ ],
+ "gdp_per_capita": [
+  "Real GDP divided by the resident population, as an annual % change. Production GDP from Stats NZ over the end-of-quarter population from the Reserve Bank's table M12.",
+  "A growing population can lift total output even while each person produces less. Through 2023 to 2025 New Zealand had exactly that: the headline economy grew in some quarters while output per person fell. Stats NZ's own per-capita series uses an average rather than end-of-quarter population, so its growth rates differ slightly."
+ ],
+ "wages_private": [
+  "Annual growth in average hourly earnings from Stats NZ's Quarterly Employment Survey, private sector, with the public sector shown as a second line. From the Reserve Bank's table M9.",
+  "This is what people are actually paid, so it moves when the mix of jobs changes as well as when pay rates do. The labour cost index shown alongside it holds the quantity and quality of labour input fixed, so the two answer different questions and can diverge."
+ ],
+ "exports_vol": [
+  "Annual change in the volume of exports of goods and services, adjusted for prices. From the national accounts, via the Reserve Bank's table M5.",
+  "The net exports share of GDP can move because exports rose or because imports fell, which mean very different things. Showing the two volumes separately tells you which happened."
+ ],
+ "imports_vol": [
+  "Annual change in the volume of imports of goods and services, adjusted for prices. From the national accounts, via the Reserve Bank's table M5.",
+  "Imports rise when domestic demand is strong and fall when households and firms pull back, so import volumes are a useful read on demand as well as on trade."
+ ],
+ "gne": [
+  "Annual growth in real gross national expenditure: consumption and investment by households, firms and government, before trade with the rest of the world. From the national accounts, via the Reserve Bank's table M5.",
+  "Domestic demand is the part of the economy monetary policy acts on most directly, and it can move quite differently from GDP when exports or imports swing."
  ]
 }

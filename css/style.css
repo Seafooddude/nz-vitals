@@ -18,7 +18,10 @@ body {
   margin: 0;
   background: var(--white);
   color: var(--black);
-  font-family: Helvetica, "Helvetica Neue", "Nimbus Sans", Arial, sans-serif;
+  /* The platform's own interface face first. Asking for Helvetica first fell through to Nimbus Sans on Linux and
+     Android, which renders poorly at small sizes; this reaches San Francisco, Segoe UI and Roboto instead.
+     The content security policy forbids external resources, so a web font is not an option. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
   line-height: 1.5;
 }
 
@@ -63,7 +66,10 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .tag { display: inline-block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--grey); color: var(--grey); padding: 1px 6px; border-radius: 3px; margin-left: 8px; vertical-align: middle; font-weight: 400; }
 
 /* Key indicator tiles */
-.tiles { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; background: var(--white); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+/* Flex rather than grid, so whatever is on the last row stretches to fill it. With a fixed column count any
+   tile total that did not divide exactly left a visible hole inside the bordered block. */
+.tiles { display: flex; flex-wrap: wrap; background: var(--white); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.tiles > * { flex: 1 1 16%; min-width: 150px; }
 /* Hairlines are drawn per tile (not as a grey gap), so a short last row stays white */
 .tile { display: flex; flex-direction: column; min-height: 140px; background: var(--white); padding: 14px 16px; box-shadow: inset 1px 1px 0 var(--line); margin: -1px 0 0 -1px; } /* each tile draws its own top/left line; the outer edge is clipped */
 .label { display: inline-block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); border-bottom: 1px dotted var(--grey); cursor: help; }
@@ -190,12 +196,15 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .rtrack { position: relative; height: 18px; background: #f0f0f0; border-radius: 3px; }
 .rbar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 3px; }
 .rnat { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--black); }
+/* Key for the bars: what the track's full width means, and what the dashed marker is. */
+.rscale { margin: 0 0 8px; font-size: 0.85rem; color: var(--grey); }
+.rnatkey { display: inline-block; width: 0; height: 11px; vertical-align: -2px; border-left: 2px dashed var(--black); margin: 0 5px 0 2px; }
 .rval { font-weight: 700; text-align: right; font-size: 0.9rem; white-space: nowrap; }
 .rtip { display: none; position: absolute; left: 280px; bottom: calc(100% - 2px); background: var(--black); color: var(--white); font-size: 0.8rem; line-height: 1.35; padding: 6px 10px; border-radius: 5px; z-index: 3; white-space: nowrap; cursor: pointer; }
 .rtip span, .rtip strong { display: block; }
 .rtip span { opacity: 0.75; }
 .rrow:hover .rtip, .rrow:focus-within .rtip { display: block; }
-.rnote { font-size: 0.8rem; color: var(--grey); margin: 14px 0 0; max-width: 760px; }
+.rnote { font-size: 0.8rem; color: var(--grey); margin: 0 0 6px; max-width: 760px; }
 @media (max-width: 760px) {
   .rwrap.withmap { grid-template-columns: 1fr; }
   .rmap { max-width: 240px; margin: 0 auto 8px; }
@@ -217,15 +226,15 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 
 /* Narrower screens: 4 tiles per row (3 rows), then 2 per row (6 rows), so the 12 tiles always fill every row */
 @media (max-width: 1100px) {
-  .tiles { grid-template-columns: repeat(4, 1fr); }
+  .tiles > * { flex-basis: 24%; }
 }
 @media (max-width: 700px) {
-  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .tiles > * { flex-basis: 48%; }
 }
 
 /* Phones */
 @media (max-width: 600px) {
-  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .tiles > * { flex-basis: 48%; }
   .wrap { padding: 0 16px; }
   html { scroll-padding-top: 64px; }
   /* Compact header: logo + name on the left, "As of" date and a hamburger button on the right.
@@ -240,7 +249,12 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
   .nav { order: 4; flex: 0 0 100%; margin: 0; gap: 2px 14px; }
   .nav a { padding: 8px 0; }
   .js-menu .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 4px 16px 8px; background: var(--white); border-bottom: 1px solid var(--line); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08); }
-  .js-menu.menu-open .nav { display: flex; }
+  /* A dimmed backdrop below the open menu. Without one the panel ended mid-page with the content behind it
+     fully legible, which read as a dropdown colliding with the page rather than a menu.
+     The spread shadow is offset downwards by its own spread, so it dims everything below the panel without
+     dimming the header above it, and needs no stacking-context juggling inside the sticky top bar. */
+  .js-menu.menu-open .nav { display: flex; box-shadow: 0 100vh 0 100vh rgba(0, 0, 0, 0.38); }
+  .menu-btn { width: 44px; height: 44px; }
   .js-menu .nav a { padding: 13px 0; font-size: 1rem; border-bottom: 1px solid #efefef; }
   .js-menu .nav a:last-child { border-bottom: 0; }
   .section-title { margin-top: 32px; }
@@ -253,8 +267,9 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 a.tile { display: block; color: inherit; text-decoration: none; }
 a.tile:hover { background: #f4f8fc; }
 a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
-.card h2 a { color: inherit; text-decoration: none; }
-.card h2 a:hover { color: var(--blue); text-decoration: underline; }
+/* Chart titles are links. They used to be plain black headings, giving no sign that 48 of them were clickable. */
+.card h2 a, .card h3 a { color: inherit; text-decoration: underline; text-decoration-color: rgba(17, 17, 17, 0.25); text-underline-offset: 3px; }
+.card h2 a:hover, .card h2 a:focus, .card h3 a:hover, .card h3 a:focus { color: var(--blue); text-decoration-color: currentColor; }
 
 .detail { padding-bottom: 32px; }
 .crumb { margin: 20px 0 0; font-size: 0.9rem; }
@@ -362,10 +377,11 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 @media (max-width: 600px) { .rel { grid-template-columns: 1fr; padding: 10px 14px; } }
 @media print { .rels { border-color: #999; } .rel { break-inside: avoid; } }
 
-/* Trends category tabs (replaces the old row of jump links) */
-.jumpseg { display: flex; flex-wrap: wrap; width: 100%; gap: 1px; background: var(--black); margin-bottom: 14px; }
-.jumpseg button { flex: 1 1 auto; text-align: center; }
-.jumpseg button + button { border-left: 0; }
+/* Trends category tabs (replaces the old row of jump links).
+   Tabs size to their own labels and wrap. They used to stretch to fill each row, so whichever two or three
+   landed on the last row became several times wider than the rest and the bar looked broken. */
+.jumpseg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.jumpseg button { flex: 0 1 auto; text-align: center; border: 1px solid var(--black); border-radius: 6px; }
 #rtabs { margin-bottom: 14px; }
 [hidden] { display: none !important; }
 
@@ -386,9 +402,13 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 
 /* ---- Easier to use: bigger touch targets, find box, back to top ---- */
 @media (pointer: coarse), (max-width: 600px) {
-  .seg button, .btn, .jumpseg button { min-height: 44px; }
-  .crumb a, .pager a, .site-footer a, .source a, .qlink { display: inline-block; padding: 10px 0; }
+  .seg button, .btn, .jumpseg button { min-height: 44px; min-width: 44px; }
+  .crumb a, .pager a, .site-footer a, .source a, .qlink { display: inline-block; padding: 11px 0; min-height: 44px; }
   .nav a { min-height: 44px; }
+  /* The region list and the chart links are the things most often tapped on a phone, and both were
+     well under the 44px that a finger can reliably hit. */
+  .rlist a, .ctitle a, .csrc a, .brand { display: inline-flex; align-items: center; min-height: 44px; }
+  .totop { width: 52px; height: 52px; }
 }
 .finder { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
 .finder label { font-weight: 700; font-size: 0.9rem; }
@@ -443,3 +463,12 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .chart .sel { fill: var(--blue); fill-opacity: 0.12; stroke: var(--blue); stroke-opacity: 0.5; }
 .chart { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .chart:focus:not(:focus-visible) { outline: none; }
+
+/* Chevron at the edge of a capped axis, where the series runs past the bottom (or top) of the chart. */
+.chart .offmk { fill: none; stroke: #c8102e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A lone card at the end of a two-column grid used to leave a half-width hole; it now runs the full width. */
+#grid > *:last-child:nth-child(odd), .minigrid > *:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* While a search filters the charts, the group tabs no longer describe what is on screen. */
+.jumpseg.filtering { opacity: 0.55; }

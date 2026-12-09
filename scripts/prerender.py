@@ -29,6 +29,13 @@ NOTES_FILE = ROOT / "data" / "notes.json"
 SLUGS = {
     "gdp": "real-gdp-growth",
     "gdp_annual": "annual-gdp-growth",
+    "gdp_per_capita": "real-gdp-per-person",
+    "core_cpi": "core-inflation",
+    "food_cpi": "food-price-inflation",
+    "wages_private": "average-hourly-earnings",
+    "exports_vol": "export-volumes",
+    "imports_vol": "import-volumes",
+    "gne": "real-domestic-demand",
     "output_gap": "output-gap",
     "potential_growth": "potential-gdp-growth",
     "unemployment": "unemployment-rate",
@@ -81,10 +88,15 @@ def slug_for(ind_id):
     return s
 
 
-def fmt(v, unit):
+# Rates are shown to one decimal, except the two quoted in basis points. Must match dpOf() in js/app.js, or the
+# pre-rendered table and the table JavaScript replaces it with disagree about the same number.
+DP = {"ocr": 2, "bond10": 2}
+
+
+def fmt(v, unit, ind_id=None):
     """The same wording the page itself uses, so the pre-rendered text matches what a reader sees."""
     if unit == "%":
-        return f"{round(v, 2):g}%"
+        return f"{v:.{DP.get(ind_id, 1)}f}%"
     if unit == "NZ$bn":
         return f"NZ${v:,.2f}bn"
     if unit == "NZ$m":
@@ -98,20 +110,32 @@ def fmt(v, unit):
     return f"{round(v, 2):g}"
 
 
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def nice_date(iso):
+    """2026-11-02 -> 2 Nov 2026, the format used everywhere else on the site."""
+    try:
+        d = date.fromisoformat(iso[:10])
+        return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+    except ValueError:
+        return iso
+
+
 def period(point):
-    return point.get("label") or point.get("date", "")
+    return point.get("label") or nice_date(point.get("date", ""))
 
 
 def describe(ind, notes):
     """One sentence of what the latest reading is, used as the meta description and the page's opening line."""
     s = ind["series"]
     last = s[-1]
-    text = f"{ind['name']} was {fmt(last['value'], ind['unit'])} in {period(last)}."
+    text = f"{ind['name']} was {fmt(last['value'], ind['unit'], ind['id'])} in {period(last)}."
     if len(s) > 1:
         prev = s[-2]
         d = last["value"] - prev["value"]
         way = "up from" if d > 0 else "down from" if d < 0 else "unchanged from"
-        text += f" That is {way} {fmt(prev['value'], ind['unit'])} in {period(prev)}."
+        text += f" That is {way} {fmt(prev['value'], ind['unit'], ind['id'])} in {period(prev)}."
     return text
 
 
@@ -144,7 +168,7 @@ def table(ind, rows=12):
     out = ['<table class="dtable"><caption>Recent readings</caption><thead><tr><th scope="col">Period</th>'
            f'<th scope="col">{E(ind["name"])}</th></tr></thead><tbody>']
     for p in reversed(ind["series"][-rows:]):
-        out.append(f'<tr><td>{E(period(p))}</td><td>{E(fmt(p["value"], ind["unit"]))}</td></tr>')
+        out.append(f'<tr><td>{E(period(p))}</td><td>{E(fmt(p["value"], ind["unit"], ind["id"]))}</td></tr>')
     out.append("</tbody></table>")
     return "".join(out)
 
@@ -212,6 +236,7 @@ PAGE = """<!DOCTYPE html>
     </div>
   </footer>
 
+  <script src="js/menu.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
@@ -274,10 +299,15 @@ REGION_PAGE = """<!DOCTYPE html>
     </div>
   </footer>
 
+  <script src="js/menu.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
 """
+
+
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def region_slug(name):
@@ -304,11 +334,12 @@ def build_regions(site, updated, verbose=True):
         pc, pc_nat = r["gdpPerCapita"][k], nat["gdpPerCapita"][k]
         gap = (pc / pc_nat - 1) * 100
         rank = 1 + sum(1 for o in prof["regions"].values() if o["gdpPerCapita"][k] > pc)
-        summary = (f"{name}'s GDP per person was ${round(pc):,} in the {prof['gdpPeriod']}, "
+        summary = (f"{name}'s nominal GDP per person was ${round(pc):,} in the {prof['gdpPeriod']}, "
                    f"{abs(gap):.1f}% {'above' if gap >= 0 else 'below'} the New Zealand figure of ${round(pc_nat):,}. "
-                   f"That ranks it {rank} of {len(prof['regions'])} regions. These are nominal figures, in current prices.")
+                   f"That ranks it {ordinal(rank)} of {len(prof['regions'])} regions. "
+                   f"These are nominal figures in current prices, not real GDP, so they are not adjusted for inflation.")
         rows = [("GDP per person (nominal)", f"${round(pc):,}"),
-                ("Total GDP (nominal)", f"${round(r['gdp'][k]):,} million"),
+                ("Total GDP (nominal)", f"${r['gdp'][k] / 1000:,.1f} billion" if r["gdp"][k] >= 1000 else f"${round(r['gdp'][k]):,} million"),
                 ("Business units", f"{round(r['businesses'][-1]):,}")]
         e = earn.get(name)
         if e and e.get("median_hourly"):
@@ -325,7 +356,7 @@ def build_regions(site, updated, verbose=True):
             description=E(summary[:300], quote=True),
             region=E(name), url=E(site + slug + ".html"), site=E(site),
             summary=E(summary), stats=stats,
-            src=E(prof.get("source", "")), src_url=E(prof.get("url", "")), updated=E(updated)))
+            src=E(prof.get("source", "")), src_url=E(prof.get("url", "")), updated=E(nice_date(updated))))
 
     if verbose:
         print(f"Pre-rendered {len(slugs)} region pages.")
@@ -360,7 +391,7 @@ def build(verbose=True):
             table=table(ind),
             src=E(ind.get("source", "")),
             src_url=E(ind.get("url", "")),
-            updated=E(data.get("updated", date.today().isoformat())),
+            updated=E(nice_date(data.get("updated", date.today().isoformat()))),
         )
         (ROOT / (slug + ".html")).write_text(page)
         written.append(slug)

@@ -12,67 +12,81 @@
 
   // Display settings per indicator. Add an entry here when you add an indicator.
   var CFG = {
-    cpi: { growth: true, label: "CPI inflation", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+    cpi: { growth: true, label: "CPI inflation", suffix: "y/y", change: "year", changeNote: "vs a year ago",
            band: [1, 3], ref: 2, refLabel: "RBNZ target 1–3%",
            tip: "Annual change in the Consumers Price Index, the main measure of inflation in New Zealand." },
-    unemployment: { label: "Unemployment", change: "prev", changeNote: "vs prev. qtr",
+    unemployment: { label: "Unemployment", change: "year", changeNote: "vs a year ago",
            tip: "Share of the labour force without a job and actively looking for one." },
-    ocr: { label: "Official Cash Rate", change: "ytd", changeNote: "YTD", step: true,
+    ocr: { label: "Official Cash Rate", dp: 2, bp: true, change: "year", changeNote: "vs a year ago", step: true,
            tip: "The Reserve Bank's policy interest rate. It sets the tone for mortgage and savings rates." },
-    gdp: { label: "Real GDP", suffix: "q/q", change: "prev", changeNote: "vs prev. qtr", growth: true,
+    gdp: { label: "Real GDP", suffix: "q/q", change: "year", changeNote: "vs a year ago", growth: true,
            tip: "Quarterly growth in production GDP, Stats NZ's official measure: the volume of goods and services produced in New Zealand, adjusted for inflation and seasonal patterns." },
-    gdp_annual: { label: "Real GDP (annual average)", suffix: "annual avg", change: "prev", changeNote: "vs prev. qtr", growth: true,
+    gdp_annual: { label: "Real GDP (annual average)", suffix: "annual avg", change: "year", changeNote: "vs a year ago", growth: true,
            tip: "Growth in production GDP over the latest four quarters compared with the four quarters before. This is the annual-average growth rate Stats NZ reports." },
     // The authors' two charts keep their own palette and line weights, so they read the same here as in the R originals.
-    output_gap: { label: "Output gap", suffix: "% of potential", change: "prev", changeNote: "vs prev. qtr", ref: 0, refLabel: "Output at potential",
+    output_gap: { label: "Output gap", change: "year", changeNote: "vs a year ago", ref: 0, refLabel: "Output at potential",
            palette: "authors", legend: "Unemployment-augmented output gap", legendB: "GDP only output gap", clip: [-4, 4],
            tip: "How far GDP is above (positive) or below (negative) its estimated potential, as a % of potential. The authors' estimate, blended with an unemployment-based measure at the recent end." },
-    potential_growth: { label: "Potential growth", suffix: "annual avg", change: "prev", changeNote: "vs prev. year", growth: true, bars: true, palette: "authors",
+    potential_growth: { label: "Potential growth", suffix: "annual avg", change: "year", changeNote: "vs a year ago", growth: true, bars: true, palette: "authors",
            tip: "Estimated annual-average growth in the economy's capacity to produce, for complete calendar years. The authors' estimate (Beveridge-Nelson decomposition of GDP)." },
-    underutilisation: { label: "Underutilisation", change: "prev", changeNote: "vs prev. qtr",
+    underutilisation: { label: "Underutilisation", change: "year", changeNote: "vs a year ago",
            tip: "The share of the extended labour force that is unemployed, underemployed or available to work but not looking. It is a broader measure of spare labour capacity than unemployment." },
-    neet: { label: "Young people not in work or study", change: "prev", changeNote: "vs prev. qtr",
+    neet: { label: "Young people not in work or study", change: "year", changeNote: "vs a year ago",
            tip: "The share of 15 to 24 year olds not in employment, education or training (the NEET rate), from the Household Labour Force Survey." },
-    tradables: { label: "Tradables", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr", growth: true,
+    core_cpi: { label: "Core inflation", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true, band: [1, 3], bandLabel: "Reserve Bank target 1–3%",
+           tip: "The Reserve Bank's sectoral factor model estimate of underlying inflation: the common trend across the CPI basket, stripped of one-off price moves. It is the core measure the Monetary Policy Committee follows." },
+    food_cpi: { label: "Food prices", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
+           tip: "Annual inflation in the CPI food group. Food is about a fifth of household spending and moves faster than the rest of the basket, so it shapes how inflation feels." },
+    gdp_per_capita: { label: "Real GDP per person", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
+           tip: "Annual growth in real GDP divided by the resident population. Total output can keep rising on population growth alone while output per person falls." },
+    wages_private: { label: "Average hourly earnings", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true, legend: "Private sector",
+           tip: "Annual growth in average hourly earnings from the Quarterly Employment Survey: what people are actually paid, including changes in the mix of jobs. The labour cost index shown alongside it instead holds the quantity and quality of labour input fixed." },
+    exports_vol: { label: "Export volumes", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
+           tip: "Annual change in the volume of goods and services exported, adjusted for prices." },
+    imports_vol: { label: "Import volumes", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
+           tip: "Annual change in the volume of goods and services imported, adjusted for prices." },
+    gne: { label: "Real domestic demand", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
+           tip: "Annual growth in real gross national expenditure: everything spent in New Zealand on consumption and investment, before trade with the rest of the world." },
+    tradables: { label: "Tradables", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
            tip: "Annual inflation in goods and services that are traded internationally (petrol, cars, appliances, imported food). It follows the NZ dollar and world prices more than domestic demand." },
-    retail_sales: { label: "Retail sales (value)", change: "prev", changeNote: "vs prev. qtr",
+    retail_sales: { label: "Retail sales (value)", change: "year", changeNote: "vs a year ago",
            tip: "What households spent in shops each quarter, in dollars, seasonally adjusted. It includes price rises." },
-    retail_volume: { label: "Retail sales (volume)", change: "prev", changeNote: "vs prev. qtr",
+    retail_volume: { label: "Retail sales (volume)", change: "year", changeNote: "vs a year ago",
            tip: "The quantity bought in shops each quarter after removing price changes, seasonally adjusted." },
-    spend_c: { label: "Household spending", change: "prev", changeNote: "vs prev. qtr",
+    spend_c: { label: "Household spending", change: "year", changeNote: "vs a year ago",
            tip: "What households spend, as a share of GDP. It is the largest part of the economy." },
-    spend_i: { label: "Investment", change: "prev", changeNote: "vs prev. qtr",
+    spend_i: { label: "Investment", change: "year", changeNote: "vs a year ago",
            tip: "Spending on housing, buildings, machinery and stock, as a share of GDP." },
-    spend_g: { label: "Government spending", change: "prev", changeNote: "vs prev. qtr",
+    spend_g: { label: "Government spending", change: "year", changeNote: "vs a year ago",
            tip: "Government's own spending on goods and services (not transfers like benefits), as a share of GDP." },
-    spend_nx: { label: "Net exports", change: "prev", changeNote: "vs prev. qtr",
+    spend_nx: { label: "Net exports", change: "year", changeNote: "vs a year ago",
            tip: "Exports minus imports, as a share of GDP. Negative means New Zealand bought more from the world than it sold." },
-    consents_q: { label: "Building consents", change: "prev", changeNote: "vs prev. qtr",
+    consents_q: { label: "Building consents", suffix: "dwellings, qtr", change: "year", changeNote: "vs a year ago",
            tip: "Consents issued for new homes each quarter, seasonally adjusted. An early signal of home building." },
-    migration: { label: "Net migration", change: "prev", changeNote: "vs prev. qtr",
-           tip: "Arrivals minus departures of people who stay or leave for the long term, per quarter, seasonally adjusted." },
-    gini: { label: "Income inequality", change: "prev", changeNote: "vs prev. year",
+    migration: { label: "Net migration", suffix: "people, year", change: "year", changeNote: "vs a year ago",
+           tip: "Net migration over the latest 12 months: arrivals of long-term migrants minus departures. A rolling year, because the monthly figures are strongly seasonal. The most recent months are provisional and are usually revised up." },
+    gini: { label: "Income inequality", change: "year", changeNote: "vs a year ago",
            tip: "The Gini coefficient of household disposable income: 0 means everyone has the same income, 1 means one household has it all. A lower number is a more equal distribution." },
-    participation: { label: "Participation rate", change: "prev", changeNote: "vs prev. qtr",
+    participation: { label: "Participation rate", change: "year", changeNote: "vs a year ago",
            tip: "Share of working-age people who are employed or looking for work, seasonally adjusted. A high rate means more of the population is in the labour market." },
-    employment: { growth: true, label: "Employment growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+    employment: { growth: true, label: "Employment growth", suffix: "y/y", change: "year", changeNote: "vs a year ago",
            tip: "Annual change in the number of people employed, from the Household Labour Force Survey." },
-    wages: { growth: true, label: "Wage growth", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+    wages: { growth: true, label: "Wage growth", suffix: "y/y", change: "year", changeNote: "vs a year ago",
            tip: "The labour cost index measures changes in salary and wage rates for a fixed quantity and quality of labour input. This is its annual growth rate." },
-    nontradables: { growth: true, label: "Non-tradables", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+    nontradables: { growth: true, label: "Non-tradables", suffix: "y/y", change: "year", changeNote: "vs a year ago",
            tip: "Annual inflation in goods and services not traded internationally (rents, rates, insurance, services). It reflects domestic demand and domestic demand is a key channel through which the Reserve Bank can use monetary policy to achieve its inflation goals." },
-    houses: { growth: true, label: "House prices", suffix: "y/y", change: "prev", changeNote: "vs prev. qtr",
+    houses: { growth: true, label: "House prices", suffix: "y/y", change: "year", changeNote: "vs a year ago",
            tip: "Annual change in house prices. Housing is a big part of household wealth and spending in New Zealand." },
-    current_account: { label: "Current account", suffix: "NZ$bn", change: "prev", changeNote: "vs prev. qtr",
+    current_account: { label: "Current account", suffix: "NZ$bn", change: "year", changeNote: "vs a year ago",
            tip: "Quarterly balance of New Zealand's trade, investment income and transfers with the world, in NZ$ billion. A deficit means the country is borrowing from abroad to fund spending." },
-    consumer_conf: { label: "Consumer confidence", change: "prev", changeNote: "vs prev. month", ref: 100, refLabel: "Long-run average",
+    consumer_conf: { label: "Consumer confidence", suffix: "100 = neutral", change: "year", changeNote: "vs a year ago", ref: 100, refLabel: "Long-run average",
            tip: "OECD composite index of how households feel about the economy and their finances. 100 is the long-run average; above 100 is more upbeat than usual." },
     region_rel: { ref: 100, refLabel: "New Zealand = 100" },
-    business_conf: { label: "Business confidence", change: "prev", changeNote: "vs prev. month", ref: 100, refLabel: "Long-run average",
+    business_conf: { label: "Business confidence", suffix: "100 = neutral", change: "year", changeNote: "vs a year ago", ref: 100, refLabel: "Long-run average",
            tip: "OECD composite index of firms' views on output, orders and the outlook. 100 is the long-run average; above 100 is more upbeat than usual." },
-    bond10: { label: "10-year govt bond", change: "ytd", changeNote: "YTD",
+    bond10: { label: "10-year govt bond", dp: 2, bp: true, change: "year", changeNote: "vs a year ago",
            tip: "The interest rate the government pays to borrow for 10 years. It anchors long-term fixed mortgage rates." },
-    twi: { label: "NZ dollar (TWI)", change: "ytd", changeNote: "YTD",
+    twi: { label: "NZ dollar (TWI)", change: "year", changeNote: "vs a year ago",
            tip: "Trade-weighted index: the NZ dollar against a basket of our main trading partners' currencies." }
   };
 
@@ -109,7 +123,7 @@
         if (!prev) return null;
         var now = latest(ind), diff = now.value - prev.value;
         var jobs = by.employment && !by.employment.placeholder
-          ? " Employment was " + (latest(by.employment).value >= 0 ? "up " : "down ") + fmt(Math.abs(latest(by.employment).value), "%") + " on a year earlier." : "";
+          ? " Employment was " + (latest(by.employment).value >= 0 ? "up " : "down ") + fmtI(Math.abs(latest(by.employment).value), by.employment) + " on a year earlier." : "";
         var head = "Unemployment was " + fmt(now.value, "%") + " in " + fmtDate(now) + ", ";
         if (diff >= 0.3) return { verdict: "Yes", detail: head + "up " + pp(diff) + " on a year ago." + jobs };
         if (diff <= -0.3) return { verdict: "No", detail: head + "down " + pp(diff) + " on a year ago." + jobs };
@@ -164,9 +178,9 @@
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
   var GROUPS = [
-    { id: "growth", title: "Growth and jobs", ids: ["gdp", "gdp_annual", "output_gap", "potential_growth", "unemployment", "participation", "employment", "wages", "underutilisation", "neet", "migration"] },
-    { id: "spending", title: "Spending and trade", ids: ["retail_sales", "retail_volume", "spend_c", "spend_i", "spend_g", "spend_nx"] },
-    { id: "prices", title: "Prices", ids: ["cpi", "nontradables", "tradables", "houses"] },
+    { id: "growth", title: "Growth and jobs", ids: ["gdp", "gdp_annual", "gdp_per_capita", "unemployment", "participation", "employment", "wages", "wages_private", "underutilisation", "neet", "migration"] },
+    { id: "spending", title: "Spending and trade", ids: ["retail_sales", "retail_volume", "gne", "exports_vol", "imports_vol", "spend_c", "spend_i", "spend_g", "spend_nx"] },
+    { id: "prices", title: "Prices", ids: ["cpi", "core_cpi", "nontradables", "tradables", "food_cpi", "houses"] },
     { id: "housing", title: "Housing", ids: ["consents_q", "m_rent", "m_consents", "m_dwellings", "m_rent_aff", "m_mort_aff", "m_dep_aff"] },
     { id: "households", title: "Households", ids: ["gini", "m_income_median", "m_income_mean", "m_cp_bhc", "m_cp_ahc", "m_cp_hardship", "m_cp_severe"] },
     { id: "communities", title: "Crime and education", ids: ["m_crime_total", "m_crime_burglary", "m_crime_vehicle", "m_crime_assault", "m_leavers_l2", "m_leavers_l3"] },
@@ -269,8 +283,8 @@
 
   // Displayed numbers use a true minus sign (U+2212), so they match the +/− in the change lines and line up in a column.
   // Raw values are untouched: the CSV downloads write p.value, not this.
-  function fmt(v, unit) { return fmtRaw(v, unit).replace(/^-/, "−"); }
-  function fmtRaw(v, unit) {
+  function fmt(v, unit, dp) { return fmtRaw(v, unit, dp).replace(/^-/, "−"); }
+  function fmtRaw(v, unit, dp) {
     if (unit === "NZ$") return "$" + Math.round(v).toLocaleString("en-NZ");
     if (unit === "NZ$m") return v >= 1000 ? "$" + (v / 1000).toFixed(1) + " billion" : "$" + Math.round(v).toLocaleString("en-NZ") + " million";
     if (unit === "units") return Math.round(v).toLocaleString("en-NZ");
@@ -284,8 +298,37 @@
     if (unit === "dec1") return Number(v).toFixed(1);
     if (unit === "ha") return v >= 1e6 ? (v / 1e6).toFixed(2) + " million ha" : Math.round(v).toLocaleString("en-NZ") + " ha";
     if (unit === "index") return v >= 1000 ? Math.round(v).toLocaleString("en-NZ") : Number(v).toFixed(1);
-    var n = Number(v).toFixed(2).replace(/0$/, ""); // 2.75, 2.5, 5.0
+    var n = dp != null ? Number(v).toFixed(dp) : Number(v).toFixed(2).replace(/0$/, "");
     return unit === "%" ? n + "%" : n;
+  }
+
+  // Decimal places for an indicator. Rates are published to one decimal, so that is the default; policy and
+  // market rates move in basis points and are quoted to two. Keeping values and their changes on the same
+  // setting stops "+0.13 pp" appearing beside "-0.4 pp" in one row.
+  function dpOf(ind) {
+    var c = CFG[(ind || {}).id] || {};
+    if (c.dp != null) return c.dp;
+    return (ind || {}).unit === "%" ? 1 : null;
+  }
+  function fmtI(v, ind) { return fmt(v, (ind || {}).unit, dpOf(ind)); }
+
+  // "vs the previous quarter", said in the indicator's own frequency, for the one figure on a detail page that
+  // compares with the reading before rather than with a year earlier.
+  function prevLabel(ind) {
+    var f = String((ind || {}).frequency || "").toLowerCase();
+    return f.indexOf("month") === 0 ? "vs previous month"
+      : f.indexOf("quarter") === 0 ? "vs previous quarter"
+      : f.indexOf("annual") === 0 || f.indexOf("year") === 0 ? "vs previous year"
+      : "vs previous reading";
+  }
+
+  // The unit in brackets after a chart title, unless the name already carries it.
+  function unitSuffix(ind) {
+    var u = (ind || {}).unit, n = (ind || {}).name || "";
+    if (!u || u === "units" || u === "dec1" || u === "000") return "";
+    if (n.toLowerCase().indexOf(String(u).toLowerCase()) >= 0) return "";
+    if (u === "%" && /%|percent|rate|inflation|growth/i.test(n)) return "";
+    return " (" + u + ")";
   }
 
   // ---- metrics ------------------------------------------------------------
@@ -302,6 +345,10 @@
   // Change vs previous point ("prev") or since last year end ("ytd").
   function delta(ind, mode) {
     var s = ind.series;
+    // "year" compares with a year earlier. The headline tiles all use it, so that one row of figures can be
+    // scanned: it used to mix change since the last year end, change on the previous quarter and change on the
+    // previous month, which are three different questions sitting side by side.
+    if (mode === "year") return deltaVs(ind, yearAgoOf(ind), (CFG[ind.id] || {}).bp ? "ytd" : "prev");
     return deltaVs(ind, mode === "ytd" ? baseline(s) : s[s.length - 2], mode);
   }
 
@@ -310,12 +357,19 @@
     if (!ref) return null;
     var diff = last.value - ref.value, abs = Math.abs(diff);
     var sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
+    var dp = dpOf(ind) == null ? 2 : dpOf(ind);
+    // Counts are reported as a plain difference. A percentage change on a flow that can be near zero or negative
+    // (net migration passed through both) produces figures like "+206%", or a meaningless sign.
+    var count = ind.unit === "people" || ind.unit === "units" || ind.unit === "000";
     // Percent series: points. Balances (can be negative): change in NZ$ billion. Everything else: % change.
     var text = ind.unit === "%"
-      ? (mode === "ytd" ? sign + Math.round(abs * 100) + " bp" : sign + Number(abs.toFixed(2)) + " pp")
+      ? (mode === "ytd" ? sign + Math.round(abs * 100) + " bp" : sign + abs.toFixed(dp) + " pp")
       : ind.unit === "NZ$bn" ? sign + "NZ$" + abs.toFixed(2) + "bn"
       : ind.unit === "Gini" ? sign + abs.toFixed(3)
+      : count ? sign + fmtRaw(abs, ind.unit)
       : sign + (abs / Math.abs(ref.value) * 100).toFixed(1) + "%";
+    // A change that rounds away to nothing should not carry a direction it cannot support.
+    if (/^[+−]?[0,.]*$/.test(text.replace(/[^\d+−,.]/g, ""))) return { text: "no change", dir: "flat" };
     return { text: text, dir: diff > 0 ? "up" : diff < 0 ? "down" : "flat" };
   }
 
@@ -331,7 +385,7 @@
 
   function metric(ind, kind) {
     var s = ind.series, d, i;
-    if (kind === "latest") return fmt(latest(ind).value, ind.unit);
+    if (kind === "latest") return fmtI(latest(ind).value, ind);
     if (kind === "delta") { d = delta(ind, "prev"); return d ? d.text : "–"; }
     if (kind === "ytd") { d = delta(ind, "ytd"); return d ? d.text : "–"; }
     if (kind === "yoy" || kind === "yoybp") { d = rowChange(ind, kind); return d ? d.text : "–"; }
@@ -346,20 +400,29 @@
     if (kind === "range") {
       // The label says 12 months, so use the last 12 points, not the whole history.
       var v = s.slice(-12).map(function (p) { return p.value; });
-      return fmt(Math.min.apply(null, v), ind.unit) + "–" + fmt(Math.max.apply(null, v), ind.unit);
+      return fmtI(Math.min.apply(null, v), ind) + "–" + fmtI(Math.max.apply(null, v), ind);
     }
     return "–";
   }
 
   // Auto-written caption: updates itself whenever the data changes.
+  // "was" for a singular indicator name, "were" for a plural one.
+  function wasWere(name) {
+    var head = String(name).split(/[ (]/)[0];
+    return /s$/i.test(head) && !/ss$/i.test(head) ? "were" : "was";
+  }
+
   function caption(ind) {
     var s = ind.series;
     if (s.length < 2) return "";
     var last = s[s.length - 1], prev = s[s.length - 2], diff = last.value - prev.value;
     var when = function (p) { return p.label ? (/^Year to /.test(p.label) ? "in the year to " + p.label.slice(8) : "in " + p.label) : "on " + isoToText(p.date); };
-    var base = ind.name + " was " + fmt(last.value, ind.unit) + " " + when(last);
-    if (diff === 0) return base + ", unchanged since " + fmtDate(prev) + ".";
-    return base + ", " + (diff > 0 ? "up" : "down") + " from " + fmt(prev.value, ind.unit) + " " + when(prev) + ".";
+    var base = ind.name + " " + wasWere(ind.name) + " " + fmtI(last.value, ind) + " " + when(last);
+    // Two readings that round to the same displayed figure are not "up from" one another, however the raw
+    // values compare: the Assault card read "was 56 ... up from 56".
+    var shown = fmtI(last.value, ind) === fmtI(prev.value, ind);
+    if (diff === 0 || shown) return base + ", " + (shown && diff !== 0 ? "little changed since " : "unchanged since ") + fmtDate(prev) + ".";
+    return base + ", " + (diff > 0 ? "up" : "down") + " from " + fmtI(prev.value, ind) + " " + when(prev) + ".";
   }
 
   // ---- "new reading since your last visit" ----------------------------------------
@@ -400,7 +463,7 @@
     el.innerHTML =
       '<div class="tile-top"><span class="label" title="' + esc(c.tip) + '">' + esc(c.label) + "</span>" +
       (isNew(ind) ? '<span class="newdot" title="New reading since your last visit" role="img" aria-label="New reading since your last visit"></span>' : "") + "</div>" +
-      '<div class="tile-value">' + esc(fmt(latest(ind).value, ind.unit)) +
+      '<div class="tile-value">' + esc(fmtI(latest(ind).value, ind)) +
         (c.suffix ? " <small>" + esc(c.suffix) + "</small>" : "") + "</div>" +
       '<div class="tile-meta"><span>' + esc(fmtDate(latest(ind))) + "</span>" +
         (chg ? '<span class="chg ' + chg.dir + '">' + esc(chg.text) + " " + esc(c.changeNote || "") + "</span>" : "") + "</div>" +
@@ -440,7 +503,7 @@
         : '<div class="chart-host"></div>') +
       '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a>" +
         (ind.placeholder ? "" : " · Latest: " + esc(fmtDate(latest(ind))) + ' · <a href="' + esc(indHref(ind.id)) + '" aria-label="Full history of ' + esc((CFG[ind.id] || {}).label || ind.name) + '">Full history →</a>' +
-          ' · <button type="button" class="linkbtn" data-save>Save chart</button>') + "</p>" +
+          ' · <button type="button" class="linkbtn" data-save>Save chart (PNG)</button>') + "</p>" +
       (ind.placeholder ? "" : '<p class="summary">' + esc(caption(ind)) + "</p>");
     return el;
   }
@@ -497,7 +560,9 @@
   }
 
   // Save a chart as a PNG, exactly as currently shown (time range included), with a title and source line.
-  var SVG_PROPS = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linejoin", "stroke-opacity", "fill-opacity", "opacity", "font-family", "font-size", "font-weight"];
+  // paint-order matters: the high/low labels draw a white stroke behind the glyphs, and without it that halo
+  // paints over the text, so a saved chart showed those labels as white-on-white ghosts.
+  var SVG_PROPS = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linejoin", "stroke-linecap", "stroke-opacity", "fill-opacity", "opacity", "paint-order", "font-family", "font-size", "font-weight"];
   function wrapLines(g, text, maxW, maxLines) {
     var words = String(text).split(" "), lines = [], cur = "";
     words.forEach(function (w) {
@@ -582,7 +647,8 @@
     return { ticks: t, step: step };
   }
 
-  function tickText(v, unit, step) {
+  function tickText(v, unit, step) { return tickTextRaw(v, unit, step).replace(/^-/, "−"); }
+  function tickTextRaw(v, unit, step) {
     var dec = Math.max(0, Math.ceil(-Math.log(step) / Math.LN10 - 1e-9));
     var n = Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-NZ") : v.toFixed(dec);
     if (unit === "people") return v >= 1e6 ? (v / 1e6).toFixed(step >= 1e6 ? 0 : step >= 1e5 ? 1 : 2) + "m" : v >= 1e3 ? Math.round(v / 1e3) + "k" : String(Math.round(v));
@@ -630,7 +696,7 @@
     if (ind.unit === "NZ$bn") return sign + "NZ$" + abs.toFixed(2) + "bn";
     if (ind.unit === "Gini") return sign + abs.toFixed(3);
     if (a.value > 0 && b.value > 0) return sign + (abs / a.value * 100).toFixed(1) + "%";
-    return sign + fmt(abs, ind.unit);
+    return sign + fmtI(abs, ind);
   }
 
   var uid = 0;   // unique ids for per-chart SVG defs, since several charts share a page
@@ -715,6 +781,11 @@
     var band = "", ref = "";
     if (cfg.band) {
       band = '<rect class="band" x="' + L + '" width="' + (W - L - R) + '" y="' + Y(cfg.band[1]).toFixed(1) + '" height="' + (Y(cfg.band[0]) - Y(cfg.band[1])).toFixed(1) + '"/>';
+      // A shaded band with nothing to explain it is just a coloured rectangle. Charts with a reference line get
+      // their label from refLabel; the rest label the band itself.
+      if (cfg.bandLabel && !cfg.refLabel && W >= 320) {
+        band += '<text class="reft" x="' + (W - R - 4) + '" y="' + (Y(cfg.band[1]) + 12).toFixed(1) + '" text-anchor="end">' + esc(cfg.bandLabel) + "</text>";
+      }
     }
     if (cfg.ref != null) {
       var ry = Y(cfg.ref);
@@ -726,6 +797,20 @@
       return '<line class="tick" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (H - B) + '" y2="' + (H - B + 4) + '"/>' +
              '<text x="' + x.toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + a + '">' + esc(k.text) + "</text>";
     }).join("");
+
+    // Where the line runs past a capped axis, mark it. A chart that quietly omits data needs a visible sign,
+    // not only a note underneath: a chevron at the edge says the series continues beyond the chart.
+    var offs = "";
+    if (clipped) {
+      vals.forEach(function (v, k) {
+        var below = v < lo, above = v > hi;
+        if (!below && !above) return;
+        var x = xs[k], y = below ? H - B - 1 : T + 1, dir = below ? 1 : -1;
+        offs += '<path class="offmk" d="M' + (x - 4).toFixed(1) + " " + (y - 4 * dir).toFixed(1) +
+          "L" + x.toFixed(1) + " " + y.toFixed(1) + "L" + (x + 4).toFixed(1) + " " + (y - 4 * dir).toFixed(1) + '"/>';
+      });
+      if (offs) offs = '<g aria-hidden="true">' + offs + "</g>";
+    }
 
     // A marked quarter, drawn as a dotted vertical line: the output gap uses it where the blend to the
     // unemployment-implied gap starts, as the authors' own chart does.
@@ -752,14 +837,16 @@
         var ly = up ? ys[k] - 9 : ys[k] + 17;
         if (!up && ly > H - B - 4) ly = ys[k] - 9;
         marks += '<circle class="hlm" cx="' + xs[k].toFixed(1) + '" cy="' + ys[k].toFixed(1) + '" r="4"/>' +
-          '<text class="hlt" x="' + xs[k].toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + a + '">' + esc((up ? "High " : "Low ") + fmt(vals[k], ind.unit)) + "</text>";
+          '<text class="hlt" x="' + xs[k].toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + a + '">' + esc((up ? "High " : "Low ") + fmtI(vals[k], ind)) + "</text>";
       });
     }
+    // Only the full-size chart on an indicator's own page carries this line. On the dashboard's cards it was a
+    // third summary of the same series, alongside the high/low markers and the sentence underneath.
     var rchg = "";
-    if (s.length > 2 && H >= 200 && !cfg.growth) {
+    if (s.length > 2 && H >= 280 && !cfg.growth) {
       var yrs = (t[t.length - 1] - t[0]) / 31557600000;
       rchg = '<p class="rchg"><span>Change over this range</span> <strong>' + esc(spanChange(ind, s[0], s[s.length - 1])) + "</strong> " +
-        esc(fmt(s[0].value, ind.unit)) + " (" + esc(fmtDate(s[0])) + ") → " + esc(fmt(s[s.length - 1].value, ind.unit)) + " (" + esc(fmtDate(s[s.length - 1])) + ")" +
+        esc(fmtI(s[0].value, ind)) + " (" + esc(fmtDate(s[0])) + ") → " + esc(fmtI(s[s.length - 1].value, ind)) + " (" + esc(fmtDate(s[s.length - 1])) + ")" +
         (yrs >= 1 ? ", " + (yrs < 9.5 ? yrs.toFixed(1).replace(/\.0$/, "") : Math.round(yrs)) + " years" : "") + "</p>";
     }
 
@@ -770,7 +857,7 @@
       '<line class="axis" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '"/>' + xt +
       '<g' + (clipped ? ' clip-path="url(#' + clipId + ')"' : "") + ">" +
       (d2 ? '<path class="line2" d="' + d2 + '"/>' : "") +
-      (cfg.bars ? bars : '<path class="line" d="' + d + '"/>') + dots + "</g>" + marks +
+      (cfg.bars ? bars : '<path class="line" d="' + d + '"/>') + dots + "</g>" + offs + marks +
       '<rect class="sel" y="' + T + '" height="' + (H - T - B) + '" visibility="hidden"/>' +
       '<line class="hline" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/>' +
       '<circle class="hdot" r="5" visibility="hidden"/>' +
@@ -790,8 +877,8 @@
       cur = k;
       hl.setAttribute("x1", xs[k]); hl.setAttribute("x2", xs[k]); hl.setAttribute("visibility", "visible");
       hd.setAttribute("cx", xs[k]); hd.setAttribute("cy", ys[k]); hd.setAttribute("visibility", "visible");
-      tip.innerHTML = "<span>" + esc(fmtDate(s[k])) + "</span><strong>" + esc(fmt(s[k].value, ind.unit)) + "</strong>" +
-        (cmap && cmap[s[k].date] != null ? "<span>" + esc(ind.compare.name) + " " + esc(fmt(cmap[s[k].date], ind.unit)) + "</span>" : "");
+      tip.innerHTML = "<span>" + esc(fmtDate(s[k])) + "</span><strong>" + esc(fmtI(s[k].value, ind)) + "</strong>" +
+        (cmap && cmap[s[k].date] != null ? "<span>" + esc(ind.compare.name) + " " + esc(fmtI(cmap[s[k].date], ind)) + "</span>" : "");
       var below = ys[k] < 56;
       tip.style.left = Math.min(Math.max(xs[k], 56), W - 56) + "px";
       tip.style.top = (below ? ys[k] + 12 : ys[k] - 12) + "px";
@@ -811,7 +898,7 @@
       var lo2 = Math.min(a, b), hi2 = Math.max(a, b);
       sel.setAttribute("x", xs[lo2]); sel.setAttribute("width", xs[hi2] - xs[lo2]); sel.setAttribute("visibility", "visible");
       hl.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden");
-      tip.innerHTML = (cfg.growth ? "" : "<strong>" + esc(spanChange(ind, s[lo2], s[hi2])) + "</strong>") + "<span>" + esc(fmt(s[lo2].value, ind.unit)) + " → " + esc(fmt(s[hi2].value, ind.unit)) + "</span><span>" + esc(fmtDate(s[lo2])) + " to " + esc(fmtDate(s[hi2])) + "</span>";
+      tip.innerHTML = (cfg.growth ? "" : "<strong>" + esc(spanChange(ind, s[lo2], s[hi2])) + "</strong>") + "<span>" + esc(fmtI(s[lo2].value, ind)) + " → " + esc(fmtI(s[hi2].value, ind)) + "</span><span>" + esc(fmtDate(s[lo2])) + " to " + esc(fmtDate(s[hi2])) + "</span>";
       tip.style.left = Math.min(Math.max((xs[lo2] + xs[hi2]) / 2, 70), W - 70) + "px";
       tip.style.top = (T + 6) + "px";
       tip.className = "tip on below";
@@ -855,7 +942,9 @@
     var wrap = document.createElement("section");
     wrap.className = "minis";
     wrap.setAttribute("aria-label", "Other unemployment and jobs measures");
-    wrap.innerHTML = '<h2 class="minis-title">Other jobs measures</h2><div class="minigrid"></div>';
+    wrap.innerHTML = '<h2 class="minis-title">Other jobs measures</h2>' +
+      '<p class="hint">Each chart is scaled to its own range, so compare the figures rather than the steepness of the lines.</p>' +
+      '<div class="minigrid"></div>';
     var g = wrap.querySelector(".minigrid");
     list.forEach(function (i) {
       var c = CFG[i.id] || {}, last = latest(i);
@@ -894,7 +983,7 @@
       if (!after) return null;
       pane = document.createElement("div");
       pane.id = "pane-" + id; pane.hidden = true;
-      pane.innerHTML = '<p class="hint">' + esc(blurb || "") + " Hover over a region on the map or in the list for the details, or click it for its full profile.</p>" +
+      pane.innerHTML = '<p class="hint">' + esc(blurb || "") + " Hover over (or tap) a region on the map or in the list for the details, or click it for its full profile.</p>" +
         '<div id="' + id + '-body"></div>';
       after.parentNode.insertBefore(pane, after);
     }
@@ -902,7 +991,9 @@
   }
 
   var GO = '<span class="go">Click for full history →</span>';
-  var RAMP = ["#dbe9f5", "#a9cbe6", "#6aa6d3", "#2e80bd", "#0a4f86"];
+  // Five steps far enough apart to tell apart on a projector. The old two lightest were nearly identical,
+  // and the lightest looked like "no data" rather than "low value".
+  var RAMP = ["#c3dcef", "#8ebcdf", "#5c9bcb", "#2e7ab4", "#0a4f86"];
 
   // cfg.modes: [{id, label}], cfg.initial, cfg.group (aria label for the switch), cfg.mapLabel(mode),
   // cfg.build(mode) -> { rows: [{name, v, val, tip, aria}], fmt(v), nat (a dashed national marker, or null), note }
@@ -937,6 +1028,11 @@
           cfg.modes.map(function (m) {
             return '<button type="button" data-m="' + esc(m.id) + '" aria-pressed="' + (m.id === mode) + '">' + esc(m.label) + "</button>";
           }).join("") + "</div>" +
+        // What the bars are measured against. Without this the longest bar stops short of the end of its track
+        // with no stated maximum, and the dashed New Zealand marker has no key anywhere near it.
+        '<p class="rnote">' + b.note + "</p>" +
+        '<p class="rscale">Bars run from zero to ' + esc(b.fmt(max)) +
+          (b.nat == null ? "" : '. <span class="rnatkey" aria-hidden="true"></span> marks New Zealand overall.') + "</p>" +
         '<div class="rwrap' + (geo ? " withmap" : "") + '">' + map +
         '<div class="rlist">' + rows.map(function (i) {
           return '<div class="rrow" data-r="' + esc(i.name) + '">' +
@@ -946,8 +1042,7 @@
             '<span class="rval">' + esc(i.val) + "</span>" +
             '<div class="rtip" role="tooltip">' + i.tip + GO + "</div>" +
             "</div>";
-        }).join("") + "</div></div>" +
-        '<p class="rnote">' + b.note + "</p>";
+        }).join("") + "</div></div>";
 
       // Hovering or focusing a region on the map or in the list highlights both.
       var mapEl = host.querySelector(".rmap"), mtip = host.querySelector(".maptip");
@@ -1350,18 +1445,32 @@
       $("jump").parentNode.insertBefore(box, $("jump"));
       var applyFind = function () {
         var q = $("find").value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), n = 0;
+        // The output gap section sits outside the Trends grid, so search has to reach into it too.
+        var pot = $("potential"), potCards = pot ? pot.querySelectorAll(".card[data-find]") : [];
+        [].forEach.call(potCards, function (card) {
+          card.hidden = !!q && !words.every(function (w) { return card.getAttribute("data-find").indexOf(w) >= 0; });
+          if (q && !card.hidden) n++;
+        });
+        if (pot && q) pot.hidden = ![].some.call(potCards, function (c) { return !c.hidden; });
+        else if (pot) pot.hidden = !potCards.length;
         [].forEach.call(grid.querySelectorAll(".card[data-find]"), function (card) {
           var hit = words.every(function (w) { return card.getAttribute("data-find").indexOf(w) >= 0; });
           card.hidden = !!q && !hit;
           if (q && hit) n++;
         });
         if (q) {
+          // A search looks across every group, so the group tabs no longer describe what is on screen. Dimming
+          // them and saying so is clearer than leaving a row of tabs that all look unselected and inert.
           [].forEach.call($("jump").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", "false"); });
+          $("jump").classList.add("filtering");
           [].forEach.call(grid.querySelectorAll(".tgroup"), function (sec) { sec.hidden = !sec.querySelector(".card:not([hidden])"); });
-          $("found").textContent = n ? n + (n === 1 ? " indicator matches" : " indicators match") : "Nothing matches. Try a shorter word.";
+          $("found").textContent = n
+            ? n + (n === 1 ? " indicator matches" : " indicators match") + ", across all groups"
+            : "Nothing matches. Try a shorter word.";
           charts.forEach(function (f) { f(); });
         } else {
           $("found").textContent = "";
+          $("jump").classList.remove("filtering");
           showGroup(groups[0].id);
         }
       };
@@ -1386,11 +1495,13 @@
 
   // Press the button that matches the current range; if it is hidden (the data is shorter), press "Show all".
   function markRange(box) {
+    // If the requested window has no button (a short series hides 10Y), the chart really is showing everything,
+    // so say so in the state as well as in the highlight.
     var hit = null;
     [].forEach.call(box.querySelectorAll("button[data-y]"), function (b) {
       if (!b.hidden && parseInt(b.getAttribute("data-y"), 10) === rangeYears) hit = b;
     });
-    if (!hit) hit = box.querySelector('button[data-y="0"]');
+    if (!hit) { hit = box.querySelector('button[data-y="0"]'); rangeYears = 0; }
     [].forEach.call(box.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === hit)); });
   }
 
@@ -1453,7 +1564,7 @@
     var c = CFG[ind.id] || { label: ind.name, tip: "" }, notes = NOTES[ind.id] || [c.tip || "", ""];
     document.title = ind.name + " | NZ Vitals";
     // Each indicator is its own page, so give it its own canonical URL.
-    setCanonical(SITE_URL + indHref(ind.id));
+    if (SLUGS[ind.id]) setCanonical(SITE_URL + indHref(ind.id));
 
     var linked = data.indicators.filter(function (i) { return !i.placeholder; });
     var pos = linked.indexOf(ind), prev = pos > 0 ? linked[pos - 1] : null, next = pos >= 0 && pos < linked.length - 1 ? linked[pos + 1] : null;
@@ -1474,22 +1585,24 @@
 
     var s = ind.series, last = latest(ind), step = c.step;
     var dPrev = deltaVs(ind, s[s.length - 2], "prev"), ya = yearAgo(s), dYear = ya ? deltaVs(ind, ya, "prev") : null, cx = context(ind);
+    // On an annual series the previous reading is a year ago, so the two change cards would be identical.
+    var annual = /^(annual|year)/i.test(String(ind.frequency || ""));
     src = src.replace(/<\/p>$/, " · Latest reading: " + esc(fmtDate(last)) + (data.updated ? " · Site data refreshed " + esc(isoToText(data.updated)) : "") + "</p>");
     root.innerHTML = head +
-      '<div class="hero"><div class="big">' + esc(fmt(last.value, ind.unit)) + (c.suffix ? " <small>" + esc(c.suffix) + "</small>" : "") + "</div>" +
-        '<div class="hero-meta">' + esc(fmtDate(last)) + (dPrev ? " · " + chgHtml(dPrev) + " " + esc(c.changeNote || "vs previous") : "") + "</div></div>" +
+      '<div class="hero"><div class="big">' + esc(fmtI(last.value, ind)) + (c.suffix ? " <small>" + esc(c.suffix) + "</small>" : "") + "</div>" +
+        '<div class="hero-meta">' + esc(fmtDate(last)) + (dPrev ? " · " + chgHtml(dPrev) + " " + esc(prevLabel(ind)) : "") + "</div></div>" +
       '<p class="lede">' + esc(caption(ind)) + "</p>" +
       (cx ? '<p class="context">' + esc(cx.sentence) + "</p>" : "") +
       (upcoming(ind.id).length ? '<p class="context">Next release: ' + esc(releaseWhen(upcoming(ind.id)[0])) +
         (inDays(upcoming(ind.id)[0]) ? " (" + esc(inDays(upcoming(ind.id)[0])) + ")" : "") + " · " + esc(upcoming(ind.id)[0].name) + ".</p>" : "") +
-      '<div class="trend-bar"><p class="hint">Hover over (or tap) the chart to see the values, or drag across it to measure the change between two dates. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>' +
+      '<div class="trend-bar"><p class="hint">Hover over (or tap) the chart to see the values. On charts that show a level, you can also drag across to measure the change between two dates. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>' +
         '<div class="seg" id="range" role="group" aria-label="Chart time range">' +
           '<button type="button" data-y="1" aria-pressed="false">1Y</button>' +
           '<button type="button" data-y="3" aria-pressed="false">3Y</button>' +
           '<button type="button" data-y="5" aria-pressed="false">5Y</button>' +
           '<button type="button" data-y="10" aria-pressed="false">10Y</button>' +
           '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
-      '<article class="card bigchart">' + ctitle(ind.name, (ind.unit && ind.unit !== "index" ? "(" + ind.unit + ")" : ""), 2) + '<div class="chart-host" data-h="340"></div></article>' + src +
+      '<article class="card bigchart">' + ctitle(ind.name, unitSuffix(ind).replace(/^ /, ""), 2) + '<div class="chart-host" data-h="340"></div></article>' + src +
       '<div class="stats" id="stats"></div>' +
       about +
       '<details class="datasec"><summary>Data table and downloads</summary><div class="data-actions"><button type="button" class="btn" id="csv">Download CSV</button>' +
@@ -1512,11 +1625,11 @@
         return '<div class="stat"><span class="label">' + esc(label) + "</span><b>" + big + "</b><small>" + esc(small || "") + "</small></div>";
       };
       $("stats").innerHTML =
-        box("Latest", esc(fmt(last.value, ind.unit)), fmtDate(last)) +
-        box("Change on previous", chgHtml(dPrev), s.length > 1 ? "from " + fmt(s[s.length - 2].value, ind.unit) + " in " + fmtDate(s[s.length - 2]) : "") +
-        box("Change on a year ago", chgHtml(dYear), ya ? "from " + fmt(ya.value, ind.unit) + " in " + fmtDate(ya) : "") +
-        box("Highest (" + span + ")", esc(fmt(hi.value, ind.unit)), fmtDate(hi)) +
-        box("Lowest (" + span + ")", esc(fmt(lo.value, ind.unit)), fmtDate(lo));
+        box("Latest", esc(fmtI(last.value, ind)), fmtDate(last)) +
+        box("Change on previous", chgHtml(dPrev), s.length > 1 ? "from " + fmtI(s[s.length - 2].value, ind) + " in " + fmtDate(s[s.length - 2]) : "") +
+        (annual ? "" : box("Change on a year ago", chgHtml(dYear), ya ? "from " + fmtI(ya.value, ind) + " in " + fmtDate(ya) : "")) +
+        box("Highest (" + span + ")", esc(fmtI(hi.value, ind)), fmtDate(hi)) +
+        box("Lowest (" + span + ")", esc(fmtI(lo.value, ind)), fmtDate(lo));
     }
     stats();
     charts.push(stats);
@@ -1528,8 +1641,8 @@
       if (!all) idx = idx.slice(0, 12);
       $("dtable").innerHTML = '<table class="dtable"><thead><tr><th scope="col">Period</th><th scope="col" class="num">Value</th><th scope="col" class="num">Change on previous</th></tr></thead><tbody>' +
         idx.map(function (k) {
-          var d = k > 0 ? deltaVs({ unit: ind.unit, series: [s[k]] }, s[k - 1], "prev") : null;
-          return "<tr><td>" + esc(fmtDate(s[k])) + '</td><td class="num">' + esc(fmt(s[k].value, ind.unit)) + '</td><td class="num">' + chgHtml(d) + "</td></tr>";
+          var d = k > 0 ? deltaVs({ id: ind.id, unit: ind.unit, series: [s[k]] }, s[k - 1], "prev") : null;
+          return "<tr><td>" + esc(fmtDate(s[k])) + '</td><td class="num">' + esc(fmtI(s[k].value, ind)) + '</td><td class="num">' + chgHtml(d) + "</td></tr>";
         }).join("") + "</tbody></table>";
       $("more").textContent = all ? "Show latest 12" : "Show all " + s.length;
       $("more").hidden = s.length <= 12;
@@ -1758,7 +1871,7 @@
           '<button type="button" data-y="10" aria-pressed="false">10Y</button>' +
           '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
       '<article class="card bigchart">' + ctitle("Median earnings, " + name, "compared with New Zealand") + '<div class="chart-host" data-h="320" id="ch-earn"></div></article>' + csrc("Stats NZ, earnings by region", R.url) +
-      '<p class="hint">Years to June. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall. Hover over (or tap) the chart to see the values, or drag across it to measure the change between two dates.</p></section>" +
+      '<p class="hint">Years to June. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall. Hover over (or tap) the chart to see the values. On charts that show a level, you can also drag across to measure the change between two dates.</p></section>" +
 
       '<section><h2 class="section-title">Compared with New Zealand</h2>' +
       '<article class="card bigchart">' + ctitle("Earnings relative to New Zealand", name) + '<div class="chart-host" data-h="240" id="ch-rel"></div></article>' + csrc("Stats NZ, earnings by region", R.url) +
@@ -1945,7 +2058,7 @@
         var c = CFG[ind.id] || {}, chg = c.change ? delta(ind, c.change) : null, cx = context(ind), l = latest(ind);
         sources[ind.source] = ind.url;
         rows += "<tr><td><a href=\"" + esc(indHref(ind.id)) + '">' + esc(c.label || ind.name) + "</a></td>" +
-          '<td class="num"><b>' + esc(fmt(l.value, ind.unit)) + "</b>" + (c.suffix ? " " + esc(c.suffix) : "") + "</td>" +
+          '<td class="num"><b>' + esc(fmtI(l.value, ind)) + "</b>" + (c.suffix ? " " + esc(c.suffix) : "") + "</td>" +
           "<td>" + esc(fmtDate(l)) + '</td><td class="num">' + (chg ? chgHtml(chg) + " <small>" + esc(c.changeNote || "") + "</small>" : "–") + "</td>" +
           "<td>" + (cx ? esc(cx.text) : "–") + "</td></tr>";
       });
@@ -1956,7 +2069,7 @@
     html += '<h2 class="group-title">In four questions</h2><div class="qgrid" id="bq"></div>';
     if (soon.length) html += '<p class="hint">Not yet connected to official data: ' + esc(soon.join(", ")) + ".</p>";
     html += '<p class="source">Sources: ' + Object.keys(sources).map(function (n) { return '<a href="' + esc(sources[n]) + '">' + esc(n) + "</a>"; }).join(" · ") +
-      ". Context notes compare each reading with the history held here, which is about ten years for most series. " +
+      ". Context notes compare each reading with the history held here, which runs back to the start of each series. " +
       "This page is for general information only and is not financial advice. " + SITE_HOST + "</p>";
     root.innerHTML = html;
     QUESTIONS.forEach(function (q) { $("bq").appendChild(question(q, by)); });
@@ -1969,6 +2082,10 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json().then(retire);
       })
+      // The briefing claims to list every connected indicator, so it needs the MBIE and child-poverty series
+      // too. Without this it silently dropped 18 of them and the whole Crime and education group.
+      .then(function (data) { return loadMetrics().then(function (M) { addMbie(data, M); return data; }); })
+      .then(function (data) { return loadNotes().then(function () { return data; }); })
       .then(function (data) { return loadReleases().then(function () { renderBriefing(data); }); })
       .catch(function (err) {
         $("briefing").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
@@ -2008,6 +2125,7 @@
         ["output_gap", "potential_growth"].forEach(function (id) {
           if (!by[id]) return;
           var card = trendCard(by[id]), host = card.querySelector(".chart-host");
+          card.setAttribute("data-find", (by[id].name + " output gap potential growth " + (by[id].source || "")).toLowerCase());
           $("potential-grid").appendChild(card);
           if (host) mountChart(host, by[id]);
         });
@@ -2036,7 +2154,10 @@
         .map(function (i) { return latest(i).date; }).sort().pop();
       var when = data.updated ? isoToText(data.updated) : "–";
       $("updated").textContent = when;
+      // The newest observation and the date the site was rebuilt are different things, so the header shows both.
+      // One date standing for both claimed every series was as current as the most frequent one.
       $("asof").textContent = real ? isoToText(real) : when;
+      if ($("updated-top")) $("updated-top").textContent = when;
       $("status").remove();
     })
     .catch(function (err) {
