@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "placeholder": false,
   "indicators": [
     {
@@ -30089,32 +30089,32 @@
         {
           "date": "2025-06-30",
           "label": "2025 Q2",
-          "value": 10107.0
+          "value": 10111.0
         },
         {
           "date": "2025-09-30",
           "label": "2025 Q3",
-          "value": 9872.0
+          "value": 9641.0
         },
         {
           "date": "2025-12-31",
           "label": "2025 Q4",
-          "value": 10954.0
+          "value": 10403.0
         },
         {
           "date": "2026-03-31",
           "label": "2026 Q1",
-          "value": 13360.0
+          "value": 12251.0
         },
         {
           "date": "2026-06-30",
           "label": "2026 Q2",
-          "value": 17194.0
+          "value": 15592.0
         },
         {
           "date": "2026-09-30",
           "label": "2026 Q3",
-          "value": 22612.0
+          "value": 20766.0
         }
       ],
       "slug": "net-migration"
