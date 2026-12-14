@@ -533,10 +533,9 @@
         (ind.placeholder ? '<span class="tag">Coming soon</span>' : "") + "</h2>" +
       (ind.placeholder ? '<p class="soon-text">Not connected to official data yet.</p>'
         : '<div class="chart-host"></div>') +
+      (ind.placeholder ? "" : '<p class="summary">' + esc(caption(ind)) + "</p>") +
       '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a>" +
-        (ind.placeholder ? "" : " · Latest: " + esc(fmtDate(latest(ind))) + ' · <a href="' + esc(indHref(ind.id)) + '" aria-label="Full history of ' + esc((CFG[ind.id] || {}).label || ind.name) + '">Full history →</a>' +
-          "") + "</p>" +
-      (ind.placeholder ? "" : '<p class="summary">' + esc(caption(ind)) + "</p>");
+        (ind.placeholder ? "" : " · " + esc(fmtDate(latest(ind))) + ' · <a href="' + esc(indHref(ind.id)) + '" aria-label="Full history of ' + esc((CFG[ind.id] || {}).label || ind.name) + '">Full history</a>') + "</p>";
     return el;
   }
 
@@ -867,7 +866,7 @@
 
     // High and low of the visible range, marked on the line (like a stock chart).
     var marks = "";
-    if (!cfg.bars && s.length >= 8 && W >= 300) {
+    if (!cfg.bars && s.length >= 8 && W >= 300 && H >= 260) {
       var iHi = vals.indexOf(Math.max.apply(null, vals)), iLo = vals.indexOf(Math.min.apply(null, vals));
       [[iHi, true], [iLo, false]].forEach(function (m) {
         var k = m[0];
@@ -876,7 +875,8 @@
         var a = xs[k] < L + 26 ? "start" : xs[k] > W - R - 26 ? "end" : "middle", up = m[1];
         // Keep the label off the x-axis rule: a low sitting near the bottom gets its label above the point instead.
         var ly = up ? ys[k] - 9 : ys[k] + 17;
-        if (!up && ly > H - B - 4) ly = ys[k] - 9;
+        if (!up && ly > H - B - 18) ly = ys[k] - 9;   // too near the axis rule: put it above the point
+        if (ly < T + 11) ly = ys[k] + 17;             // and never above the top of the plot
         marks += '<circle class="hlm" cx="' + xs[k].toFixed(1) + '" cy="' + ys[k].toFixed(1) + '" r="4"/>' +
           '<text class="hlt" x="' + xs[k].toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + a + '">' + esc((up ? "High " : "Low ") + fmtI(vals[k], ind)) + "</text>";
       });
@@ -1014,7 +1014,7 @@
       '<button type="button" class="linkbtn" data-act="copy">Copy chart</button>' +
       '<button type="button" class="linkbtn" data-act="link">Copy link</button>' +
       '<span class="chartsay" role="status" aria-live="polite"></span>';
-    host.parentNode.insertBefore(bar, host.nextSibling);
+    host.parentNode.appendChild(bar);
     var say = bar.querySelector(".chartsay");
     function flash(msg) {
       say.textContent = msg;

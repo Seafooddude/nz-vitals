@@ -91,6 +91,17 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 #key-indicators > .section-title { margin-top: 32px; }
 .hint { margin: -6px 0 14px; font-size: 0.85rem; color: var(--grey); }
 
+/* The authors' own estimates. A band of its own, so the one piece of original research on the page is not
+   read as another republished series. */
+.band { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 56px 0; }
+.band .wrap { padding-top: 10px; padding-bottom: 44px; }
+.band-eyebrow { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--red); margin: 36px 0 0; }
+.band .section-title { margin-top: 6px; border-bottom: 0; padding-bottom: 0; }
+.band-lede { font-family: var(--serif); font-size: 1.1rem; line-height: 1.5; max-width: 62ch; margin: 10px 0 26px; }
+.band-by { font-size: 0.875rem; color: var(--grey); margin: 22px 0 0; }
+.band .card { background: var(--white); }
+@media (max-width: 640px) { .band-lede { font-size: 1.02rem; } }
+
 /* Masthead (home page only) */
 .masthead { border-bottom: 1px solid var(--line); background: var(--panel); }
 .masthead .wrap { padding-top: 26px; padding-bottom: 24px; }
@@ -125,8 +136,9 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 /* Changes carry a direction arrow but no colour. Green and red read as good and bad on a dashboard, and for most of
    these series which direction is "good" is either indicator-specific or genuinely contested, so the arrow says it all. */
 /* The save / copy row under each chart. Quiet until wanted: it must not compete with the chart itself. */
-.chartbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 6px 0 0; font-size: 0.8rem; }
-.chartbar .linkbtn { padding: 2px 0; }
+.chartbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.8rem; }
+.chartbar .linkbtn { padding: 2px 0; color: var(--grey); text-decoration-color: var(--line); }
+.chartbar .linkbtn:hover { color: var(--blue); text-decoration-color: currentColor; }
 .chartsay { color: var(--grey); font-style: italic; }
 
 .chg { font-weight: 700; color: var(--black); white-space: nowrap; }
@@ -270,9 +282,21 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 }
 
 /* Footer */
-.site-footer { border-top: 1px solid var(--line); background: var(--panel); margin-top: 56px; padding: 28px 0 44px; font-size: 0.875rem; color: var(--grey); }
-.foot-name { font-family: var(--serif); font-size: 1.1rem; color: var(--black); margin: 0 0 6px; }
-.site-footer p { max-width: 70ch; }
+/* Footer. Dark, so the page ends somewhere definite, and laid out as a site map rather than two stray lines:
+   on a site people are meant to cite, the navigation and the provenance belong together at the end. */
+.site-footer { background: var(--black); color: #c7cfd9; margin-top: 64px; padding: 40px 0 44px; font-size: 0.9rem; }
+.site-footer a { color: #ffffff; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+.site-footer a:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.footgrid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 28px 32px; border-bottom: 1px solid #2c3a49; padding-bottom: 26px; }
+.footbrand p { margin: 0 0 10px; max-width: 34ch; }
+.foot-name { font-family: var(--serif); font-size: 1.25rem; color: #ffffff; }
+.footcol h2 { font-family: var(--sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8fb6d8; margin: 0 0 12px; }
+.footcol ul { list-style: none; margin: 0; padding: 0; }
+.footcol li { margin: 0 0 9px; }
+.footnote { margin: 18px 0 0; font-size: 0.8rem; color: #9aa6b3; max-width: 90ch; }
+@media (max-width: 860px) { .footgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .footgrid { grid-template-columns: 1fr; gap: 22px; } }
 .site-footer p { margin: 4px 0; }
 
 /* About page */
