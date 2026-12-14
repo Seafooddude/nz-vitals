@@ -180,7 +180,7 @@ PAGE = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{description}">
-  <meta name="theme-color" content="#006bb6">
+  <meta name="theme-color" content="#005a9c">
   <meta name="nzv-id" content="{id}">
   <link rel="canonical" href="{url}">
   <meta property="og:type" content="article">
@@ -203,7 +203,7 @@ PAGE = """<!DOCTYPE html>
 
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">NZ</span><span class="brand-name">NZ Vitals</span></a>
+      <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="index.html#key-indicators">Key indicators</a>
         <a href="index.html#questions">Questions</a>
@@ -232,7 +232,10 @@ PAGE = """<!DOCTYPE html>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p><a href="index.html">Back to dashboard</a> &middot; <a href="about.html">About &amp; methodology</a> &middot; <a href="briefing.html">Printable briefing</a></p>
+      <p class="foot-name">NZ Vitals</p>
+      <p>A running read on the New Zealand economy, by Michael Cameron, Michael Ryan and Tyler Dunseath at the University of Waikato.</p>
+      <p>Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. Last refreshed {updated}.</p>
+      <p><a href="about.html">About and methodology</a> · <a href="briefing.html">Printable briefing</a></p>
     </div>
   </footer>
 
@@ -250,7 +253,7 @@ REGION_PAGE = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{description}">
-  <meta name="theme-color" content="#006bb6">
+  <meta name="theme-color" content="#005a9c">
   <meta name="nzv-region" content="{region}">
   <link rel="canonical" href="{url}">
   <meta property="og:type" content="article">
@@ -270,7 +273,7 @@ REGION_PAGE = """<!DOCTYPE html>
 
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">NZ</span><span class="brand-name">NZ Vitals</span></a>
+      <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="index.html#key-indicators">Key indicators</a>
         <a href="index.html#questions">Questions</a>
@@ -295,7 +298,10 @@ REGION_PAGE = """<!DOCTYPE html>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p><a href="index.html">Back to dashboard</a> &middot; <a href="about.html">About &amp; methodology</a> &middot; <a href="briefing.html">Printable briefing</a></p>
+      <p class="foot-name">NZ Vitals</p>
+      <p>A running read on the New Zealand economy, by Michael Cameron, Michael Ryan and Tyler Dunseath at the University of Waikato.</p>
+      <p>Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. Last refreshed {updated}.</p>
+      <p><a href="about.html">About and methodology</a> · <a href="briefing.html">Printable briefing</a></p>
     </div>
   </footer>
 

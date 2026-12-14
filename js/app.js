@@ -2212,7 +2212,17 @@
       initSeen(data);
       // The tile grid shows a fixed, even set of 12 (2 rows of 6, 3 of 4 or 6 of 2) so every row is full.
       // Everything else is still charted under Trends and has its own page.
-      KEY_TILES.forEach(function (id) { if (by[id]) $("tiles").appendChild(tile(by[id])); });
+      var shown = 0;
+      KEY_TILES.forEach(function (id) { if (by[id]) { $("tiles").appendChild(tile(by[id])); shown++; } });
+      // The grid has a fixed column count so every tile is the same width. When the tiles do not divide into it
+      // exactly, blanks finish the last row, otherwise the bordered block ends with a notch cut out of it.
+      // The widest layout is six across; a blank is enough to close a row at any of the narrower counts too.
+      for (var fi = shown % 6; fi && fi < 6; fi++) {
+        var blank = document.createElement("div");
+        blank.className = "tile filler";
+        blank.setAttribute("aria-hidden", "true");
+        $("tiles").appendChild(blank);
+      }
       QUESTIONS.forEach(function (q) { $("qgrid").appendChild(question(q, by)); });
       if ($("potential-grid")) {
         ["output_gap", "potential_growth"].forEach(function (id) {

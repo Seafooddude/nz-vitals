@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NZ Vitals | New Zealand Economy Dashboard</title>
   <meta name="description" content="Dashboard of New Zealand's economy: inflation, unemployment, the Official Cash Rate and the NZ dollar, updated automatically from Stats NZ and the RBNZ.">
-  <meta name="theme-color" content="#006bb6">
+  <meta name="theme-color" content="#005a9c">
   <link rel="canonical" href="https://nz-vitals.pages.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NZ Vitals">
@@ -34,8 +34,7 @@
 
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">NZ</span><span class="brand-name">NZ Vitals</span></a>
-      <span class="asof">Newest figure <span id="asof">–</span> <span class="asof-sep">&middot;</span> refreshed <span id="updated-top">–</span></span>
+      <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="#key-indicators">Key indicators</a>
         <a href="#questions">Questions</a>
@@ -46,8 +45,17 @@
     </div>
   </header>
 
-  <main id="main" class="wrap">
-    <h1 class="sr-only">NZ Vitals: New Zealand economy dashboard</h1>
+  <main id="main">
+  <div class="masthead">
+    <div class="wrap">
+      <h1 class="mast-title">NZ Vitals</h1>
+      <p class="mast-line">The New Zealand economy in official figures, updated as each release is published.</p>
+      <p class="mast-by">Michael Cameron, Michael Ryan and Tyler Dunseath, University of Waikato</p>
+      <p class="mast-when">Newest figure <span id="asof">–</span>, refreshed <span id="updated-top">–</span></p>
+    </div>
+  </div>
+
+  <div class="wrap">
     <p id="status" class="status">Loading data…</p>
 
     <section id="key-indicators">
@@ -106,12 +114,15 @@
     </section>
 
     <noscript><p class="status">This dashboard needs JavaScript to draw its charts. Data sources: Stats NZ and the Reserve Bank of New Zealand.</p></noscript>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Data: Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. Site last refreshed: <span id="updated">–</span>.</p>
-      <p><a href="about.html">About &amp; methodology</a> · <a href="briefing.html">Printable briefing</a></p>
+      <p class="foot-name">NZ Vitals</p>
+      <p>A running read on the New Zealand economy, by Michael Cameron, Michael Ryan and Tyler Dunseath at the University of Waikato.</p>
+      <p>Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. Last refreshed <span id="updated">–</span>.</p>
+      <p><a href="about.html">About and methodology</a> · <a href="briefing.html">Printable briefing</a></p>
     </div>
   </footer>
 
