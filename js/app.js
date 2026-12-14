@@ -1086,6 +1086,7 @@
   var RAMP = ["#c3dcef", "#8ebcdf", "#5c9bcb", "#2e7ab4", "#0a4f86"];
 
   // cfg.modes: [{id, label}], cfg.initial, cfg.group (aria label for the switch), cfg.mapLabel(mode),
+  // cfg.hash(mode): the fragment to carry through to the region page, so the reader lands on the same measure,
   // cfg.build(mode) -> { rows: [{name, v, val, tip, aria}], fmt(v), nat (a dashed national marker, or null), note }
   function regionView(host, geo, cfg) {
     var mode = cfg.initial;
@@ -1113,6 +1114,8 @@
           RAMP.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + '</span><span>' + esc(b.fmt(vmax)) + "</span></div></div>";
       }
 
+      function rlink(n) { return rurl(n) + (cfg.hash ? cfg.hash(mode) : ""); }
+
       host.innerHTML =
         '<div class="seg" role="group" aria-label="' + esc(cfg.group) + '">' +
           cfg.modes.map(function (m) {
@@ -1126,7 +1129,7 @@
         '<div class="rwrap' + (geo ? " withmap" : "") + '">' + map +
         '<div class="rlist">' + rows.map(function (i) {
           return '<div class="rrow" data-r="' + esc(i.name) + '">' +
-            '<span class="rname"><a href="' + esc(rurl(i.name)) + '">' + esc(i.name) + "</a></span>" +
+            '<span class="rname"><a href="' + esc(rlink(i.name)) + '">' + esc(i.name) + "</a></span>" +
             '<span class="rtrack"><span class="rbar" style="width:' + Math.max(0, i.v / max * 100).toFixed(1) + '%"></span>' +
               (nat == null ? "" : '<span class="rnat" style="left:' + nat.toFixed(1) + '%"></span>') + "</span>" +
             '<span class="rval">' + esc(i.val) + "</span>" +
@@ -1146,7 +1149,7 @@
       if (mtip) {
         mtip.addEventListener("pointerenter", function () { clearTimeout(hideT); if (tipName) light(tipName); });
         mtip.addEventListener("pointerleave", hideTip);
-        mtip.addEventListener("click", function () { if (tipName) location.href = rurl(tipName); });
+        mtip.addEventListener("click", function () { if (tipName) location.href = rlink(tipName); });
       }
       function place(name, x, y) {
         if (!mtip) return;
@@ -1170,9 +1173,9 @@
         });
         el.addEventListener(isPath ? "blur" : "focusout", function () { light(null); if (mtip) mtip.className = "maptip"; });
         // Click or press Enter to open the region's own page.
-        el.addEventListener("click", function (e) { if (!e.target.closest("a")) location.href = rurl(name); });
+        el.addEventListener("click", function (e) { if (!e.target.closest("a")) location.href = rlink(name); });
         if (isPath) el.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); location.href = rurl(name); }
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); location.href = rlink(name); }
         });
       });
     }
@@ -1326,6 +1329,7 @@
       group: g.title + " measure",
       modes: ids.map(function (id) { return { id: id, label: M.metrics[id].short || M.metrics[id].label }; }),
       mapLabel: function (id) { return "Map of " + M.metrics[id].label.toLowerCase() + " by region"; },
+      hash: function (id) { return "#m-" + id; },
       build: function (id) {
         var m = M.metrics[id], i = mLast(m, names), isSum = m.agg === "sum", yr = m.years[i], nat = m.national[i];
         var first = mFirst(m.national), back = Math.min(5, i - first), then = back > 0 ? m.years[i - back] : null;
@@ -1923,7 +1927,7 @@
         var m = M.metrics[id], rv = m.regions[name], first = mFirst(rv), li = -1, k2;
         for (k2 = rv.length - 1; k2 >= 0; k2--) if (rv[k2] != null) { li = k2; break; }
         var title = '<h3 class="group-title">' + esc(m.label) + "</h3>";
-        if (li < 0) return '<div class="mblock">' + title + '<p class="msum">Not published for this region.</p></div>';
+        if (li < 0) return '<div class="mblock" id="m-' + esc(id) + '">' + title + '<p class="msum">Not published for this region.</p></div>';
         var yr = m.years[li], v = rv[li], nat = m.national[li], isSum = m.agg === "sum", parts = [];
         var back = Math.min(5, li - first), then = back > 0 ? m.years[li - back] : null;
         var bits = [mTxt(m, v) + " (" + mPeriod(m, yr) + ")"];
@@ -1936,9 +1940,9 @@
         var ind = { id: "region_" + id, name: name + " " + m.label.charAt(0).toLowerCase() + m.label.slice(1), unit: m.unit, fullRange: true, series: series(rv) };
         if (!isSum) ind.compare = { name: "New Zealand", series: series(m.national) };
         mCharts.push([rid, ind]);
-        return '<div class="mblock">' +
-          '<article class="card bigchart">' + ctitle(m.label, name) + '<div class="chart-host" data-h="200" id="' + rid + '"></div></article>' + csrc(mSource(M, g).source, mSource(M, g).url) +
-          '<p class="msum">' + esc(bits.join(" · ")) + "</p>" +
+        return '<div class="mblock" id="m-' + esc(id) + '">' +
+          '<article class="card bigchart">' + ctitle(m.label, name) + '<div class="chart-host" data-h="200" id="' + rid + '"></div></article>' +
+          '<p class="msum">' + esc(bits.join(" · ")) + "</p>" + csrc(mSource(M, g).source, mSource(M, g).url) +
           '<p class="hint">' + esc(m.why) + (isSum ? "" : " Dashed line: New Zealand overall.") + "</p></div>";
       }).join("");
       mPanes.push({ id: g.id, title: g.title, html: '<section><h2 class="section-title">' + esc(g.title) + "</h2>" + '<div class="mgrid">' + blocks + "</div>" +
@@ -2000,14 +2004,36 @@
     mCharts.forEach(function (c) { mountChart($(c[0]), c[1]); });
     $("png").addEventListener("click", function () { saveChart($("ch-earn"), earn, "Stats NZ"); });
 
-    $("ptabs").addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-p]");
-      if (!b) return;
-      var id = b.getAttribute("data-p");
-      [].forEach.call($("ptabs").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    function showTab(id) {
+      var btn = $("ptabs").querySelector('button[data-p="' + id + '"]');
+      if (!btn) return false;
+      [].forEach.call($("ptabs").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === btn)); });
       tabBtns.forEach(function (t) { var el = $("pp-" + t[0]); if (el) el.hidden = t[0] !== id; });
       charts.forEach(function (f) { f(); });
+      return true;
+    }
+
+    $("ptabs").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-p]");
+      if (b) showTab(b.getAttribute("data-p"));
     });
+
+    // Arriving from the regions comparison: #m-neet opens the tab that holds the NEET rate and scrolls to it, so
+    // the reader carries on with the measure they clicked instead of landing on earnings and hunting for it.
+    function fromHash() {
+      var h = location.hash.replace("#", "");
+      if (!h) return;
+      var mid = /^m-(.+)$/.exec(h);
+      if (mid && M && M.metrics && M.metrics[mid[1]]) {
+        if (!showTab(M.metrics[mid[1]].group)) return;
+        var block = document.getElementById("m-" + mid[1]);
+        if (block) setTimeout(function () { block.scrollIntoView({ block: "start" }); }, 60);
+        return;
+      }
+      showTab(h);
+    }
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
 
     function relHint() {
       $("relhint").textContent = "100 means the same as New Zealand overall. Above 100, " + name + " is higher; below 100, it is lower. Based on median " +
