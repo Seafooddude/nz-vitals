@@ -219,7 +219,7 @@ PAGE = """<!DOCTYPE html>
          app.js replaces this with the interactive version once it loads. -->
     <div id="detail">
       <p class="crumb"><a href="index.html">&#8592; Dashboard</a></p>
-      <h1>{name}</h1>
+      <h1>{name}{own}</h1>
       <p class="lede">{summary}</p>
       <h2>What it measures</h2>
       <p>{measures}</p>
@@ -385,6 +385,10 @@ def build(verbose=True):
             site=E(site),
             schema=dataset_schema(ind, notes, url),
             name=E(ind["name"]),
+            # The output gap and potential growth are the authors' own estimates, not a republished official
+            # series. The badge says so in the HTML itself, not only once app.js has run.
+            own=('<span class="tag own">Authors\u2019 estimate</span>'
+                 if ind["id"] in ("output_gap", "potential_growth") else ""),
             summary=E(summary),
             measures=E(notes[0] if notes else summary),
             matters=E(notes[1] if len(notes) > 1 else ""),

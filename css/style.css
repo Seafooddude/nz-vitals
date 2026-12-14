@@ -81,11 +81,22 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .tile-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 0.8rem; color: var(--grey); }
 /* Changes carry a direction arrow but no colour. Green and red read as good and bad on a dashboard, and for most of
    these series which direction is "good" is either indicator-specific or genuinely contested, so the arrow says it all. */
+/* The save / copy row under each chart. Quiet until wanted: it must not compete with the chart itself. */
+.chartbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 6px 0 0; font-size: 0.8rem; }
+.chartbar .linkbtn { padding: 2px 0; }
+.chartsay { color: var(--grey); font-style: italic; }
+
 .chg { font-weight: 700; color: var(--black); white-space: nowrap; }
+/* On a tile the change carries a note after it ("+490 vs a year ago"), which is too long to hold on one line
+   on a phone. The note wraps; the figure itself never breaks. */
+.chgm { white-space: normal; }
+.chgv { white-space: nowrap; }
 .chg.up::before, .chg.down::before { font-size: 0.7em; margin-right: 0.3em; vertical-align: 0.08em; }
 .chg.up::before { content: "\25B2"; }
 .chg.down::before { content: "\25BC"; }
 .tile .tag { margin: 6px 0 0; }
+/* The authors' own estimates, as against the official series everything else republishes. */
+.tag.own { border-color: var(--blue); color: var(--blue); }
 
 /* Question cards */
 .qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
@@ -265,7 +276,9 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 
 /* Clickable tiles and indicator pages */
 a.tile { display: block; color: inherit; text-decoration: none; }
-a.tile:hover { background: #f4f8fc; }
+/* Only where there is a real pointer. On a touch screen the browser keeps :hover on the last element tapped,
+   so a tile the reader has been to stays tinted long after, which looks like the tile is flagged for something. */
+@media (hover: hover) { a.tile:hover { background: #f4f8fc; } }
 a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 /* Chart titles are links. They used to be plain black headings, giving no sign that 48 of them were clickable. */
 .card h2 a, .card h3 a { color: inherit; text-decoration: underline; text-decoration-color: rgba(17, 17, 17, 0.25); text-underline-offset: 3px; }
@@ -280,7 +293,10 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .hero-meta { color: var(--grey); }
 .lede { margin: 6px 0 18px; max-width: 760px; }
 .bigchart { padding-bottom: 8px; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+/* Flex rather than a grid, so an odd last box stretches across the end of the row instead of sitting alone
+   in the first column with a gap beside it. */
+.stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 8px; }
+.stats > * { flex: 1 1 170px; }
 .stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 .stat .label { cursor: default; border-bottom: 0; }
 .stat b { display: block; font-size: 1.25rem; margin-top: 2px; letter-spacing: -0.02em; }
@@ -343,7 +359,7 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 
 /* Print / save as PDF */
 @media print {
-  .topbar, .site-footer, .skip, .no-print, .menu-btn { display: none !important; }
+  .topbar, .site-footer, .skip, .no-print, .menu-btn, .chartbar { display: none !important; }
   body { font-size: 10.5pt; color: #000; }
   .wrap { max-width: none; padding: 0; }
   a { color: inherit; text-decoration: none; }

@@ -206,6 +206,37 @@
   // The canonical address of an indicator's page. The nightly job gives each indicator a slug and pre-renders
   // <slug>.html; indicator.html?id= still works for links shared before that, and points here with rel=canonical.
   var SLUGS = {};
+  // How unusual is the latest reading, against this series' own record? Econvitals scores its composites this way
+  // and it is the one thing a single number on a tile cannot tell you: whether 3% is a lot. Standard deviations
+  // from the series' own mean, over the ten years to the latest reading where there is that much history, so a
+  // long series is judged against the recent regime rather than against the 1960s.
+  function unusual(ind, years) {
+    var s = (ind.series || []).filter(function (p) { return !p.synthetic && typeof p.value === "number"; });
+    if (s.length < 12) return null;
+    var endT = new Date(s[s.length - 1].date).getTime();
+    var cut = endT - (years || 10) * 31557600000;
+    var w = s.filter(function (p) { return new Date(p.date).getTime() >= cut; });
+    if (w.length < 12) w = s;
+    var n = w.length, sum = 0, k;
+    for (k = 0; k < n; k++) sum += w[k].value;
+    var mean = sum / n, sq = 0;
+    for (k = 0; k < n; k++) sq += (w[k].value - mean) * (w[k].value - mean);
+    var sd = Math.sqrt(sq / (n - 1));
+    if (!sd || !isFinite(sd)) return null;
+    var z = (s[s.length - 1].value - mean) / sd, a = Math.abs(z);
+    var how = a < 0.5 ? "about usual" : a < 1 ? (z > 0 ? "a little above usual" : "a little below usual")
+      : a < 1.75 ? (z > 0 ? "well above usual" : "well below usual")
+      : (z > 0 ? "far above usual" : "far below usual");
+    var first = w[0], span = Math.round((endT - new Date(first.date).getTime()) / 31557600000);
+    return { z: z, how: how, mean: mean, n: n, since: first, years: span };
+  }
+
+  // Most of what the site shows is an official series republished. Two things are not: the output gap and
+  // potential growth are the authors' own estimates. Saying so plainly is both honest and the strongest claim
+  // this site has - nobody else publishes them for New Zealand.
+  var OWN_WORK = { output_gap: 1, potential_growth: 1 };
+  function ownTag(id) { return OWN_WORK[id] ? '<span class="tag own">Authors\u2019 estimate</span>' : ""; }
+
   function indHref(id) { return SLUGS[id] ? SLUGS[id] + ".html" : "indicator.html?id=" + encodeURIComponent(id); }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -466,7 +497,8 @@
       '<div class="tile-value">' + esc(fmtI(latest(ind).value, ind)) +
         (c.suffix ? " <small>" + esc(c.suffix) + "</small>" : "") + "</div>" +
       '<div class="tile-meta"><span>' + esc(fmtDate(latest(ind))) + "</span>" +
-        (chg ? '<span class="chg ' + chg.dir + '">' + esc(chg.text) + " " + esc(c.changeNote || "") + "</span>" : "") + "</div>" +
+        (chg ? '<span class="chg chgm ' + chg.dir + '"><span class="chgv">' + esc(chg.text) + "</span> " +
+          esc(c.changeNote || "") + "</span>" : "") + "</div>" +
       (cx ? '<div class="tile-note">' + esc(cx.text) + "</div>" : "") +
       '<span class="sr-only">' + esc(c.tip) + "</span>";
     return el;
@@ -497,13 +529,13 @@
     el.className = "card";
     el.id = "trend-" + ind.id;
     el.innerHTML =
-      "<h2>" + (ind.placeholder ? esc(ind.name) : '<a href="' + esc(indHref(ind.id)) + '">' + esc(ind.name) + "</a>") + '<span class="tag">' + esc(ind.frequency) + "</span>" +
+      "<h2>" + (ind.placeholder ? esc(ind.name) : '<a href="' + esc(indHref(ind.id)) + '">' + esc(ind.name) + "</a>") + '<span class="tag">' + esc(ind.frequency) + "</span>" + ownTag(ind.id) +
         (ind.placeholder ? '<span class="tag">Coming soon</span>' : "") + "</h2>" +
       (ind.placeholder ? '<p class="soon-text">Not connected to official data yet.</p>'
         : '<div class="chart-host"></div>') +
       '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a>" +
         (ind.placeholder ? "" : " · Latest: " + esc(fmtDate(latest(ind))) + ' · <a href="' + esc(indHref(ind.id)) + '" aria-label="Full history of ' + esc((CFG[ind.id] || {}).label || ind.name) + '">Full history →</a>' +
-          ' · <button type="button" class="linkbtn" data-save>Save chart (PNG)</button>') + "</p>" +
+          "") + "</p>" +
       (ind.placeholder ? "" : '<p class="summary">' + esc(caption(ind)) + "</p>");
     return el;
   }
@@ -574,6 +606,20 @@
     return lines;
   }
   function saveChart(host, ind, sourceText) {
+    chartPng(host, ind, sourceText, function (blob) {
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "nz-vitals-" + String(ind.id || ind.name || "chart").toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+    });
+  }
+
+  // Draws the chart as a PNG and hands the blob to cb. Saving it and copying it to the clipboard are the same
+  // picture, so they share this: title, subtitle, the chart itself, then the source and this site's address, which
+  // is what makes a copied chart worth anything to us once it is in somebody else's article.
+  function chartPng(host, ind, sourceText, cb) {
     var svg = host && host.querySelector("svg");
     if (!svg) return;
     var clone = svg.cloneNode(true), a = svg.querySelectorAll("*"), b = clone.querySelectorAll("*"), drop = [], i;
@@ -591,7 +637,8 @@
       ? (thin ? "Bold line: " : "Solid line: ") + (ci.legend || ind.name) +
         (thin ? ". Thin line: " : ". Dashed line: ") + (ci.legendB || ind.compare.name) + "."
       : caption(ind);
-    var foot = ["Source: " + sourceText + ". NZ Vitals, " + SITE_HOST];
+    var src = sourceText || ind.source || "";
+    var foot = [(src ? "Source: " + src + ". " : "") + "NZ Vitals, " + SITE_HOST];
     if (svg.querySelector(".rec")) foot.push("Grey bands mark recessions (two or more quarters in a row of falling real GDP).");
     var img = new Image();
     img.onload = function () {
@@ -609,13 +656,7 @@
       g.drawImage(img, pad, headH, w, h);
       g.font = "11px Helvetica, Arial, sans-serif";
       foot.forEach(function (ln, n) { g.fillText(ln, pad, headH + h + 8 + n * 16); });
-      cv.toBlob(function (blob) {
-        if (!blob) return;
-        var link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "nz-vitals-" + ind.id.replace(/_/g, "-") + ".png";
-        document.body.appendChild(link); link.click(); link.remove();
-      }, "image/png");
+      cv.toBlob(function (blob) { if (blob) cb(blob); }, "image/png");
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
   }
@@ -960,8 +1001,57 @@
     return wrap;
   }
 
-  function mountChart(host, ind) {
+  // Three buttons under every chart: save the picture, put it on the clipboard ready to paste, or copy a link to
+  // the page it lives on. A chart nobody can get out of the page is a chart nobody quotes, and every copy carries
+  // the source line and this site's address with it.
+  function chartTools(host, ind, sourceText) {
+    if (!host || !host.parentNode || host.parentNode.querySelector(".chartbar")) return;
+    if (host.getAttribute("data-h") === "150") return;   // the small cards beside the questions: too little chart to be worth taking
+    var bar = document.createElement("div");
+    bar.className = "chartbar";
+    bar.innerHTML =
+      '<button type="button" class="linkbtn" data-act="png">Download PNG</button>' +
+      '<button type="button" class="linkbtn" data-act="copy">Copy chart</button>' +
+      '<button type="button" class="linkbtn" data-act="link">Copy link</button>' +
+      '<span class="chartsay" role="status" aria-live="polite"></span>';
+    host.parentNode.insertBefore(bar, host.nextSibling);
+    var say = bar.querySelector(".chartsay");
+    function flash(msg) {
+      say.textContent = msg;
+      setTimeout(function () { if (say.textContent === msg) say.textContent = ""; }, 3000);
+    }
+    bar.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!b) return;
+      var act = b.getAttribute("data-act");
+      if (!host.querySelector("svg")) return;
+      if (act === "png") { saveChart(host, ind, sourceText); flash("Saved"); return; }
+      if (act === "copy") {
+        // Safari only allows a clipboard write started by the click itself, so the item is handed a promise of the
+        // picture rather than the picture. Where images cannot go on the clipboard at all, save the file instead.
+        if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) {
+          saveChart(host, ind, sourceText); flash("Images can't be copied in this browser - downloaded instead"); return;
+        }
+        var png = new Promise(function (res, rej) {
+          var done = false;
+          chartPng(host, ind, sourceText, function (blob) { done = true; res(blob); });
+          setTimeout(function () { if (!done) rej(new Error("chart did not render")); }, 8000);
+        });
+        navigator.clipboard.write([new ClipboardItem({ "image/png": png })])
+          .then(function () { flash("Copied - paste it anywhere"); })
+          .catch(function () { saveChart(host, ind, sourceText); flash("Couldn't copy - downloaded instead"); });
+        return;
+      }
+      var url = SLUGS[ind.id] ? SITE_URL + indHref(ind.id) : location.href.replace(/#.*$/, "");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { flash("Link copied"); }).catch(function () { flash(url); });
+      } else flash(url);
+    });
+  }
+
+  function mountChart(host, ind, sourceText) {
     var lastW = 0;
+    chartTools(host, ind, sourceText);
     function render(force) {
       var w = host.clientWidth;
       if (!w || (w === lastW && force !== true)) return;
@@ -1409,8 +1499,6 @@
         var host = card.querySelector(".chart-host");
         if (host) {
           mountChart(host, ind);
-          var sb = card.querySelector("[data-save]");
-          if (sb) sb.addEventListener("click", function () { saveChart(host, ind, ind.source); });
         }
       });
       sec.hidden = g !== groups[0];
@@ -1573,7 +1661,7 @@
       (next ? '<a href="' + esc(indHref(next.id)) + '">' + esc((CFG[next.id] || {}).label || next.name) + " →</a>" : "<span></span>") + "</nav>";
 
     var head = '<p class="crumb"><a href="index.html">← Dashboard</a></p>' +
-      "<h1>" + esc(ind.name) + '<span class="tag">' + esc(ind.frequency) + "</span></h1>";
+      "<h1>" + esc(ind.name) + '<span class="tag">' + esc(ind.frequency) + "</span>" + ownTag(ind.id) + "</h1>";
     var about = '<section class="about-ind"><h2 class="section-title">What it measures</h2><p>' + esc(notes[0]) + "</p>" +
       '<h2 class="section-title">Why it matters</h2><p>' + esc(notes[1]) + "</p></section>";
     var src = '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a> · " + esc(ind.frequency) + "</p>";
@@ -1606,7 +1694,6 @@
       '<div class="stats" id="stats"></div>' +
       about +
       '<details class="datasec"><summary>Data table and downloads</summary><div class="data-actions"><button type="button" class="btn" id="csv">Download CSV</button>' +
-        '<button type="button" class="btn" id="png">Download chart (PNG)</button>' +
         '<button type="button" class="btn" id="more"></button></div><div id="dtable"></div></details>' + pn;
 
     mountChart(root.querySelector(".chart-host"), ind);
@@ -1614,7 +1701,6 @@
       var mm = minisFor(ind.id, data.indicators), st = $("stats");
       if (mm && st) st.parentNode.insertBefore(mm, st.nextSibling);
     }
-    $("png").addEventListener("click", function () { saveChart(root.querySelector(".chart-host"), ind, ind.source); });
 
     // Stats for the chosen time range
     function stats() {
@@ -1629,7 +1715,14 @@
         box("Change on previous", chgHtml(dPrev), s.length > 1 ? "from " + fmtI(s[s.length - 2].value, ind) + " in " + fmtDate(s[s.length - 2]) : "") +
         (annual ? "" : box("Change on a year ago", chgHtml(dYear), ya ? "from " + fmtI(ya.value, ind) + " in " + fmtDate(ya) : "")) +
         box("Highest (" + span + ")", esc(fmtI(hi.value, ind)), fmtDate(hi)) +
-        box("Lowest (" + span + ")", esc(fmtI(lo.value, ind)), fmtDate(lo));
+        box("Lowest (" + span + ")", esc(fmtI(lo.value, ind)), fmtDate(lo)) +
+        (function () {
+          var u = unusual(ind);
+          if (!u) return "";
+          return box("Against its own record", esc(u.how),
+            (u.z >= 0 ? "+" : "\u2212") + Math.abs(u.z).toFixed(1) + " SD from the "
+            + (u.years >= 2 ? u.years + "-year" : "full") + " average of " + fmtI(u.mean, ind));
+        })();
     }
     stats();
     charts.push(stats);
