@@ -1,0 +1,30 @@
+# Dependabot raises a pull request when something this project depends on needs updating.
+#
+# requirements.txt is pinned to an exact version and file hash, which stops an unreviewed release from
+# reaching the nightly job. The cost of pinning is that nothing ever moves on its own, including a fix for
+# a vulnerability, so this is the other half of that arrangement: Dependabot watches, opens a pull request,
+# and the change still only lands when a person merges it.
+#
+# Check that the hash lines are updated along with the version in any pull request this raises. If they are
+# not, regenerate them with the command in the comment at the top of requirements.txt before merging.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deps"
+
+  # The workflows pin actions by tag (actions/checkout@v4), and a tag can be moved to point at different
+  # code. This keeps those references current; moving them to full commit hashes is the stricter option.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "actions"
