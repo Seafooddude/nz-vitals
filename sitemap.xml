@@ -85,6 +85,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://nz-vitals.pages.dev/productivity.html</loc>
+    <lastmod>2025-03-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://nz-vitals.pages.dev/terms_of_trade.html</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
