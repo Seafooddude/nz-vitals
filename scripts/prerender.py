@@ -68,7 +68,7 @@ SLUGS = {
 }
 
 # Pages that already exist in the repo. A slug must never collide with one of them.
-RESERVED = {"index", "about", "indicator", "region", "briefing", "sitemap", "robots", "404"}
+RESERVED = {"index", "about", "indicator", "region", "briefing", "updates", "sitemap", "robots", "404"}
 
 E = html.escape
 
@@ -257,9 +257,10 @@ PAGE = """<!DOCTYPE html>
             <li><a href="about.html#handling">How the data is handled</a></li>
             <li><a href="about.html#sources">Sources and licensing</a></li>
             <li><a href="about.html#indicators">What each indicator means</a></li>
+            <li><a href="about.html#data">Using the data</a></li>
             <li><a href="about.html#limitations">Limitations</a></li>
             <li><a href="briefing.html">Printable briefing</a></li>
-            <li><a href="feed.xml">Updates feed (RSS)</a></li>
+            <li><a href="updates.html">Updates and feed</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="About">

@@ -1209,6 +1209,20 @@
   // Three buttons under every chart: save the picture, put it on the clipboard ready to paste, or copy a link to
   // the page it lives on. A chart nobody can get out of the page is a chart nobody quotes, and every copy carries
   // the source line and this site's address with it.
+  function copyText(t, done, fail) {
+    var legacy = function () {
+      var a = document.createElement("textarea");
+      a.value = t; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.top = "-1000px";
+      document.body.appendChild(a); a.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(a);
+      if (ok) done(); else if (fail) fail();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, legacy);
+    else legacy();
+  }
+
   function chartTools(host, ind, sourceText) {
     if (!host || !host.parentNode || host.parentNode.querySelector(".chartbar")) return;
     if (host.getAttribute("data-h") === "150") return;   // the small cards beside the questions: too little chart to be worth taking
@@ -1248,9 +1262,7 @@
         return;
       }
       var url = SLUGS[ind.id] ? SITE_URL + indHref(ind.id) : location.href.replace(/#.*$/, "");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { flash("Link copied"); }).catch(function () { flash(url); });
-      } else flash(url);
+      copyText(url, function () { flash("Link copied"); }, function () { flash(url); });
     });
   }
 
@@ -1958,8 +1970,7 @@
     if (cc) cc.addEventListener("click", function () {
       var t = $("citetext").textContent;
       var done = function () { cc.textContent = "Copied"; setTimeout(function () { cc.textContent = "Copy citation"; }, 2500); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(function () {});
-      else done();
+      copyText(t, done);
     });
 
     $("csv").addEventListener("click", function () {
@@ -2398,7 +2409,11 @@
           "<td>" + esc(fmtDate(l)) + '</td><td class="num">' + (chg ? chgHtml(chg) + " <small>" + esc(c.changeNote || "") + "</small>" : "–") + "</td>" +
           "<td>" + (cx ? esc(cx.text) : "–") + "</td></tr>";
       });
-      if (rows) html += '<h2 class="group-title">' + esc(g.title) + '</h2><table class="dtable brief"><thead><tr><th scope="col">Indicator</th><th scope="col" class="num">Latest</th>' +
+      // The section's name sits in the first header cell as well as above the table. On paper a table can run
+      // over a page break, and the repeated header is then the only thing at the top of the page: without this
+      // the reader gets a column of figures with no idea which group they belong to.
+      if (rows) html += '<h2 class="group-title">' + esc(g.title) + '</h2><table class="dtable brief"><thead><tr>' +
+        '<th scope="col"><span class="th-screen">Indicator</span><span class="th-print">' + esc(g.title) + '</span></th><th scope="col" class="num">Latest</th>' +
         '<th scope="col">Period</th><th scope="col" class="num">Change</th><th scope="col">Context</th></tr></thead><tbody>' + rows + "</tbody></table>";
     });
     if (upcoming().length) html += '<h2 class="group-title">Coming up</h2>' + releasesHtml(5);
@@ -2428,8 +2443,49 @@
       });
   }
 
+  // ---- updates page (updates.html): the feed, in a form a person can read --------------
+  // The feed file itself is XML. Browsers used to pretty-print it; Chrome no longer does, so a reader who clicks
+  // "Updates" in the footer would otherwise land on a wall of markup and reasonably conclude the site is broken.
+  // This page is the human end of the same data: the feed is still there for machines, linked from here.
+  function startUpdates() {
+    var root = $("updates");
+    var copy = $("feedcopy"), addr = $("feedurl");
+    if (addr) addr.textContent = SITE_URL + "feed.xml";
+    if (copy && addr) {
+      copy.addEventListener("click", function () {
+        var t = addr.textContent;
+        var done = function () { copy.textContent = "Copied"; setTimeout(function () { copy.textContent = "Copy feed address"; }, 1600); };
+        copyText(t, done);
+      });
+    }
+    fetch("data/feed_items.json").then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        if (!items.length) {
+          root.innerHTML = '<h2>Recent updates</h2><p class="status">No new figures have been published since the ' +
+            'feed started. Entries appear here as each official release lands \u2014 the release dates are on the ' +
+            '<a href="index.html#coming-up">home page</a>.</p>';
+          return;
+        }
+        // One heading per day of publishing, so a reader can see a release morning at a glance.
+        var html = '<h2>Recent updates</h2><div class="feedlist">', day = null;
+        items.forEach(function (i) {
+          if (i.published !== day) { day = i.published; html += '<h3 class="feedday">' + esc(isoToText(day)) + "</h3>"; }
+          var v = typeof i.value === "number"
+            ? String(Math.round(i.value * 100) / 100) + (i.unit === "%" ? "%" : "")
+            : "a new reading";
+          html += '<div class="feeditem"><p class="feedline"><a href="' + esc((i.slug || "") + ".html") + '">' +
+            esc(i.name) + "</a> \u2014 <strong>" + esc(v) + "</strong> for " + esc(i.label) + "</p>" +
+            '<p class="feedsrc">' + esc(i.source || "official statistics") + "</p></div>";
+        });
+        root.innerHTML = html + "</div>";
+      });
+  }
+
   // ---- start ----------------------------------------------------------------
 
+  if ($("updates")) { startUpdates(); return; }
   if ($("briefing")) { startBriefing(); return; }
   if ($("detail")) { startDetail(); return; }
   if ($("rpage")) { startRegion(); return; }

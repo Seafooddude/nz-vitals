@@ -66,6 +66,26 @@
     <h2 id="revisions">Revisions</h2>
     <p>Statistical agencies restate figures as more information arrives. Quarterly GDP, for instance, is published three times, and the first estimate can move by more than the change everyone argued about at the time. Because this site rebuilds itself from the official releases every night, it holds yesterday&#8217;s figures as well as today&#8217;s, so it can record what changed. Each indicator page lists any value that moved after it had already appeared here, what it was, what it became, and the date the change was picked up. Where a whole series shifts at once, which happens when an agency rebases an index or changes a definition, that is not a revision and is not recorded as one. The record starts from December 2026 and builds up over time; it is a record of what this site published, not of every revision the agency has ever made.</p>
 
+    <h2 id="data">Using the data</h2>
+    <p>Everything on this site is drawn from a handful of plain JSON files, and those files are public. If you
+    want the numbers rather than the charts, read them directly — there is no key, no sign-up and no rate limit,
+    and the files are rebuilt every night.</p>
+    <ul>
+      <li><code>data/data.json</code> — every national indicator with its full history. Each entry carries
+      <code>id</code>, <code>name</code>, <code>unit</code>, <code>frequency</code>, <code>source</code>,
+      <code>url</code>, <code>slug</code> and a <code>series</code> of <code>{date, label, value}</code> points,
+      oldest first. The file also carries the date it was last rebuilt.</li>
+      <li><code>data/regional_metrics.json</code> — the regional series behind the Regions section.</li>
+      <li><code>data/at_risk.json</code> — the Inflation-at-Risk and Fiscal-at-Risk probabilities.</li>
+      <li><code>data/revisions.json</code> — figures that changed after they had already been published here.</li>
+      <li><code>data/releases.json</code> — the official release calendar the site counts down to.</li>
+      <li><code>feed.xml</code> — an <a href="updates.html">updates feed</a> announcing each new reading.</li>
+    </ul>
+    <p>Series are kept in the units the agency publishes, so a figure here matches the figure in the release it
+    came from. Field names are stable: new fields may be added, but existing ones are not renamed or repurposed
+    without the old name continuing to work. If you build something on these files, please cite the original
+    agency as well as this site — every indicator page carries a ready-made citation.</p>
+
     <h2 id="limitations">Limitations</h2>
     <p>Source agencies revise their data, and releases can arrive later than the date shown. This site is for general information only and is not financial advice.</p>
 
@@ -150,9 +170,10 @@
             <li><a href="about.html#handling">How the data is handled</a></li>
             <li><a href="about.html#sources">Sources and licensing</a></li>
             <li><a href="about.html#indicators">What each indicator means</a></li>
+            <li><a href="about.html#data">Using the data</a></li>
             <li><a href="about.html#limitations">Limitations</a></li>
             <li><a href="briefing.html">Printable briefing</a></li>
-            <li><a href="feed.xml">Updates feed (RSS)</a></li>
+            <li><a href="updates.html">Updates and feed</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="About">
