@@ -33,7 +33,7 @@ jobs:
           # -A so that pages for retired indicators are removed as well as added.
           # Quoted so git expands the pattern, not the shell: a shell glob cannot match a file that has
           # just been deleted, so retired pages would never be staged for removal.
-          git add -A -- data/data.json sitemap.xml data/raw/statsnz_series.csv '*.html'
+          git add -A -- data/data.json data/revisions.json data/feed_items.json data/child_poverty.json data/raw/child_poverty_national.csv data/raw/child_poverty_regional.csv sitemap.xml feed.xml data/raw/statsnz_series.csv '*.html'
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else
