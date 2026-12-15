@@ -295,34 +295,87 @@
       return '<span class="rkeyi"><span class="rsw rsw' + j + '"></span>' + esc(nm) + "</span>";
     }).join("") + "</p>" : "";
 
-    return '<figure class="riskfig"><svg class="riskchart" viewBox="0 0 ' + W + " " + H +
+    return '<figure class="riskfig' + (opts.panelClass ? " risk-" + opts.panelClass : "") + '"><svg class="riskchart" viewBox="0 0 ' + W + " " + H +
       '" role="img" aria-label="' + esc(opts.alt) + '" preserveAspectRatio="xMidYMid meet">' +
       (opts.title ? '<text class="rtitle" x="' + L + '" y="18">' + esc(opts.title) + "</text>" : "") +
       svg.join("") + "</svg>" + key +
       (opts.caption ? "<figcaption>" + esc(opts.caption) + "</figcaption>" : "") + "</figure>";
   }
 
+  // Each at-risk figure is presented exactly as the output gap beside it: a card with a title, the authors'
+  // badge, a sentence saying what the latest reading is, a source line, and the same save and copy buttons.
+  // It is the same kind of claim by the same people, so it should not look like a different kind of thing.
+  function riskCard(opts) {
+    var el = document.createElement("article");
+    el.className = "card";
+    el.id = "risk-" + opts.id;
+    el.innerHTML =
+      "<h2>" + esc(opts.title) + '<span class="tag">' + esc(opts.frequency || "Quarterly") + "</span>" +
+        '<span class="tag own">Authors\u2019 estimate</span></h2>' +
+      '<div class="chart-host riskhost" data-h="300"></div>' +
+      '<p class="summary">' + esc(opts.summary) + "</p>" +
+      '<p class="source">Source: <a href="https://github.com/mjryan242/NZvitals">authors\u2019 calculation</a> \u00b7 ' +
+        esc(opts.when) + ' \u00b7 <a href="about.html#at-risk">How it is estimated</a></p>';
+    el.querySelector(".chart-host").innerHTML = opts.svg;
+    chartTools(el.querySelector(".chart-host"), { id: opts.id, name: opts.title, source: opts.source }, opts.source);
+    return el;
+  }
+
   function renderAtRisk(d) {
-    var host = $("inflation-risk"), fh = $("fiscal-risk");
-    if (host && d.inflation && d.inflation.items) {
-      var names = { 1: "Next quarter", 4: "4 quarters ahead", 8: "8 quarters ahead" };
+    var grid = $("atrisk-grid");
+    if (!grid || !d) return;
+    grid.innerHTML = "";
+    var pct = function (v) { return Math.round(v) + "%"; };
+
+    if (d.inflation && d.inflation.items && d.inflation.items.length) {
+      var names = { 1: "next quarter", 4: "a year out", 8: "two years out" };
       var gs = d.inflation.items.map(function (it) {
-        return { label: names[it.horizon] || it.horizon + " quarters", values: [it.below, it.above] };
+        return { label: (names[it.horizon] || it.horizon + "q").replace(/^./, function (c) { return c.toUpperCase(); }),
+                 values: [it.below, it.above] };
       });
-      host.innerHTML = riskPanel(gs, ["Below 1% (too cold)", "Above 3% (too hot)"], {
-        max: 100,
-        alt: "Probability that annual CPI inflation falls outside the 1 to 3 percent band, by horizon.",
-        caption: "Probability annual CPI inflation is outside the 1\u20133% band. Forecast origin " +
-          esc(d.inflation.origin || "") + "."
-      });
+      var first = d.inflation.items[0], last = d.inflation.items[d.inflation.items.length - 1];
+      grid.appendChild(riskCard({
+        id: "inflation",
+        title: "Inflation-at-Risk",
+        summary: "The chance annual CPI inflation sits above 3% is " + pct(first.above) + " " +
+          (names[first.horizon] || "") + ", and " + pct(last.above) + " " + (names[last.horizon] || "") +
+          ". The chance it falls below 1% " + (names[last.horizon] || "") + " is " + pct(last.below) + ".",
+        when: "Forecast origin " + (d.inflation.origin || ""),
+        source: "Authors' calculation, after Adrian, Boyarchenko and Giannone (2019)",
+        svg: riskPanel(gs, ["Below 1% (too cold)", "Above 3% (too hot)"], {
+          max: 100, alt: "Probability that annual CPI inflation falls outside the 1 to 3 percent band, by horizon."
+        })
+      }));
     }
+
+    (d.fiscal && d.fiscal.groups ? d.fiscal.groups : []).forEach(function (grp, gi) {
+      var gs = grp.items.map(function (it) { return { label: String(it.year), values: [it.prob] }; });
+      var a = grp.items[0], b = grp.items[grp.items.length - 1];
+      var short = grp.model === "debt" ? "net debt stays below 40% of GDP" : "the operating balance is back in surplus";
+      grid.appendChild(riskCard({
+        id: grp.model,
+        title: grp.model === "debt" ? "Debt-at-Risk" : "Deficit-at-Risk",
+        frequency: "Annual",
+        summary: "The chance " + short + " is " + pct(a.prob) + " in " + a.year + ", rising to " +
+          pct(b.prob) + " by " + b.year + "." +
+          (typeof b.median === "number" ? " The median path has it at " + (b.median < 0 ? "\u2212" : "") +
+            Math.abs(b.median).toFixed(1) + "% of GDP in " + b.year + "." : ""),
+        when: "Forecast origin " + (d.fiscal.origin || ""),
+        source: "Authors' calculation, after Adrian, Boyarchenko and Giannone (2019)",
+        svg: riskPanel(gs, [grp.label], {
+          max: 100, panelClass: grp.model,
+          alt: grp.label + " by forecast year."
+        })
+      }));
+    });
+
     var it = $("inflation-risk-table");
     if (it && d.inflation && d.inflation.items) {
-      var names2 = { 1: "Next quarter", 4: "4 quarters ahead", 8: "8 quarters ahead" };
+      var n2 = { 1: "Next quarter", 4: "4 quarters ahead", 8: "8 quarters ahead" };
       it.innerHTML = '<div class="tablewrap"><table class="dtable"><caption class="sr-only">Probability annual CPI inflation is outside the 1 to 3 percent band</caption>' +
         '<thead><tr><th scope="col">Horizon</th><th scope="col">Quarter</th><th scope="col">Below 1%</th><th scope="col">Above 3%</th></tr></thead><tbody>' +
         d.inflation.items.map(function (r) {
-          return '<tr><th scope="row">' + esc(names2[r.horizon] || r.horizon + " quarters") + "</th><td>" +
+          return '<tr><th scope="row">' + esc(n2[r.horizon] || r.horizon + " quarters") + "</th><td>" +
             esc(r.quarter) + "</td><td>" + r.below.toFixed(1) + "%</td><td>" + r.above.toFixed(1) + "%</td></tr>";
         }).join("") + "</tbody></table></div>";
     }
@@ -335,16 +388,6 @@
             return '<tr><th scope="row">' + r.year + "</th><td>" + r.prob.toFixed(1) + "%</td><td>" +
               (typeof r.median === "number" ? r.median.toFixed(1) : "\u2013") + "</td></tr>";
           }).join("") + "</tbody></table></div>";
-      }).join("");
-    }
-    if (fh && d.fiscal && d.fiscal.groups) {
-      fh.innerHTML = d.fiscal.groups.map(function (grp, gi) {
-        var gs = grp.items.map(function (it) { return { label: String(it.year), values: [it.prob] }; });
-        return '<div class="riskcol riskcol' + gi + '">' + riskPanel(gs, [grp.label], {
-          max: 100, title: grp.label.replace(/^P\(|\)$/g, ""),
-          alt: grp.label + " by forecast year.",
-          caption: ""
-        }) + "</div>";
       }).join("");
     }
   }
