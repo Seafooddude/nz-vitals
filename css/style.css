@@ -557,3 +557,10 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 
 /* While a search filters the charts, the group tabs no longer describe what is on screen. */
 .jumpseg.filtering { opacity: 0.55; }
+
+/* Revisions. The agency's first word against its latest one. */
+.revtable th[scope="row"] { font-weight: 500; text-align: left; }
+.revtable td { font-variant-numeric: tabular-nums; }
+.revtable .chg.up { color: var(--black); }
+.revtable .chg.down { color: var(--black); }
+.citetext { font-size: 0.9rem; line-height: 1.55; max-width: 72ch; }

@@ -227,6 +227,10 @@ INDICATORS = [
     _ind("exports_vol", "Export volumes (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -30, 30),
     _ind("imports_vol", "Import volumes (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -30, 30),
     _ind("gne", "Real domestic demand (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -25, 30),
+    # What a country earns for what it sells against what it pays for what it buys. For an exporter of food and
+    # logs this moves national income more than most things the site tracks, and it is nobody's quarterly growth
+    # rate: the level is the story, so it is shown as the index Stats NZ publishes.
+    _ind("terms_of_trade", "Terms of trade (goods)", "index", "Quarterly", "Stats NZ Overseas Trade Indexes", "https://www.stats.govt.nz/information-releases/overseas-trade-indexes-september-2026-quarter-provisional/", 500, 2500),
     _ind("underutilisation", "Underutilisation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
     _ind("neet", "Young people not in work or study (NEET rate)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
     _ind("output_gap", "Output gap (% of potential)", "%", "Quarterly", AUTHORS_GAP_SRC, AUTHORS_URL, -15, 15),
@@ -937,6 +941,7 @@ FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_
             "exports_vol": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", EXPORTS_VOL_ID)),
             "imports_vol": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", IMPORTS_VOL_ID)),
             "gne": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", GNE_ID)),
+            "terms_of_trade": lambda: statsnz.level("terms_of_trade", 1),
             "wages_private": fetch_wages_private,
             "wages": lambda: _newest(lambda: statsnz.change("lci", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID)),
             "nontradables": lambda: _newest(lambda: statsnz.change("nontradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID)),
@@ -1180,6 +1185,149 @@ def validate(meta, series):
             raise ValueError(f"value out of range: {point}")
 
 
+REVISIONS_FILE = ROOT / "data" / "revisions.json"
+REVISIONS_KEEP = 400          # enough for a couple of years of quarterly revisions
+REVISIONS_PER_RUN = 12        # one release never revises more than a handful of quarters
+REVISIONS_RESHAPE = 0.4       # above this share of the series moving, it is a rebasing, not a revision
+
+
+FEED_FILE = ROOT / "feed.xml"
+FEED_LOG = ROOT / "data" / "feed_items.json"
+FEED_KEEP = 60
+
+
+def _xml(t):
+    return (str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;").replace("'", "&apos;"))
+
+
+def record_feed(old_by_id, out, today):
+    """Append an entry for every indicator that gained a new reading, and rewrite feed.xml.
+
+    The site has no way for a reader to hear from it again. A feed is the one subscription that costs nothing to
+    run: no mailing list, no third-party script, nothing for the content security policy to object to, and it is
+    what newsroom tooling still reads. Only genuinely new observations go in; a revision to an old figure is
+    recorded elsewhere, and a run that finds nothing new adds nothing.
+    """
+    try:
+        log = json.loads(FEED_LOG.read_text()).get("items", []) if FEED_LOG.exists() else []
+    except Exception:
+        log = []
+    known = {(i.get("id"), i.get("date")) for i in log}
+
+    for entry in out:
+        series = entry.get("series") or []
+        if not series:
+            continue
+        prev = old_by_id.get(entry["id"]) or {}
+        had = {p["date"] for p in (prev.get("series") or [])}
+        fresh = [p for p in series if p["date"] not in had and (entry["id"], p["date"]) not in known]
+        if not fresh or not had:        # nothing new, or this is the first run for the indicator
+            continue
+        p = fresh[-1]                   # one entry per indicator per run: the newest reading
+        log.append({"id": entry["id"], "name": entry["name"], "unit": entry.get("unit"),
+                    "date": p["date"], "label": p.get("label") or p["date"], "value": p.get("value"),
+                    "slug": entry.get("slug") or prerender.slug_for(entry["id"]),
+                    "source": entry.get("source", ""), "published": today})
+
+    log.sort(key=lambda i: (i.get("published", ""), i.get("date", "")), reverse=True)
+    log = log[:FEED_KEEP]
+    FEED_LOG.write_text(json.dumps({"items": log}, indent=2) + "\n")
+
+    def value_text(i):
+        v = i.get("value")
+        if not isinstance(v, (int, float)):
+            return "a new reading"
+        shown = ("%.2f" % v).rstrip("0").rstrip(".")
+        return shown + ("%" if i.get("unit") == "%" else "")
+
+    items = []
+    for i in log:
+        link = SITE + (i.get("slug") or "") + ".html"
+        title = "%s: %s (%s)" % (i["name"], value_text(i), i["label"])
+        desc = "%s was %s in %s. Source: %s." % (i["name"], value_text(i), i["label"], i.get("source") or "official statistics")
+        items.append(
+            "    <item>\n      <title>%s</title>\n      <link>%s</link>\n      <guid isPermaLink=\"false\">%s</guid>\n"
+            "      <description>%s</description>\n      <pubDate>%s</pubDate>\n    </item>\n"
+            % (_xml(title), _xml(link), _xml("%s-%s" % (i["id"], i["date"])), _xml(desc),
+               _xml(_rfc822(i.get("published") or today))))
+
+    FEED_FILE.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        "  <channel>\n    <title>NZ Vitals</title>\n    <link>%s</link>\n"
+        '    <atom:link href="%sfeed.xml" rel="self" type="application/rss+xml"/>\n'
+        "    <description>New Zealand economic indicators, updated as each official release is published.</description>\n"
+        "    <language>en-nz</language>\n    <lastBuildDate>%s</lastBuildDate>\n%s  </channel>\n</rss>\n"
+        % (_xml(SITE), _xml(SITE), _xml(_rfc822(today)), "".join(items)))
+    return len(items)
+
+
+def _rfc822(iso):
+    d = datetime.strptime(iso[:10], "%Y-%m-%d")
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    mons = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    return "%s, %02d %s %d 00:00:00 +0000" % (days[d.weekday()], d.day, mons[d.month - 1], d.year)
+
+
+def record_revisions(old_by_id, out, today):
+    """Note every published figure that changed value since the last run.
+
+    Statistical agencies revise. GDP for a quarter is published three times and the first print is often wrong by
+    more than the number everyone argued about. Nobody in New Zealand publishes those changes, and this site is in
+    a position to: it already holds yesterday's figures, so the comparison is free. A value that moves for a date
+    that was already published is a revision; a new date appearing is just the next release and is not recorded.
+    """
+    try:
+        book = json.loads(REVISIONS_FILE.read_text()) if REVISIONS_FILE.exists() else {}
+    except Exception:
+        book = {}
+    items = [i for i in book.get("items", []) if isinstance(i, dict)]
+    seen = {(i.get("id"), i.get("date")) for i in items}
+    added = 0
+
+    for entry in out:
+        prev = old_by_id.get(entry["id"])
+        if not prev or not prev.get("series") or not entry.get("series"):
+            continue
+        before = {p["date"]: p for p in prev["series"] if isinstance(p.get("value"), (int, float))}
+        after = [p for p in entry["series"] if isinstance(p.get("value"), (int, float))]
+        shared = [p for p in after if p["date"] in before]
+        if not shared:
+            continue
+        moved = [p for p in shared if round(p["value"], 4) != round(before[p["date"]]["value"], 4)]
+        if not moved:
+            continue
+        if len(moved) / len(shared) > REVISIONS_RESHAPE:
+            # The whole series shifted: a new base year, a different source, a redefinition. Calling that a
+            # revision would bury the real ones, so say it happened and record nothing.
+            print(f"NOTE: {entry['id']}: {len(moved)} of {len(shared)} values changed - treated as a rebasing, not revisions.",
+                  file=sys.stderr)
+            continue
+        for p in sorted(moved, key=lambda q: q["date"], reverse=True)[:REVISIONS_PER_RUN]:
+            was = before[p["date"]]["value"]
+            items.append({
+                "id": entry["id"], "name": entry["name"], "unit": entry.get("unit"),
+                "date": p["date"], "label": p.get("label") or p["date"],
+                "was": was, "now": p["value"], "change": round(p["value"] - was, 6),
+                "noticed": today,
+            })
+            added += 1
+
+    items.sort(key=lambda i: (i.get("noticed", ""), i.get("date", "")), reverse=True)
+    # One date can be revised more than once; keep each revision, but never two identical rows from one run.
+    unique, stamp = [], set()
+    for i in items:
+        key = (i.get("id"), i.get("date"), i.get("noticed"), i.get("now"))
+        if key in stamp:
+            continue
+        stamp.add(key)
+        unique.append(i)
+    REVISIONS_FILE.write_text(json.dumps({"updated": today, "items": unique[:REVISIONS_KEEP]}, indent=2) + "\n")
+    if added:
+        print(f"NOTE: recorded {added} revision(s) to figures already published.", file=sys.stderr)
+    return added
+
+
 def main():
     old = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else {"indicators": []}
     old_by_id = {i["id"]: i for i in old["indicators"]}
@@ -1233,6 +1381,17 @@ def main():
         result["regions"] = regions
     if population:
         result["population"] = population
+    # Before the new figures replace the old ones on disk, note what changed.
+    try:
+        record_feed(old_by_id, out, result["updated"][:10])
+    except Exception as exc:
+        print(f"WARNING: could not write the feed ({exc.__class__.__name__}: {exc}).", file=sys.stderr)
+
+    try:
+        record_revisions(old_by_id, out, result["updated"][:10])
+    except Exception as exc:
+        print(f"WARNING: could not record revisions ({exc.__class__.__name__}: {exc}).", file=sys.stderr)
+
     DATA_FILE.write_text(json.dumps(result, indent=2) + "\n")
 
     # The yearly child poverty release. Checked every run because it costs one small download, and missing it

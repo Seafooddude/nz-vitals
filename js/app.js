@@ -87,7 +87,10 @@
     bond10: { label: "10-year govt bond", dp: 2, bp: true, change: "year", changeNote: "vs a year ago",
            tip: "The interest rate the government pays to borrow for 10 years. It anchors long-term fixed mortgage rates." },
     twi: { label: "NZ dollar (TWI)", change: "year", changeNote: "vs a year ago",
-           tip: "Trade-weighted index: the NZ dollar against a basket of our main trading partners' currencies." }
+           tip: "Trade-weighted index: the NZ dollar against a basket of our main trading partners' currencies." },
+    terms_of_trade: { label: "Terms of trade", change: "year", changeNote: "vs a year ago", dp: 0,
+                      suffix: "June 2002 = 1000",
+                      tip: "Export prices against import prices. Above 1000, New Zealand is getting more for what it sells than it did in mid-2002." }
   };
 
   // Each question card leads with an answer worked out from the data, then the numbers behind it.
@@ -186,7 +189,7 @@
     { id: "communities", title: "Crime and education", ids: ["m_crime_total", "m_crime_burglary", "m_crime_vehicle", "m_crime_assault", "m_leavers_l2", "m_leavers_l3"] },
     { id: "confidence", title: "Confidence", ids: ["consumer_conf", "business_conf"] },
     { id: "rates", title: "Interest rates and markets", ids: ["ocr", "bond10"] },
-    { id: "dollar", title: "The NZ dollar and trade", ids: ["twi", "current_account"] }
+    { id: "dollar", title: "The NZ dollar and trade", ids: ["twi", "terms_of_trade", "current_account"] }
   ];
 
   // Chart time range (years back from the newest point; 0 = everything we hold).
@@ -250,6 +253,49 @@
     var onScroll = function () { b.hidden = window.scrollY < 900; };
     window.addEventListener("scroll", onScroll, { passive: true });
   });
+
+  // A ready-made reference. Academics will cite a page that tells them how; most will not stop to work it out,
+  // and a site that is cited properly is a site that gets found.
+  function citeHtml(ind, data) {
+    var when = (data && data.updated || "").slice(0, 10);
+    var year = when ? when.slice(0, 4) : String(new Date().getFullYear());
+    var url = SITE_URL + indHref(ind.id);
+    var text = "Cameron, M., Ryan, M., & Dunseath, T. (" + year + "). " + ind.name +
+      ". NZ Vitals. Retrieved " + (when ? isoToText(when) : "") + ", from " + url;
+    return '<details class="datasec cite"><summary>Cite this page</summary>' +
+      '<p class="citetext" id="citetext">' + esc(text) + "</p>" +
+      '<div class="data-actions"><button type="button" class="btn" id="citecopy">Copy citation</button></div>' +
+      '<p class="hint">Figures are revised, so the date you retrieved them is part of the reference.</p></details>';
+  }
+
+  // ---- Revisions (data/revisions.json) --------------------------------------------------
+  // Written by the nightly job when a figure that was already published comes back with a different value.
+  var REV = null;
+  function loadRevisions() {
+    return fetch("data/revisions.json").then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; }).then(function (d) { REV = d; return d; });
+  }
+
+  // What the agency said then, and what it says now. Shown only where there is something to show.
+  function revisionsHtml(ind, limit) {
+    if (!REV || !REV.items) return "";
+    var mine = REV.items.filter(function (i) { return i.id === ind.id; }).slice(0, limit || 6);
+    if (!mine.length) return "";
+    var rows = mine.map(function (i) {
+      var dir = i.change > 0 ? "up" : i.change < 0 ? "down" : "";
+      return "<tr><th scope=\"row\">" + esc(i.label) + "</th>" +
+        "<td>" + esc(fmtI(i.was, ind)) + "</td>" +
+        "<td>" + esc(fmtI(i.now, ind)) + "</td>" +
+        '<td class="chg ' + dir + '">' + esc((i.change > 0 ? "+" : "\u2212") + fmtRaw(Math.abs(i.change), ind.unit, dpOf(ind))) + "</td>" +
+        "<td>" + esc(isoToText(i.noticed)) + "</td></tr>";
+    }).join("");
+    return '<section id="revisions"><h2 class="section-title">How this figure has been revised</h2>' +
+      '<p class="hint">Statistical agencies restate figures as more information arrives. Each row is a value that changed after ' +
+      'it had already been published here, newest first. <a href="about.html#revisions">How this is recorded</a>.</p>' +
+      '<div class="tablewrap"><table class="dtable revtable"><caption class="sr-only">Revisions to ' + esc(ind.name) + '</caption><thead><tr>' +
+      "<th scope=\"col\">Period</th><th scope=\"col\">Was</th><th scope=\"col\">Became</th><th scope=\"col\">Change</th><th scope=\"col\">Date</th>" +
+      "</tr></thead><tbody>" + rows + "</tbody></table></div></section>";
+  }
 
   // ---- MBIE regional metrics (data/regional_metrics.json) -------------------------------
   // The New Zealand series become ordinary indicators (ids start "m_") so they get Trends cards and their own pages.
@@ -1697,6 +1743,8 @@
       '<article class="card bigchart">' + ctitle(ind.name, unitSuffix(ind).replace(/^ /, ""), 2) + '<div class="chart-host" data-h="340"></div></article>' + src +
       '<div class="stats" id="stats"></div>' +
       about +
+      revisionsHtml(ind) +
+      citeHtml(ind, data) +
       '<details class="datasec"><summary>Data table and downloads</summary><div class="data-actions"><button type="button" class="btn" id="csv">Download CSV</button>' +
         '<button type="button" class="btn" id="more"></button></div><div id="dtable"></div></details>' + pn;
 
@@ -1746,6 +1794,14 @@
     }
     table();
     $("more").addEventListener("click", function () { all = !all; table(); });
+    var cc = $("citecopy");
+    if (cc) cc.addEventListener("click", function () {
+      var t = $("citetext").textContent;
+      var done = function () { cc.textContent = "Copied"; setTimeout(function () { cc.textContent = "Copy citation"; }, 2500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(function () {});
+      else done();
+    });
+
     $("csv").addEventListener("click", function () {
       var rows = ["date,period,value"].concat(s.map(function (p) { return [p.date, '"' + fmtDate(p) + '"', p.value].join(","); }));
       var a = document.createElement("a");
@@ -1764,6 +1820,7 @@
       })
       .then(function (data) { return loadMetrics().then(function (M) { addMbie(data, M); return data; }); })
       .then(function (data) { return loadNotes().then(function () { return data; }); })
+      .then(function (data) { return loadRevisions().then(function () { return data; }); })
       .then(function (data) { return loadReleases().then(function () { findRecessions(data); renderDetail(data); setupRange(data); }); })
       .catch(function (err) {
         $("detail").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
@@ -2219,6 +2276,7 @@
   setupRange();
   Promise.all([
     loadReleases(),
+    loadRevisions(),
     fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json().then(retire);
@@ -2229,7 +2287,7 @@
     loadMetrics()
   ])
     .then(function (res) {
-      var data = res[1], geo = res[2], profile = res[3], metrics = res[4];
+      var data = res[2], geo = res[3], profile = res[4], metrics = res[5];
       addMbie(data, metrics);
       var by = {};
       data.indicators.forEach(function (ind) { by[ind.id] = ind; });

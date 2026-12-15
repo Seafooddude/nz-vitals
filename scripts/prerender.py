@@ -193,6 +193,7 @@ PAGE = """<!DOCTYPE html>
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{site}og-image.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="NZ Vitals" href="feed.xml">
   <link rel="stylesheet" href="css/style.css">
   <script type="application/ld+json">
 {schema}
@@ -256,6 +257,7 @@ PAGE = """<!DOCTYPE html>
             <li><a href="about.html#indicators">What each indicator means</a></li>
             <li><a href="about.html#limitations">Limitations</a></li>
             <li><a href="briefing.html">Printable briefing</a></li>
+            <li><a href="feed.xml">Updates feed (RSS)</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="About">
@@ -299,6 +301,7 @@ REGION_PAGE = """<!DOCTYPE html>
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{site}og-image.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="NZ Vitals" href="feed.xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>

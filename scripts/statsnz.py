@@ -53,6 +53,9 @@ DATASETS = {
     "childpoverty": dict(
         pattern=r"/assets/[^\"']*[Cc]hild-poverty-statistics[^\"']*/Download-data/[^\"']*\.zip",
         exclude=(), members=None, env="NZV_STATSNZ_CHILDPOVERTY_FILE"),
+    "trade": dict(
+        pattern=r"/assets/[^\"']*International-trade[^\"']*/Download-data/[^\"']*overseas-trade-indexes[^\"']*\.csv",
+        exclude=("visualisation",), members=None, env="NZV_STATSNZ_TRADE_FILE"),
     "cpi": dict(
         pattern=r"/assets/[^\"']*Consumers-price-index[^\"']*tradeables-and-non-tradeables\.csv",
         exclude=(), members=None, env="NZV_STATSNZ_CPI_FILE"),
@@ -61,6 +64,7 @@ DATASETS = {
 # name -> (dataset, Series_reference)
 REFS = {
     "gdp": ("gdp", "SNEQ.SG01RSC00B01"),           # production GDP, chain volume, seasonally adjusted, $m
+    "terms_of_trade": ("trade", "OTPQ.STTZZ5"),    # goods terms of trade, all countries, June 2002 quarter = 1000
     "gdp_roll_M": ("gdp", "SNEA.SG00RAC00B01M"),   # rolling annual totals of real GDP (unadjusted), years ending Mar / Jun / Sep / Dec:
     "gdp_roll_J": ("gdp", "SNEA.SG00RAC00B01J"),   # the basis of Stats NZ's "annual average % change" in GDP
     "gdp_roll_S": ("gdp", "SNEA.SG00RAC00B01S"),
