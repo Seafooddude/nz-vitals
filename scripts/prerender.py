@@ -36,6 +36,8 @@ SLUGS = {
     "exports_vol": "export-volumes",
     "imports_vol": "import-volumes",
     "gne": "real-domestic-demand",
+    "terms_of_trade": "terms-of-trade",
+    "productivity": "labour-productivity",
     "output_gap": "output-gap",
     "potential_growth": "potential-gdp-growth",
     "unemployment": "unemployment-rate",
@@ -66,7 +68,7 @@ SLUGS = {
 }
 
 # Pages that already exist in the repo. A slug must never collide with one of them.
-RESERVED = {"index", "about", "indicator", "region", "briefing", "sitemap", "robots"}
+RESERVED = {"index", "about", "indicator", "region", "briefing", "sitemap", "robots", "404"}
 
 E = html.escape
 
@@ -481,9 +483,20 @@ def build(verbose=True):
     region_slugs = build_regions(site, data.get("updated", date.today().isoformat()), verbose)
 
     # Remove pages for indicators or regions that have gone, so nothing stale is left to be indexed.
+    by_id = {i["id"] for i in data.get("indicators", [])}
     keep = {s + ".html" for s in written} | {s + ".html" for s in region_slugs.values()}
     for old in ROOT.glob("*.html"):
+        # A page this script wrote carries an nzv-id. If the indicator still exists but now lives at a different
+        # address - a slug was added or changed - the old file is stale too, otherwise it sits there as a second
+        # copy of the same page for search engines to find.
         stale = old.stem in SLUGS.values() or old.stem.startswith("indicator-") or old.stem.endswith("-economy")
+        if not stale:
+            try:
+                m = re.search(r'<meta name="nzv-id" content="([^"]+)"', old.read_text(encoding="utf-8"))
+            except Exception:
+                m = None
+            if m and m.group(1) in by_id and slug_for(m.group(1)) != old.stem:
+                stale = True
         if old.name not in keep and old.stem not in RESERVED and stale:
             old.unlink()
 
