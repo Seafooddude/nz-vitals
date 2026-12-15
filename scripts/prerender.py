@@ -221,7 +221,7 @@ PAGE = """<!DOCTYPE html>
     <!-- Written by scripts/prerender.py so the page has real content without JavaScript.
          app.js replaces this with the interactive version once it loads. -->
     <div id="detail">
-      <p class="crumb"><a href="index.html">&#8592; Dashboard</a></p>
+      <p class="crumb"><a href="index.html">&#8592; Dashboard</a>{crumb}</p>
       <h1>{name}{own}</h1>
       <p class="lede">{summary}</p>
       <h2>What it measures</h2>
@@ -249,6 +249,18 @@ PAGE = """<!DOCTYPE html>
             <li><a href="index.html#potential">Output gap</a></li>
             <li><a href="index.html#regions">Regions</a></li>
             <li><a href="index.html#trends">Trends</a></li>
+          </ul>
+        </nav>
+        <nav class="footcol" aria-label="Topics">
+          <h2>Topics</h2>
+          <ul>
+            <li><a href="new-zealand-inflation.html">Inflation</a></li>
+            <li><a href="new-zealand-economic-growth.html">Economic growth</a></li>
+            <li><a href="new-zealand-jobs-and-wages.html">Jobs and wages</a></li>
+            <li><a href="new-zealand-interest-rates.html">Interest rates</a></li>
+            <li><a href="new-zealand-housing.html">Housing</a></li>
+            <li><a href="the-new-zealand-dollar-and-trade.html">The dollar and trade</a></li>
+            <li><a href="new-zealand-spending-and-confidence.html">Spending and confidence</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="The data">
@@ -282,6 +294,309 @@ PAGE = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+# The topic page shares the indicator page's header and footer: deriving it from PAGE rather than copying it
+# means a change to the footer reaches both. The assertion makes the surgery fail loudly if PAGE is reshaped.
+SECTION_MAIN = """  <main id="main" class="wrap detail">
+    <p class="crumb"><a href="index.html">&#8592; Dashboard</a></p>
+    <h1>{h1}</h1>
+    <p class="lede">{blurb}</p>
+    {intro}
+    <h2>The figures</h2>
+    <!-- The table is the version a crawler and a reader without JavaScript get. app.js swaps it for the
+         interactive charts, the same way it does on an indicator page. -->
+    <div id="secgrid" class="grid">{table}</div>
+    {extra}
+    {also}
+    <p class="source">Figures from Stats NZ, the Reserve Bank of New Zealand, the OECD and MBIE. Updated {updated}. <a href="about.html#indicators">What each indicator means</a>.</p>
+  </main>
+"""
+
+_MAIN_RE = re.compile(r'  <main id="main" class="wrap detail">.*?  </main>\n', re.S)
+if not _MAIN_RE.search(PAGE):
+    raise RuntimeError("PAGE no longer has the main block the topic-page shell is built from.")
+SECTION_PAGE = (_MAIN_RE.sub(lambda m: SECTION_MAIN, PAGE)
+                .replace('  <meta name="nzv-id" content="{id}">\n',
+                         '  <meta name="nzv-section" content="{ids}">\n')
+                .replace('<meta property="og:type" content="article">', '<meta property="og:type" content="website">'))
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Topic pages. An indicator page answers "what is unemployment doing"; the dashboard answers "how is the
+# economy doing". Nothing answered "how is the labour market doing", which is the question most readers and
+# almost every search actually starts from. These pages sit in that gap: a written read on one part of the
+# economy, with every indicator in it and its current reading underneath.
+#
+# The intro text is written by hand and is the point of the page. A topic page that only lists links is a
+# page with nothing on it, which helps nobody and is treated as such by search engines.
+SECTIONS = [
+    {
+        "slug": "new-zealand-inflation",
+        "h1": "Inflation in New Zealand",
+        "title": "Inflation in New Zealand | NZ Vitals",
+        "blurb": "Consumer price inflation, core inflation, and the tradables and non-tradables split, "
+                 "with the latest figures from Stats NZ.",
+        "ids": ["cpi", "core_cpi", "nontradables", "tradables", "food_cpi", "houses"],
+        "intro": [
+            "Inflation is the rate at which prices in general are rising. The headline measure is the "
+            "consumers price index, published quarterly by Stats NZ, and the Reserve Bank is required to "
+            "keep it between 1 and 3 per cent on average over the medium term. One quarter rarely settles "
+            "anything on its own: the headline number moves around with petrol, airfares and food, and the "
+            "point of the other measures here is to show what is left once that noise is taken out.",
+            "Core inflation strips out the most volatile items to get at the underlying trend, and it is "
+            "what the Reserve Bank watches most closely when deciding where to set the Official Cash Rate. "
+            "The tradables and non-tradables split asks a different question: where the pressure is coming "
+            "from. Tradables prices are set largely offshore and arrive through the exchange rate and import "
+            "costs, so they are mostly outside domestic control. Non-tradables prices \u2014 rents, rates, "
+            "insurance, construction, services \u2014 are set here, and they are the part that domestic "
+            "demand and monetary policy actually reach.",
+            "So headline inflation inside the band with non-tradables still running hot is a different "
+            "situation from headline inflation inside the band because the dollar has risen, even though "
+            "the top-line number looks the same. Reading the two together is usually more informative than "
+            "reading either alone.",
+        ],
+        "also": [("new-zealand-interest-rates", "how the Reserve Bank responds"),
+                 ("the-new-zealand-dollar-and-trade", "where imported price pressure comes from")],
+    },
+    {
+        "slug": "new-zealand-economic-growth",
+        "h1": "Economic growth in New Zealand",
+        "title": "Economic growth in New Zealand | NZ Vitals",
+        "blurb": "Real GDP, GDP per person, labour productivity and the output gap, with the latest "
+                 "national accounts from Stats NZ.",
+        "ids": ["gdp", "gdp_annual", "gdp_per_capita", "gne", "productivity", "output_gap", "potential_growth"],
+        "intro": [
+            "Gross domestic product measures the value of everything the country produces. Stats NZ "
+            "publishes it quarterly, about three months in arrears, and revises it twice afterwards, so the "
+            "first estimate of any quarter should be read as a first draft rather than a verdict.",
+            "The quarterly change is the figure that makes headlines, and it is the noisiest one here. The "
+            "annual average is steadier and is the better guide to where the economy actually is. GDP per "
+            "person matters because New Zealand's population growth swings widely with migration: the "
+            "economy can grow in total while the average person is no better off, and in recent years it "
+            "repeatedly has. Labour productivity \u2014 output per hour worked \u2014 is the slowest-moving "
+            "series on this site and the one that decides living standards over a working life.",
+            "The output gap and potential growth are the authors' own estimates rather than official "
+            "statistics. They ask whether the economy is running above or below what it can sustain without "
+            "generating inflation, which is the question underneath most arguments about interest rates. "
+            "How they are estimated is set out in full on the about page.",
+        ],
+        "also": [("new-zealand-jobs-and-wages", "what growth is doing to employment"),
+                 ("new-zealand-inflation", "whether the economy is running hot")],
+    },
+    {
+        "slug": "new-zealand-jobs-and-wages",
+        "h1": "Jobs and wages in New Zealand",
+        "title": "Jobs and wages in New Zealand | NZ Vitals",
+        "blurb": "Unemployment, participation, underutilisation, youth not in work or study, wage growth "
+                 "and net migration, from the Stats NZ labour market releases.",
+        "ids": ["unemployment", "participation", "employment", "underutilisation", "neet",
+                "wages", "wages_private", "migration"],
+        "intro": [
+            "The labour market figures all come out of the same quarterly Stats NZ release, and they are "
+            "most useful read as a set. The unemployment rate counts only people who are out of work, "
+            "available, and actively looking. That makes it a narrow measure: someone who gives up looking "
+            "leaves the count altogether, so unemployment can fall for a bad reason.",
+            "That is why participation and underutilisation are here. The participation rate shows how much "
+            "of the working-age population is in the labour force at all, and underutilisation is the wider "
+            "measure \u2014 it adds people working fewer hours than they want and people who want work but "
+            "are not currently searching. In a softening labour market underutilisation usually turns before "
+            "unemployment does. The share of young people not in employment, education or training is the "
+            "most sensitive of the lot, and the one with the longest shadow, because time out of work early "
+            "tends to follow people for years.",
+            "On the pay side, the labour cost index measures the price of a fixed quantity and quality of "
+            "labour, so it tracks what is happening to wage rates rather than to the composition of who is "
+            "employed. Average hourly earnings move with that composition as well, which is why the two "
+            "series can diverge and why both are shown.",
+        ],
+        "also": [("new-zealand-economic-growth", "the output side of the same economy"),
+                 ("new-zealand-inflation", "whether pay is keeping up with prices")],
+    },
+    {
+        "slug": "new-zealand-interest-rates",
+        "h1": "Interest rates in New Zealand",
+        "title": "Interest rates in New Zealand | NZ Vitals",
+        "blurb": "The Official Cash Rate, advertised two-year fixed mortgage rates and the 10-year "
+                 "government bond yield, from the Reserve Bank of New Zealand.",
+        "ids": ["ocr", "mortgage", "bond10"],
+        "intro": [
+            "The Official Cash Rate is the one interest rate the Reserve Bank sets directly. It is reviewed "
+            "seven times a year, and it is the lever used to keep inflation inside the 1 to 3 per cent "
+            "target band. Everything else on this page is a market rate that responds to it, with a lag and "
+            "never exactly.",
+            "The mortgage rate is where the OCR reaches most households. Most New Zealand borrowers are on "
+            "fixed terms of two years or less, which means a change in the OCR does not reach them when it "
+            "is announced but when their term ends \u2014 so the effect of a tightening or easing cycle "
+            "arrives spread over the following couple of years rather than all at once. The gap between the "
+            "advertised fixed rate and the floating rate is itself informative: banks price fixed terms off "
+            "where they expect the OCR to go, so a fixed rate well below floating says the market expects "
+            "cuts.",
+            "The 10-year government bond yield is the long end. It is set by investors rather than by the "
+            "Reserve Bank, and it reflects where they think rates and inflation will average over a decade, "
+            "plus whatever they demand for holding the risk. It is also the benchmark against which "
+            "long-dated borrowing in New Zealand is priced, so it matters well beyond the government's own "
+            "books.",
+        ],
+        "also": [("new-zealand-inflation", "what the OCR is set against"),
+                 ("new-zealand-housing", "how rates reach the housing market")],
+    },
+    {
+        "slug": "new-zealand-housing",
+        "h1": "Housing in New Zealand",
+        "title": "Housing in New Zealand | NZ Vitals",
+        "blurb": "House price growth and residential building consents, with regional rents, new dwellings "
+                 "and affordability available by region.",
+        "ids": ["houses", "consents_q"],
+        "intro": [
+            "Housing sits across almost every other part of this site. It is a large share of household "
+            "wealth and of bank lending, rents feed directly into non-tradables inflation, construction is a "
+            "sizeable slice of GDP and of employment, and mortgage rates are how monetary policy reaches "
+            "most families. A turn in housing usually shows up somewhere else within a year.",
+            "The two national series here work on different timescales. House price growth is the "
+            "fastest-moving housing indicator and reflects what buyers are willing and able to pay today. "
+            "Building consents are a forward signal on supply: a consent is permission to build, not a "
+            "finished house, and the gap between the two is typically a year or more and widens when the "
+            "construction sector is under strain. Consents falling now is a statement about the housing "
+            "stock in 2028.",
+            "Housing is also the most local market in the economy, and national figures hide most of what "
+            "matters in it. Rents, new dwellings per head of population, and how affordability has shifted "
+            "since 2012 are all held by region on this site rather than nationally \u2014 the regions "
+            "section is where to look for those.",
+        ],
+        "also": [("new-zealand-interest-rates", "the mortgage rates behind it"),
+                 ("new-zealand-inflation", "how rents feed into inflation")],
+        "extra": '<p class="hint">Regional rents, consents, new dwellings per 10,000 people and the change in '
+                 'rent, mortgage and deposit affordability since 2012 are on the '
+                 '<a href="index.html#regions">regions section of the dashboard</a>, and on each region\u2019s '
+                 'own page.</p>',
+    },
+    {
+        "slug": "the-new-zealand-dollar-and-trade",
+        "h1": "The New Zealand dollar and trade",
+        "title": "The New Zealand dollar and trade | NZ Vitals",
+        "blurb": "The trade-weighted exchange rate, the terms of trade, export and import volumes and the "
+                 "current account balance.",
+        "ids": ["twi", "terms_of_trade", "exports_vol", "imports_vol", "current_account"],
+        "intro": [
+            "New Zealand is a small economy that sells a narrow range of goods into a wide range of markets, "
+            "which makes the exchange rate and the prices of those goods unusually consequential here. The "
+            "trade-weighted index measures the dollar against a basket of trading partners' currencies "
+            "rather than against any single one, so it shows what has happened to the dollar in general "
+            "rather than to one bilateral rate.",
+            "The terms of trade is the ratio of export prices to import prices \u2014 how much the country "
+            "can buy with what it sells. A rise means the same volume of exports pays for more imports, "
+            "which is a real gain in national income that shows up nowhere in production figures. For an "
+            "economy whose exports are concentrated in commodities, this series moves a long way and matters "
+            "a great deal.",
+            "Export and import volumes strip out prices entirely and count the quantity of goods and "
+            "services actually crossing the border. The current account balance is the broadest measure: "
+            "trade plus investment income and transfers, usually expressed against GDP. A persistent "
+            "deficit means the country is consuming more than it produces and borrowing abroad to cover the "
+            "difference, which is sustainable at some sizes and not at others.",
+        ],
+        "also": [("new-zealand-inflation", "how the dollar reaches prices here"),
+                 ("new-zealand-economic-growth", "the wider growth picture")],
+    },
+    {
+        "slug": "new-zealand-spending-and-confidence",
+        "h1": "Spending and confidence in New Zealand",
+        "title": "Spending and confidence in New Zealand | NZ Vitals",
+        "blurb": "Retail sales by value and volume, the expenditure shares of GDP, and consumer and "
+                 "business confidence.",
+        "ids": ["retail_sales", "retail_volume", "spend_c", "spend_i", "spend_g", "spend_nx",
+                "consumer_conf", "business_conf"],
+        "intro": [
+            "Household spending is the largest single component of the economy, so what people are buying "
+            "is usually the first place a turn in activity becomes visible. Retail sales are shown twice "
+            "here, by value and by volume, and the difference between the two is the whole point: value is "
+            "what was spent, volume is what was actually bought. When prices are rising quickly, spending "
+            "can climb while the quantity of goods going out the door falls.",
+            "The expenditure shares show how the economy divides between household consumption, investment, "
+            "government spending and net exports. They move slowly and are best read over years rather than "
+            "quarters, but they say something the growth rate cannot: whether activity is being driven by "
+            "consumption now or by investment that pays off later.",
+            "Consumer and business confidence are surveys rather than measurements \u2014 they record what "
+            "people say they expect, not what they have done. That makes them the least reliable figures on "
+            "this site and also the earliest. They tend to turn before the hard data does, and they "
+            "sometimes turn when nothing follows, which is why they are worth watching and worth "
+            "discounting at the same time.",
+        ],
+        "also": [("new-zealand-economic-growth", "where this spending lands in GDP"),
+                 ("new-zealand-jobs-and-wages", "the incomes behind it")],
+    },
+]
+
+SECTION_OF = {}
+for _s in SECTIONS:
+    for _i in _s["ids"]:
+        SECTION_OF.setdefault(_i, _s)
+
+
+def section_rows(ids, data_by_id, site):
+    """Every indicator in the section with its current reading, so the figures are in the HTML."""
+    rows = []
+    for ind_id in ids:
+        ind = data_by_id.get(ind_id)
+        if not ind or not ind.get("series"):
+            continue
+        last = ind["series"][-1]
+        rows.append(
+            '<tr><th scope="row"><a href="%s.html">%s</a></th><td>%s</td><td>%s</td></tr>'
+            % (E(slug_for(ind_id)), E(ind["name"]), E(fmt(last["value"], ind["unit"], ind_id)), E(period(last))))
+    if not rows:
+        return ""
+    return ('<table class="dtable"><caption>Latest readings</caption><thead><tr>'
+            '<th scope="col">Indicator</th><th scope="col">Latest</th><th scope="col">Period</th>'
+            "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>")
+
+
+def section_schema(sec, ids, data_by_id, site, url):
+    parts = []
+    for ind_id in ids:
+        ind = data_by_id.get(ind_id)
+        if ind and ind.get("series"):
+            parts.append({"@type": "Dataset", "name": ind["name"] + ", New Zealand",
+                          "url": site + slug_for(ind_id) + ".html"})
+    return json.dumps({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": sec["h1"],
+        "description": sec["blurb"],
+        "url": url,
+        "inLanguage": "en-NZ",
+        "isPartOf": {"@type": "WebSite", "name": "NZ Vitals", "url": site},
+        "hasPart": parts,
+    }, indent=2)
+
+
+def build_sections(data, site, updated, verbose=True):
+    """One page per topic. Returns the slugs written."""
+    by_id = {i["id"]: i for i in data.get("indicators", []) if not i.get("placeholder")}
+    written = []
+    for sec in SECTIONS:
+        rows = section_rows(sec["ids"], by_id, site)
+        if not rows:                      # nothing connected yet: better no page than an empty one
+            continue
+        url = site + sec["slug"] + ".html"
+        body = "".join("<p>%s</p>" % p for p in sec["intro"])
+        also = "".join('<li><a href="%s.html">%s</a> \u2014 %s.</li>' % (E(s), E(SEC_TITLE[s]), E(why))
+                       for s, why in sec.get("also", []) if s in SEC_TITLE)
+        page = SECTION_PAGE.format(
+            title=E(sec["title"]), description=E(sec["blurb"], quote=True),
+            url=E(url), site=E(site), schema=section_schema(sec, sec["ids"], by_id, site, url),
+            h1=E(sec["h1"]), blurb=E(sec["blurb"]), intro=body, table=rows,
+            ids=E(",".join(i for i in sec["ids"] if i in by_id), quote=True),
+            extra=sec.get("extra", ""),
+            also=('<h2>Related</h2><ul class="alsolist">' + also + "</ul>") if also else "",
+            updated=E(nice_date(updated)))
+        (ROOT / (sec["slug"] + ".html")).write_text(page, encoding="utf-8")
+        written.append(sec["slug"])
+    if verbose:
+        print(f"Pre-rendered {len(written)} topic pages.")
+    return written
+
+
+SEC_TITLE = {s["slug"]: s["h1"] for s in SECTIONS}
 
 
 REGION_PAGE = """<!DOCTYPE html>
@@ -351,6 +666,18 @@ REGION_PAGE = """<!DOCTYPE html>
             <li><a href="index.html#potential">Output gap</a></li>
             <li><a href="index.html#regions">Regions</a></li>
             <li><a href="index.html#trends">Trends</a></li>
+          </ul>
+        </nav>
+        <nav class="footcol" aria-label="Topics">
+          <h2>Topics</h2>
+          <ul>
+            <li><a href="new-zealand-inflation.html">Inflation</a></li>
+            <li><a href="new-zealand-economic-growth.html">Economic growth</a></li>
+            <li><a href="new-zealand-jobs-and-wages.html">Jobs and wages</a></li>
+            <li><a href="new-zealand-interest-rates.html">Interest rates</a></li>
+            <li><a href="new-zealand-housing.html">Housing</a></li>
+            <li><a href="the-new-zealand-dollar-and-trade.html">The dollar and trade</a></li>
+            <li><a href="new-zealand-spending-and-confidence.html">Spending and confidence</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="The data">
@@ -467,6 +794,11 @@ def build(verbose=True):
             # series. The badge says so in the HTML itself, not only once app.js has run.
             own=('<span class="tag own">Authors\u2019 estimate</span>'
                  if ind["id"] in ("output_gap", "potential_growth") else ""),
+            # Each indicator page links up to the topic it belongs to, so a reader who arrived from a
+            # search on one figure can find the rest of that part of the economy.
+            crumb=(' <span aria-hidden="true">&#183;</span> <a href="%s.html">%s</a>'
+                   % (E(SECTION_OF[ind["id"]]["slug"]), E(SECTION_OF[ind["id"]]["h1"]))
+                   if ind["id"] in SECTION_OF else ""),
             summary=E(summary),
             measures=E(notes[0] if notes else summary),
             matters=E(notes[1] if len(notes) > 1 else ""),
@@ -481,16 +813,20 @@ def build(verbose=True):
     if verbose:
         print(f"Pre-rendered {len(written)} indicator pages.")
 
-    region_slugs = build_regions(site, data.get("updated", date.today().isoformat()), verbose)
+    updated = data.get("updated", date.today().isoformat())
+    region_slugs = build_regions(site, updated, verbose)
+    section_slugs = build_sections(data, site, updated, verbose)
 
-    # Remove pages for indicators or regions that have gone, so nothing stale is left to be indexed.
+    # Remove pages for indicators, regions or topics that have gone, so nothing stale is left to be indexed.
     by_id = {i["id"] for i in data.get("indicators", [])}
-    keep = {s + ".html" for s in written} | {s + ".html" for s in region_slugs.values()}
+    keep = ({s + ".html" for s in written} | {s + ".html" for s in region_slugs.values()}
+            | {s + ".html" for s in section_slugs})
     for old in ROOT.glob("*.html"):
         # A page this script wrote carries an nzv-id. If the indicator still exists but now lives at a different
         # address - a slug was added or changed - the old file is stale too, otherwise it sits there as a second
         # copy of the same page for search engines to find.
-        stale = old.stem in SLUGS.values() or old.stem.startswith("indicator-") or old.stem.endswith("-economy")
+        stale = (old.stem in SLUGS.values() or old.stem.startswith("indicator-")
+                 or old.stem.endswith("-economy") or old.stem in SEC_TITLE)
         if not stale:
             try:
                 m = re.search(r'<meta name="nzv-id" content="([^"]+)"', old.read_text(encoding="utf-8"))
@@ -501,7 +837,7 @@ def build(verbose=True):
         if old.name not in keep and old.stem not in RESERVED and stale:
             old.unlink()
 
-    return slugs, region_slugs
+    return slugs, region_slugs, section_slugs
 
 
 if __name__ == "__main__":

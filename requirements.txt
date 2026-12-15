@@ -1,1 +1,14 @@
-openpyxl
+# Pinned to an exact version and to the hash of the exact file.
+#
+# The nightly job runs with permission to write to this repository, so whatever pip installs here can
+# commit to it. An unpinned dependency means a future release - or a compromised one - is downloaded and
+# executed without anybody looking at it. Listing a hash puts pip into hash-checking mode: it refuses to
+# install any file whose contents do not match, including for the transitive dependency below.
+#
+# To upgrade: change the version, run
+#     pip download openpyxl==<new version> -d /tmp/pin && sha256sum /tmp/pin/*
+# and paste the new hashes in.
+openpyxl==3.1.5 \
+    --hash=sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2
+et_xmlfile==2.0.0 \
+    --hash=sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa

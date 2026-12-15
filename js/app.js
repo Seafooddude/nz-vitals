@@ -185,6 +185,17 @@
                    "ocr", "migration", "consents_q", "current_account", "consumer_conf", "business_conf"];
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
+  // Where a Trends group has a topic page of its own, the group heading links to it.
+  var GROUP_TOPIC = {
+    growth: ["new-zealand-economic-growth", "Economic growth in New Zealand"],
+    spending: ["new-zealand-spending-and-confidence", "Spending and confidence in New Zealand"],
+    prices: ["new-zealand-inflation", "Inflation in New Zealand"],
+    housing: ["new-zealand-housing", "Housing in New Zealand"],
+    confidence: ["new-zealand-spending-and-confidence", "Spending and confidence in New Zealand"],
+    rates: ["new-zealand-interest-rates", "Interest rates in New Zealand"],
+    dollar: ["the-new-zealand-dollar-and-trade", "The New Zealand dollar and trade"]
+  };
+
   var GROUPS = [
     { id: "growth", title: "Growth and jobs", ids: ["gdp", "gdp_annual", "gdp_per_capita", "productivity", "unemployment", "participation", "employment", "wages", "wages_private", "underutilisation", "neet", "migration"] },
     { id: "spending", title: "Spending and trade", ids: ["retail_sales", "retail_volume", "gne", "exports_vol", "imports_vol", "spend_c", "spend_i", "spend_g", "spend_nx"] },
@@ -1711,7 +1722,11 @@
       var sec = document.createElement("section");
       sec.className = "tgroup";
       sec.id = "g-" + g.id;
-      sec.innerHTML = '<h3 class="group-title">' + esc(g.title) + '</h3><div class="grid"></div>';
+      var topic = GROUP_TOPIC[g.id];
+      sec.innerHTML = '<h3 class="group-title">' + esc(g.title) +
+        (topic ? ' <a class="topiclink" href="' + esc(topic[0]) + '.html">Read about ' +
+          esc(g.title.toLowerCase()) + '<span class="sr-only"> \u2014 ' + esc(topic[1]) + '</span></a>' : "") +
+        '</h3><div class="grid"></div>';
       var gg = sec.querySelector(".grid");
       g.inds.forEach(function (ind) {
         var card = trendCard(ind);
@@ -2483,8 +2498,37 @@
       });
   }
 
+  // ---- topic page (one part of the economy): charts for the indicators in that section --------
+  // The page already carries a table of current readings, written by prerender.py so the figures exist
+  // without JavaScript. This replaces it with the same chart cards the Trends section uses.
+  function startSection() {
+    var grid = $("secgrid");
+    var meta = document.querySelector('meta[name="nzv-section"]');
+    var ids = ((meta && meta.getAttribute("content")) || "").split(",").filter(Boolean);
+    if (!ids.length) return;
+    setupRange();
+    fetch("data/data.json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json().then(retire); })
+      .then(function (data) {
+        var by = {};
+        data.indicators.forEach(function (i) { by[i.id] = i; });
+        var inds = ids.map(function (id) { return by[id]; }).filter(function (i) { return i && !i.placeholder; });
+        if (!inds.length) return;            // keep the table rather than empty the page
+        grid.innerHTML = "";
+        inds.forEach(function (ind) {
+          var card = trendCard(ind);
+          grid.appendChild(card);
+          var host = card.querySelector(".chart-host");
+          if (host) mountChart(host, ind);
+        });
+        if ($("updated") && data.updated) $("updated").textContent = isoToText(data.updated);
+      })
+      .catch(function () { /* the pre-rendered table stays, which is the point of it */ });
+  }
+
   // ---- start ----------------------------------------------------------------
 
+  if ($("secgrid")) { startSection(); return; }
   if ($("updates")) { startUpdates(); return; }
   if ($("briefing")) { startBriefing(); return; }
   if ($("detail")) { startDetail(); return; }

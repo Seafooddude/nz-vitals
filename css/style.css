@@ -288,13 +288,14 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .site-footer a { color: #ffffff; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 .site-footer a:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
-.footgrid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 28px 32px; border-bottom: 1px solid #2c3a49; padding-bottom: 26px; }
+.footgrid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 28px 32px; border-bottom: 1px solid #2c3a49; padding-bottom: 26px; }
 .footbrand p { margin: 0 0 10px; max-width: 34ch; }
 .foot-name { font-family: var(--serif); font-size: 1.25rem; color: #ffffff; }
 .footcol h2 { font-family: var(--sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8fb6d8; margin: 0 0 12px; }
 .footcol ul { list-style: none; margin: 0; padding: 0; }
 .footcol li { margin: 0 0 9px; }
 .footnote { margin: 18px 0 0; font-size: 0.8rem; color: #9aa6b3; max-width: 90ch; }
+@media (max-width: 1040px) { .footgrid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
 @media (max-width: 860px) { .footgrid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .footgrid { grid-template-columns: 1fr; gap: 22px; } }
 .site-footer p { margin: 4px 0; }
@@ -615,3 +616,9 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .feedline { margin: 0; max-width: 70ch; }
 .feedline a { font-weight: 600; }
 .feedsrc { margin: 2px 0 0; font-size: 0.85rem; color: var(--grey); }
+
+/* Topic pages: the link from a Trends group to its topic page, and the related-topics list. */
+.topiclink { font-family: var(--sans); font-size: 0.8rem; font-weight: 500; margin-left: 10px; white-space: nowrap; }
+.alsolist { list-style: none; margin: 10px 0 0; padding: 0; max-width: 70ch; }
+.alsolist li { margin: 0 0 8px; }
+.alsolist a { font-weight: 600; }

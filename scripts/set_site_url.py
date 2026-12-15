@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Every file that mentions the site's address. Pre-rendered pages are left out on purpose: the data job writes
 # them from scratch each run, so they pick the new address up by themselves.
-TARGETS = ["index.html", "about.html", "briefing.html", "indicator.html", "region.html",
+TARGETS = ["index.html", "about.html", "briefing.html", "updates.html", "404.html",
+           "indicator.html", "region.html",
            "robots.txt", "sitemap.xml", "js/app.js", "scripts/update_data.py", "scripts/statsnz.py"]
 
 
