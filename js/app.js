@@ -876,6 +876,33 @@
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
   }
 
+  // Puts the band's caption where the line is not. The label used to be pinned to the top right of the band,
+  // which is fine until a series happens to end inside the band near the top - then the caption, the line and
+  // the final dot all land on the same few pixels. This tries the four corners of the band and takes the one
+  // with the most clearance from the series, measured only over the half of the chart that corner sits in.
+  function bandLabel(text, yTop, yBot, xs, ys, left, right) {
+    var mid = (left + right) / 2;
+    var best = null;
+    [["end", right - 4, yTop + 12, 1], ["end", right - 4, yBot - 5, 1],
+     ["start", left + 4, yTop + 12, 0], ["start", left + 4, yBot - 5, 0]].forEach(function (c) {
+      var worst = 1e9;
+      for (var k = 0; k < xs.length; k++) {
+        var onThisSide = c[3] ? xs[k] >= mid : xs[k] <= mid;
+        if (!onThisSide) continue;
+        var d = Math.abs(ys[k] - c[2]);
+        if (d < worst) worst = d;
+      }
+      // The final dot is drawn larger and is the one most often collided with, so it counts for more.
+      if (xs.length) {
+        var endGap = Math.abs(ys[ys.length - 1] - c[2]) + (c[3] ? 0 : 60);
+        if (endGap < worst) worst = endGap;
+      }
+      if (!best || worst > best.gap) best = { gap: worst, anchor: c[0], x: c[1], y: c[2] };
+    });
+    if (!best) return "";
+    return '<text class="reft" x="' + best.x + '" y="' + best.y.toFixed(1) + '" text-anchor="' + best.anchor + '">' + esc(text) + "</text>";
+  }
+
   // ---- chart with axes, target band and hover tooltip -------------------------
 
   // The slice of the series to show for the chosen time range.
@@ -1040,7 +1067,7 @@
       // A shaded band with nothing to explain it is just a coloured rectangle. Charts with a reference line get
       // their label from refLabel; the rest label the band itself.
       if (cfg.bandLabel && !cfg.refLabel && W >= 320) {
-        band += '<text class="reft" x="' + (W - R - 4) + '" y="' + (Y(cfg.band[1]) + 12).toFixed(1) + '" text-anchor="end">' + esc(cfg.bandLabel) + "</text>";
+        band += bandLabel(cfg.bandLabel, Y(cfg.band[1]), Y(cfg.band[0]), xs, ys, L, W - R);
       }
     }
     if (cfg.ref != null) {
