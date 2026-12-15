@@ -1449,6 +1449,67 @@ def record_revisions(old_by_id, out, today):
     return added
 
 
+# ---- release-day alarm -------------------------------------------------------------------------
+# A nightly job that fails is obvious. A nightly job that succeeds while quietly publishing last
+# quarter's figure is not, and that is the failure that matters on a site whose whole claim is that
+# the numbers are current. data/releases.json already says what is due and when, so after each run
+# this asks the only question worth asking: the release date has passed - did the figure arrive?
+#
+# A miss fails the run, which is what sends the email. The data still commits: the commit step runs
+# with if: always(), so a red run is a warning rather than a lost update.
+RELEASES_FILE = ROOT / "data" / "releases.json"
+STALE_LOOKBACK_DAYS = 60   # only recent releases are checked, so one dead series cannot nag forever
+STALE_GRACE_DAYS = 3       # agencies publish mid-morning NZ time; give the job a few nights to catch up
+# How old the newest reading may be, counted back from the release date. The figure in a release is
+# always for a period that has already closed: GDP published in mid-December is for the quarter that
+# ended 30 September, so an 80-day gap is normal and healthy. Miss that release, though, and the gap
+# jumps by another quarter. These sit between the two, close enough to catch one skipped release and
+# loose enough that a slow-publishing series never cries wolf.
+STALE_MAX_AGE = {"Quarterly": 120, "Monthly": 60, "Weekly": 30, "Daily": 20, "Annual": 450}
+
+
+def check_releases_landed(out, today):
+    """Return a line per indicator that a past release should have refreshed and did not."""
+    try:
+        cal = json.loads(RELEASES_FILE.read_text()).get("items", [])
+    except Exception:
+        return []
+    now = date.fromisoformat(today[:10])
+    by_id = {e["id"]: e for e in out if e.get("series")}
+    misses = []
+    for item in cal:
+        try:
+            when = date.fromisoformat(item["date"])
+        except Exception:
+            continue
+        age = (now - when).days
+        if age < STALE_GRACE_DAYS or age > STALE_LOOKBACK_DAYS:
+            continue
+        behind, stuck_at = [], ""
+        for ind_id in item.get("ids", []):
+            entry = by_id.get(ind_id)
+            if not entry:
+                continue          # not connected yet: that is a different problem, reported elsewhere
+            try:
+                newest = date.fromisoformat(entry["series"][-1]["date"])
+            except Exception:
+                continue
+            limit = STALE_MAX_AGE.get(entry.get("frequency"), 120)
+            if (when - newest).days > limit:
+                behind.append(entry["name"])
+                stuck_at = stuck_at or entry["series"][-1].get("label") or newest.isoformat()
+        # One release, one line. A GDP release moves eleven series at once, and eleven near-identical
+        # complaints about the same missed morning is how a useful warning becomes noise.
+        if behind:
+            shown = ", ".join(behind[:3])
+            if len(behind) > 3:
+                shown += f" and {len(behind) - 3} others"
+            misses.append(f"{item['name']} ({item['date']}): {len(behind)} indicator"
+                          f"{'s' if len(behind) > 1 else ''} still showing {stuck_at} \u2014 {shown}.")
+    return misses
+
+
+
 def main():
     old = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else {"indicators": []}
     old_by_id = {i["id"]: i for i in old["indicators"]}
@@ -1547,6 +1608,15 @@ def main():
 
     if changed:
         bump_sitemap(today, out, [i["name"] for i in (regions or {}).get("items", [])])
+
+    # Checked last, against the figures actually written, and after prerender so the pages are built either way.
+    try:
+        missed = check_releases_landed(out, result["updated"])
+    except Exception as exc:
+        print(f"WARNING: release check skipped ({exc.__class__.__name__}: {exc}).", file=sys.stderr)
+        missed = []
+    if missed:
+        errors.append("Releases that should have landed and did not:\n  " + "\n  ".join(missed))
 
     if errors:
         print("Problems:\n" + "\n".join(errors), file=sys.stderr)
