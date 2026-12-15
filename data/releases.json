@@ -1,21 +1,153 @@
 {
   "updated": "2026-12-14",
   "calendars": [
-    {"name": "Stats NZ release calendar", "url": "https://www.stats.govt.nz/release-calendar/"},
-    {"name": "Reserve Bank OCR announcements", "url": "https://www.rbnz.govt.nz/monetary-policy/about-monetary-policy/the-official-cash-rate"}
+    {
+      "name": "Stats NZ release calendar",
+      "url": "https://www.stats.govt.nz/release-calendar/"
+    },
+    {
+      "name": "Reserve Bank OCR announcements",
+      "url": "https://www.rbnz.govt.nz/monetary-policy/about-monetary-policy/the-official-cash-rate"
+    }
   ],
   "items": [
-    {"date": "2026-12-16", "name": "Balance of payments, September 2026 quarter", "body": "Stats NZ", "ids": ["current_account"], "confirmed": true},
-    {"date": "2026-12-17", "name": "Gross domestic product, September 2026 quarter", "body": "Stats NZ", "ids": ["gdp", "gdp_annual", "gdp_per_capita", "spend_c", "spend_g", "spend_i", "spend_nx", "exports_vol", "imports_vol", "gne", "output_gap", "potential_growth"], "confirmed": true},
-    {"date": "2027-01-22", "name": "International migration, November 2026", "body": "Stats NZ", "ids": ["migration"], "confirmed": true},
-    {"date": "2027-01-27", "name": "Consumers price index, December 2026 quarter", "body": "Stats NZ", "ids": ["cpi", "core_cpi", "food_cpi", "nontradables", "tradables"], "confirmed": true},
-    {"date": "2027-02-02", "name": "Building consents issued, December 2026", "body": "Stats NZ", "ids": ["consents_q"], "confirmed": true},
-    {"date": "2027-02-03", "name": "Labour market statistics, December 2026 quarter", "body": "Stats NZ", "ids": ["unemployment", "employment", "participation", "underutilisation", "neet", "wages", "wages_private"], "confirmed": true},
-    {"date": "2027-02-10", "name": "OCR decision and Monetary Policy Review", "body": "Reserve Bank of New Zealand", "ids": ["ocr", "bond10", "twi"], "confirmed": true},
-    {"date": "2027-03-17", "name": "Balance of payments, December 2026 quarter", "body": "Stats NZ", "ids": ["current_account"], "confirmed": true},
-    {"date": "2027-03-17", "name": "OCR decision and Monetary Policy Statement", "body": "Reserve Bank of New Zealand", "ids": ["ocr", "bond10", "twi"], "confirmed": true},
-    {"date": "2027-03-18", "name": "Gross domestic product, December 2026 quarter", "body": "Stats NZ", "ids": ["gdp", "gdp_annual", "gdp_per_capita", "spend_c", "spend_g", "spend_i", "spend_nx", "exports_vol", "imports_vol", "gne", "output_gap", "potential_growth"], "confirmed": true},
-    {"date": "2027-03-19", "name": "Regional gross domestic product, year ended March 2026", "body": "Stats NZ", "ids": [], "confirmed": true},
-    {"date": "2027-05-05", "name": "OCR decision and Monetary Policy Review", "body": "Reserve Bank of New Zealand", "ids": ["ocr", "bond10", "twi"], "confirmed": true}
+    {
+      "date": "2026-12-16",
+      "name": "Balance of payments, September 2026 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "current_account"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-17",
+      "name": "Gross domestic product, September 2026 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "gdp",
+        "gdp_annual",
+        "gdp_per_capita",
+        "spend_c",
+        "spend_g",
+        "spend_i",
+        "spend_nx",
+        "exports_vol",
+        "imports_vol",
+        "gne",
+        "output_gap",
+        "potential_growth"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-01-22",
+      "name": "International migration, November 2026",
+      "body": "Stats NZ",
+      "ids": [
+        "migration"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-01-27",
+      "name": "Consumers price index, December 2026 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "cpi",
+        "core_cpi",
+        "food_cpi",
+        "nontradables",
+        "tradables"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-02-02",
+      "name": "Building consents issued, December 2026",
+      "body": "Stats NZ",
+      "ids": [
+        "consents_q"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-02-03",
+      "name": "Labour market statistics, December 2026 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "unemployment",
+        "employment",
+        "participation",
+        "underutilisation",
+        "neet",
+        "wages",
+        "wages_private"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-02-10",
+      "name": "OCR decision and Monetary Policy Review",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-03-17",
+      "name": "Balance of payments, December 2026 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "current_account"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-03-17",
+      "name": "OCR decision and Monetary Policy Statement",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-03-18",
+      "name": "Gross domestic product, December 2026 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "gdp",
+        "gdp_annual",
+        "gdp_per_capita",
+        "spend_c",
+        "spend_g",
+        "spend_i",
+        "spend_nx",
+        "exports_vol",
+        "imports_vol",
+        "gne",
+        "output_gap",
+        "potential_growth"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-03-19",
+      "name": "Regional gross domestic product, year ended March 2026",
+      "body": "Stats NZ",
+      "ids": [],
+      "confirmed": true
+    },
+    {
+      "date": "2027-05-05",
+      "name": "OCR decision and Monetary Policy Review",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
+      ],
+      "confirmed": true
+    }
   ]
 }

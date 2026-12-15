@@ -88,6 +88,8 @@
            tip: "The interest rate the government pays to borrow for 10 years. It anchors long-term fixed mortgage rates." },
     twi: { label: "NZ dollar (TWI)", change: "year", changeNote: "vs a year ago",
            tip: "Trade-weighted index: the NZ dollar against a basket of our main trading partners' currencies." },
+    productivity: { label: "Labour productivity", change: "year", changeNote: "vs the year before",
+                    tip: "Output per hour worked in the measured sector, annual % change. The long-run driver of wages and living standards." },
     terms_of_trade: { label: "Terms of trade", change: "year", changeNote: "vs a year ago", dp: 0,
                       suffix: "June 2002 = 1000",
                       tip: "Export prices against import prices. Above 1000, New Zealand is getting more for what it sells than it did in mid-2002." }
@@ -181,7 +183,7 @@
 
   // Trend charts are shown in these groups, in this order. Indicators not listed land in "More".
   var GROUPS = [
-    { id: "growth", title: "Growth and jobs", ids: ["gdp", "gdp_annual", "gdp_per_capita", "unemployment", "participation", "employment", "wages", "wages_private", "underutilisation", "neet", "migration"] },
+    { id: "growth", title: "Growth and jobs", ids: ["gdp", "gdp_annual", "gdp_per_capita", "productivity", "unemployment", "participation", "employment", "wages", "wages_private", "underutilisation", "neet", "migration"] },
     { id: "spending", title: "Spending and trade", ids: ["retail_sales", "retail_volume", "gne", "exports_vol", "imports_vol", "spend_c", "spend_i", "spend_g", "spend_nx"] },
     { id: "prices", title: "Prices", ids: ["cpi", "core_cpi", "nontradables", "tradables", "food_cpi", "houses"] },
     { id: "housing", title: "Housing", ids: ["consents_q", "m_rent", "m_consents", "m_dwellings", "m_rent_aff", "m_mort_aff", "m_dep_aff"] },
@@ -253,6 +255,117 @@
     var onScroll = function () { b.hidden = window.scrollY < 900; };
     window.addEventListener("scroll", onScroll, { passive: true });
   });
+
+  // ---- The authors' at-risk figures (data/at_risk.json) ---------------------------------
+  // Michael Ryan's quantile models write their probabilities to a table in his own repository; the nightly job
+  // copies it here. Drawn rather than embedded as a picture, so the figures carry the site's type, the same
+  // palette as the output gap, and the save and copy buttons every other chart has.
+  function riskPanel(groups, series, opts) {
+    var W = 680, H = 300, L = 44, R = 10, T = 30, B = 52;
+    var plotW = W - L - R, plotH = H - T - B;
+    var max = opts.max || 100;
+    var gw = plotW / groups.length;
+    var bw = Math.min(58, (gw - 14) / series.length);
+    var svg = [], g, i, k;
+
+    for (k = 0; k <= 4; k++) {           // gridlines every quarter of the scale
+      var gy = T + plotH - (plotH * k / 4);
+      svg.push('<line class="grid" x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '"/>');
+      svg.push('<text class="ax" x="' + (L - 7) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end">' + (max * k / 4) + '%</text>');
+    }
+    for (i = 0; i < groups.length; i++) {
+      g = groups[i];
+      var cx = L + gw * i + gw / 2;
+      for (k = 0; k < series.length; k++) {
+        var v = g.values[k];
+        if (typeof v !== "number") continue;
+        var h = Math.max(1, plotH * (v / max));
+        var x = cx - (series.length * bw) / 2 + k * bw + 2;
+        var y = T + plotH - h;
+        svg.push('<rect class="rb rb' + k + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' +
+          (bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '"/>');
+        svg.push('<text class="rbv" x="' + (x + (bw - 4) / 2).toFixed(1) + '" y="' + (y - 7).toFixed(1) +
+          '" text-anchor="middle">' + Math.round(v) + '%</text>');
+      }
+      svg.push('<text class="ax" x="' + cx.toFixed(1) + '" y="' + (T + plotH + 20) + '" text-anchor="middle">' + esc(g.label) + "</text>");
+    }
+    svg.push('<line class="axis" x1="' + L + '" y1="' + (T + plotH) + '" x2="' + (W - R) + '" y2="' + (T + plotH) + '"/>');
+
+    var key = series.length > 1 ? '<p class="rkey">' + series.map(function (nm, j) {
+      return '<span class="rkeyi"><span class="rsw rsw' + j + '"></span>' + esc(nm) + "</span>";
+    }).join("") + "</p>" : "";
+
+    return '<figure class="riskfig"><svg class="riskchart" viewBox="0 0 ' + W + " " + H +
+      '" role="img" aria-label="' + esc(opts.alt) + '" preserveAspectRatio="xMidYMid meet">' +
+      (opts.title ? '<text class="rtitle" x="' + L + '" y="18">' + esc(opts.title) + "</text>" : "") +
+      svg.join("") + "</svg>" + key +
+      (opts.caption ? "<figcaption>" + esc(opts.caption) + "</figcaption>" : "") + "</figure>";
+  }
+
+  function renderAtRisk(d) {
+    var host = $("inflation-risk"), fh = $("fiscal-risk");
+    if (host && d.inflation && d.inflation.items) {
+      var names = { 1: "Next quarter", 4: "4 quarters ahead", 8: "8 quarters ahead" };
+      var gs = d.inflation.items.map(function (it) {
+        return { label: names[it.horizon] || it.horizon + " quarters", values: [it.below, it.above] };
+      });
+      host.innerHTML = riskPanel(gs, ["Below 1% (too cold)", "Above 3% (too hot)"], {
+        max: 100,
+        alt: "Probability that annual CPI inflation falls outside the 1 to 3 percent band, by horizon.",
+        caption: "Probability annual CPI inflation is outside the 1\u20133% band. Forecast origin " +
+          esc(d.inflation.origin || "") + "."
+      });
+    }
+    var it = $("inflation-risk-table");
+    if (it && d.inflation && d.inflation.items) {
+      var names2 = { 1: "Next quarter", 4: "4 quarters ahead", 8: "8 quarters ahead" };
+      it.innerHTML = '<div class="tablewrap"><table class="dtable"><caption class="sr-only">Probability annual CPI inflation is outside the 1 to 3 percent band</caption>' +
+        '<thead><tr><th scope="col">Horizon</th><th scope="col">Quarter</th><th scope="col">Below 1%</th><th scope="col">Above 3%</th></tr></thead><tbody>' +
+        d.inflation.items.map(function (r) {
+          return '<tr><th scope="row">' + esc(names2[r.horizon] || r.horizon + " quarters") + "</th><td>" +
+            esc(r.quarter) + "</td><td>" + r.below.toFixed(1) + "%</td><td>" + r.above.toFixed(1) + "%</td></tr>";
+        }).join("") + "</tbody></table></div>";
+    }
+    var ft = $("fiscal-risk-table");
+    if (ft && d.fiscal && d.fiscal.groups) {
+      ft.innerHTML = d.fiscal.groups.map(function (grp) {
+        return '<div class="tablewrap"><table class="dtable"><caption class="sr-only">' + esc(grp.label) + "</caption>" +
+          '<thead><tr><th scope="col">Forecast year</th><th scope="col">' + esc(grp.label) + '</th><th scope="col">Median ' + esc(grp.unit || "") + "</th></tr></thead><tbody>" +
+          grp.items.map(function (r) {
+            return '<tr><th scope="row">' + r.year + "</th><td>" + r.prob.toFixed(1) + "%</td><td>" +
+              (typeof r.median === "number" ? r.median.toFixed(1) : "\u2013") + "</td></tr>";
+          }).join("") + "</tbody></table></div>";
+      }).join("");
+    }
+    if (fh && d.fiscal && d.fiscal.groups) {
+      fh.innerHTML = d.fiscal.groups.map(function (grp, gi) {
+        var gs = grp.items.map(function (it) { return { label: String(it.year), values: [it.prob] }; });
+        return '<div class="riskcol riskcol' + gi + '">' + riskPanel(gs, [grp.label], {
+          max: 100, title: grp.label.replace(/^P\(|\)$/g, ""),
+          alt: grp.label + " by forecast year.",
+          caption: ""
+        }) + "</div>";
+      }).join("");
+    }
+  }
+
+  // How fast is it moving now, against how fast it moved over the year? In a turning point those differ, because
+  // the annual figure is still carrying quarters that are months out of date. Shown only where the site holds the
+  // underlying index and the nightly job could work it out.
+  function paceHtml(ind) {
+    var p = ind.pace;
+    if (!p) return "";
+    function cell(v) {
+      return '<td class="' + (v > 0 ? "up" : v < 0 ? "down" : "") + '">' +
+        esc((v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(1) + "%") + "</td>";
+    }
+    return '<section id="pace"><h2 class="section-title">Recent pace</h2>' +
+      '<p class="hint">The same series over three windows, each as an annual rate. When the latest quarter runs well ' +
+      "above or below the year, the annual figure is lagging a turn. Through " + esc(p.label) + ".</p>" +
+      '<div class="tablewrap"><table class="dtable"><caption class="sr-only">Growth over three windows, annualised</caption>' +
+      "<thead><tr><th scope=\"col\">Latest quarter</th><th scope=\"col\">Two quarters</th><th scope=\"col\">Year</th></tr></thead>" +
+      "<tbody><tr>" + cell(p.quarter) + cell(p.two) + cell(p.year) + "</tr></tbody></table></div></section>";
+  }
 
   // A ready-made reference. Academics will cite a page that tells them how; most will not stop to work it out,
   // and a site that is cited properly is a site that gets found.
@@ -1743,6 +1856,7 @@
       '<article class="card bigchart">' + ctitle(ind.name, unitSuffix(ind).replace(/^ /, ""), 2) + '<div class="chart-host" data-h="340"></div></article>' + src +
       '<div class="stats" id="stats"></div>' +
       about +
+      paceHtml(ind) +
       revisionsHtml(ind) +
       citeHtml(ind, data) +
       '<details class="datasec"><summary>Data table and downloads</summary><div class="data-actions"><button type="button" class="btn" id="csv">Download CSV</button>' +
@@ -2277,6 +2391,7 @@
   Promise.all([
     loadReleases(),
     loadRevisions(),
+    fetch("data/at_risk.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { if (d) renderAtRisk(d); return d; }),
     fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json().then(retire);
@@ -2287,7 +2402,7 @@
     loadMetrics()
   ])
     .then(function (res) {
-      var data = res[2], geo = res[3], profile = res[4], metrics = res[5];
+      var data = res[3], geo = res[4], profile = res[5], metrics = res[6];
       addMbie(data, metrics);
       var by = {};
       data.indicators.forEach(function (ind) { by[ind.id] = ind; });

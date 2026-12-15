@@ -564,3 +564,31 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .revtable .chg.up { color: var(--black); }
 .revtable .chg.down { color: var(--black); }
 .citetext { font-size: 0.9rem; line-height: 1.55; max-width: 72ch; }
+
+/* The authors' at-risk figures. Images rather than drawn charts: the model behind them takes eight hours to run,
+   so they are produced in R and refreshed by hand. */
+.riskfig { margin: 20px 0 10px; }
+.riskfig figcaption { margin-top: 6px; font-size: 0.875rem; color: var(--grey); }
+.riskchart { display: block; width: 100%; height: auto; background: var(--white); border: 1px solid var(--line); border-radius: 6px; }
+.riskchart .grid { stroke: #e7eaee; stroke-width: 1; }
+.riskchart .axis { stroke: var(--grey); stroke-width: 1; }
+.riskchart .ax { font-family: var(--sans); font-size: 12px; fill: var(--grey); }
+.riskchart .rtitle { font-family: var(--serif); font-size: 15px; font-weight: 600; fill: var(--black); }
+.riskchart .rbv { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: var(--black); }
+.riskchart .rb0 { fill: var(--blue); }
+.riskchart .rb1 { fill: var(--red); }
+.riskpair .riskcol0 .rb0 { fill: var(--red); }
+.rkey { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 0; font-size: 0.85rem; color: var(--grey); }
+.rkeyi { display: inline-flex; align-items: center; gap: 7px; }
+.rsw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.rsw0 { background: var(--blue); }
+.rsw1 { background: var(--red); }
+.riskpair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .riskpair { grid-template-columns: 1fr; } }
+#atrisk { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+#atrisk p { max-width: 74ch; }
+
+/* Recent pace: three windows on one row, so the eye compares them without scanning. */
+#pace .dtable td { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pace .dtable td.up { color: var(--black); }
+#pace .dtable td.down { color: var(--black); }

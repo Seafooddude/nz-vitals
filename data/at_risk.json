@@ -1,0 +1,85 @@
+{
+  "updated": "2026-12-15",
+  "inflation": {
+    "origin": "2026Q3",
+    "items": [
+      {
+        "horizon": 1,
+        "quarter": "2026Q4",
+        "below": 0.1,
+        "above": 83.4
+      },
+      {
+        "horizon": 4,
+        "quarter": "2027Q3",
+        "below": 4.8,
+        "above": 40.9
+      },
+      {
+        "horizon": 8,
+        "quarter": "2028Q3",
+        "below": 6.5,
+        "above": 30.7
+      }
+    ]
+  },
+  "fiscal": {
+    "origin": "2026",
+    "groups": [
+      {
+        "model": "deficit",
+        "label": "P(Total Crown OBEGAL > 0% GDP)",
+        "unit": "Total Crown OBEGAL, % GDP",
+        "items": [
+          {
+            "year": 2027,
+            "prob": 21.3,
+            "median": -1.7
+          },
+          {
+            "year": 2028,
+            "prob": 30.0,
+            "median": -1.2
+          },
+          {
+            "year": 2029,
+            "prob": 34.4,
+            "median": -1.0
+          },
+          {
+            "year": 2030,
+            "prob": 35.6,
+            "median": -0.9
+          }
+        ]
+      },
+      {
+        "model": "debt",
+        "label": "P(Core Crown Net Debt < 40% GDP)",
+        "unit": "Core Crown Net Debt, % GDP",
+        "items": [
+          {
+            "year": 2027,
+            "prob": 45.1,
+            "median": 40.5
+          },
+          {
+            "year": 2028,
+            "prob": 50.3,
+            "median": 39.8
+          },
+          {
+            "year": 2029,
+            "prob": 55.7,
+            "median": 38.6
+          },
+          {
+            "year": 2030,
+            "prob": 56.5,
+            "median": 38.2
+          }
+        ]
+      }
+    ]
+  }
+}

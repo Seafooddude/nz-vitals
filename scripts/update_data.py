@@ -230,6 +230,9 @@ INDICATORS = [
     # What a country earns for what it sells against what it pays for what it buys. For an exporter of food and
     # logs this moves national income more than most things the site tracks, and it is nobody's quarterly growth
     # rate: the level is the story, so it is shown as the index Stats NZ publishes.
+    # The long-run New Zealand question. Annual, slow, and the series every argument about living standards
+    # eventually comes back to.
+    _ind("productivity", "Labour productivity (annual)", "%", "Annual", "Stats NZ Productivity Statistics", "https://www.stats.govt.nz/topics/productivity", -8, 10),
     _ind("terms_of_trade", "Terms of trade (goods)", "index", "Quarterly", "Stats NZ Overseas Trade Indexes", "https://www.stats.govt.nz/information-releases/overseas-trade-indexes-september-2026-quarter-provisional/", 500, 2500),
     _ind("underutilisation", "Underutilisation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
     _ind("neet", "Young people not in work or study (NEET rate)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
@@ -245,8 +248,8 @@ INDICATORS = [
     _ind("business_conf", "Business confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("current_account", "Current account balance", "NZ$bn", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -20, 15),
     _ind("gini", "Income inequality (Gini coefficient)", "Gini", "Annual", "OECD Income Distribution Database", "https://data-explorer.oecd.org/", 0.1, 0.7),
-    _ind("retail_sales", "Retail sales (value)", "NZ$m", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", 1000, 100000),
-    _ind("retail_volume", "Retail sales (volume)", "NZ$m", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", 1000, 100000),
+    _ind("retail_sales", "Retail sales, value (annual)", "%", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", -30, 40),
+    _ind("retail_volume", "Retail sales, volume (annual)", "%", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", -30, 40),
     _ind("spend_c", "Household spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 30, 90),
     _ind("spend_i", "Investment (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 50),
     _ind("spend_g", "Government spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 40),
@@ -942,6 +945,7 @@ FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_
             "imports_vol": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", IMPORTS_VOL_ID)),
             "gne": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", GNE_ID)),
             "terms_of_trade": lambda: statsnz.level("terms_of_trade", 1),
+            "productivity": lambda: statsnz.annual_level("productivity", 1),
             "wages_private": fetch_wages_private,
             "wages": lambda: _newest(lambda: statsnz.change("lci", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID)),
             "nontradables": lambda: _newest(lambda: statsnz.change("nontradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID)),
@@ -956,8 +960,8 @@ FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_
             "spend_g": lambda: _newest(lambda: statsnz.share_of_gdp("spend_g"), lambda: rbnz_share(GDE_G, GDE_GDP)),
             "spend_i": lambda: _newest(lambda: statsnz.share_of_gdp("spend_i"), lambda: rbnz_share(GDE_I, GDE_GDP)),
             "spend_nx": lambda: _newest(statsnz.net_exports_share, lambda: rbnz_share([GDE_X], GDE_GDP, [GDE_M])),
-            "retail_sales": lambda: _newest(lambda: statsnz.level("retail_value", 0), lambda: rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VALUE_ID)),
-            "retail_volume": lambda: _newest(lambda: statsnz.level("retail_volume", 0), lambda: rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VOLUME_ID)),
+            "retail_sales": lambda: _newest(lambda: statsnz.change("retail_value", 4, 1), lambda: yoy(rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VALUE_ID))),
+            "retail_volume": lambda: _newest(lambda: statsnz.change("retail_volume", 4, 1), lambda: yoy(rbnz_quarterly(M2_URL, "NZV_M2_FILE", RETAIL_VOLUME_ID))),
             # Both now come straight from Stats NZ. Consents keeps the Reserve Bank copy as a fallback; migration
             # cannot, because the Stats NZ measure is a rolling year and the Reserve Bank's is a seasonally
             # adjusted quarter, so they are not interchangeable.
@@ -1191,6 +1195,103 @@ REVISIONS_PER_RUN = 12        # one release never revises more than a handful of
 REVISIONS_RESHAPE = 0.4       # above this share of the series moving, it is a rebasing, not a revision
 
 
+# An annual rate answers "what has happened over the past year". It cannot answer "what is happening now", and in
+# a turning point those are different questions: the annual figure keeps carrying quarters that are already stale.
+# Where the site downloads the underlying index rather than a ready-made growth rate, it can show both. Quarterly
+# data makes this a three-column read - the latest quarter at an annual rate, the last two quarters at an annual
+# rate, and the year - which is the New Zealand analogue of the 1-, 3- and 6-month annualised columns an American
+# dashboard would print.
+# Only where the site downloads the index itself. Headline CPI comes from the OECD as a ready-made annual rate,
+# so there is no index here to take a quarterly pace from, and inventing one would be wrong.
+AT_RISK_FILE = ROOT / "data" / "at_risk.json"
+AT_RISK_BASE = ("https://raw.githubusercontent.com/mjryan242/NZvitals/main/"
+                "at_risk_modelling/outputs/tables/")
+
+
+def _at_risk_rows(name):
+    url = AT_RISK_BASE + name
+    env = os.environ.get("NZV_AT_RISK_DIR")
+    if env:                      # for testing without the network
+        text = (Path(env) / name).read_text(encoding="utf-8-sig")
+    else:
+        text = http_get(url).decode("utf-8-sig")
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def refresh_at_risk():
+    """Pull the authors' at-risk probabilities from Michael Ryan's repository.
+
+    The models take hours to run and are re-estimated a few times a year, so they are not computed here: the R
+    pipeline writes these tables, and this reads whatever is current. GitHub is one of the few hosts a GitHub
+    Actions runner can always reach, which is why this works where the Reserve Bank does not. On any failure the
+    existing data/at_risk.json stands, so the site keeps the last published figures rather than emptying the
+    section.
+    """
+    inflation = []
+    for r in _at_risk_rows("nz_inflation_at_risk_web.csv"):
+        inflation.append({
+            "horizon": int(r["horizon_q"]),
+            "quarter": r["target_quarter"],
+            "below": round(float(r["p_below_1pct"]) * 100, 1),
+            "above": round(float(r["p_above_3pct"]) * 100, 1),
+        })
+    inflation.sort(key=lambda x: x["horizon"])
+    origin_q = next((r["origin"] for r in _at_risk_rows("nz_inflation_at_risk_web.csv")), "")
+
+    groups, origin_y = {}, ""
+    for r in _at_risk_rows("nz_fiscal_deficit_debt_risk.csv"):
+        key = r["model"]
+        origin_y = r.get("origin_year") or origin_y
+        g = groups.setdefault(key, {"model": key, "label": r.get("threshold_label") or r.get("label"),
+                                    "unit": r.get("unit", ""), "items": []})
+        g["items"].append({
+            "year": int(r["forecast_year"]),
+            "prob": round(float(r["threshold_prob"]) * 100, 1),
+            "median": round(float(r["median_level"]), 1) if r.get("median_level") else None,
+        })
+    for g in groups.values():
+        g["items"].sort(key=lambda x: x["year"])
+
+    if not inflation or not groups:
+        raise RuntimeError("at-risk tables were empty")
+
+    out = {
+        "updated": date.today().isoformat(),
+        "inflation": {"origin": origin_q, "items": inflation},
+        "fiscal": {"origin": origin_y, "groups": [groups[k] for k in ("deficit", "debt") if k in groups]},
+    }
+    AT_RISK_FILE.write_text(json.dumps(out, indent=2) + "\n")
+    print(f"NOTE: at-risk figures refreshed (inflation origin {origin_q}, fiscal origin {origin_y}).", file=sys.stderr)
+    return out
+
+
+PACE_FROM = {
+    "gdp": "gdp", "nontradables": "nontradables", "tradables": "tradables", "wages": "lci",
+    "retail_sales": "retail_value", "retail_volume": "retail_volume", "terms_of_trade": "terms_of_trade",
+}
+
+
+def pace(series_name, nd=1):
+    """Latest quarter annualised, last two quarters annualised, and the year, from an index series."""
+    try:
+        pts = statsnz.points(series_name)
+    except Exception:
+        return None
+    if len(pts) < 5:
+        return None
+    v = [x[1] for x in pts]
+    if any(not x for x in v[-5:]):
+        return None
+
+    def ann(lag):
+        return (pow(v[-1] / v[-1 - lag], 4.0 / lag) - 1) * 100
+
+    out = {"quarter": round(ann(1), nd), "two": round(ann(2), nd), "year": round((v[-1] / v[-5] - 1) * 100, nd)}
+    d = pts[-1][0]
+    out["label"] = f"{d.year} Q{(d.month - 1) // 3 + 1}"
+    return out
+
+
 FEED_FILE = ROOT / "feed.xml"
 FEED_LOG = ROOT / "data" / "feed_items.json"
 FEED_KEEP = 60
@@ -1355,6 +1456,16 @@ def main():
             entry["series"] = prev["series"]
             if prev.get("placeholder"):
                 entry["placeholder"] = True
+        # Where the underlying index was downloaded, say how fast it is moving now as well as over the year.
+        if meta["id"] in PACE_FROM and entry.get("series"):
+            got = pace(PACE_FROM[meta["id"]])
+            if got and got["label"] == entry["series"][-1].get("label"):
+                entry["pace"] = got
+            elif got:
+                # The pace is computed from the Stats NZ index; if the published series came from a fallback and
+                # has run on to a later quarter, the two would disagree, so say nothing rather than something wrong.
+                print(f"NOTE: {meta['id']}: pace not shown ({got['label']} vs {entry['series'][-1].get('label')}).",
+                      file=sys.stderr)
         out.append(entry)
 
     regions = old.get("regions")
@@ -1382,6 +1493,12 @@ def main():
     if population:
         result["population"] = population
     # Before the new figures replace the old ones on disk, note what changed.
+    try:
+        refresh_at_risk()
+    except Exception as exc:
+        print(f"WARNING: at-risk figures not refreshed ({exc.__class__.__name__}: {exc}); keeping the published ones.",
+              file=sys.stderr)
+
     try:
         record_feed(old_by_id, out, result["updated"][:10])
     except Exception as exc:

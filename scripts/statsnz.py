@@ -56,6 +56,9 @@ DATASETS = {
     "trade": dict(
         pattern=r"/assets/[^\"']*International-trade[^\"']*/Download-data/[^\"']*overseas-trade-indexes[^\"']*\.csv",
         exclude=("visualisation",), members=None, env="NZV_STATSNZ_TRADE_FILE"),
+    "productivity": dict(
+        pattern=r"/assets/[^\"']*Productivity-statistics[^\"']*/Download-data/[^\"']*productivity-statistics[^\"']*\.csv",
+        exclude=("visualisation",), members=None, env="NZV_STATSNZ_PRODUCTIVITY_FILE"),
     "cpi": dict(
         pattern=r"/assets/[^\"']*Consumers-price-index[^\"']*tradeables-and-non-tradeables\.csv",
         exclude=(), members=None, env="NZV_STATSNZ_CPI_FILE"),
@@ -65,6 +68,7 @@ DATASETS = {
 REFS = {
     "gdp": ("gdp", "SNEQ.SG01RSC00B01"),           # production GDP, chain volume, seasonally adjusted, $m
     "terms_of_trade": ("trade", "OTPQ.STTZZ5"),    # goods terms of trade, all countries, June 2002 quarter = 1000
+    "productivity": ("productivity", "PRDA.S1LMSZP"),  # annual % change in labour productivity, measured sector
     "gdp_roll_M": ("gdp", "SNEA.SG00RAC00B01M"),   # rolling annual totals of real GDP (unadjusted), years ending Mar / Jun / Sep / Dec:
     "gdp_roll_J": ("gdp", "SNEA.SG00RAC00B01J"),   # the basis of Stats NZ's "annual average % change" in GDP
     "gdp_roll_S": ("gdp", "SNEA.SG00RAC00B01S"),
@@ -238,6 +242,14 @@ def _pack(pts, nd=2):
 
 def level(name, nd=2):
     return _pack(points(name), nd)
+
+
+def annual_level(name, nd=1):
+    """An annual series, labelled by its year rather than by a quarter.
+
+    Stats NZ writes an annual period as YYYY.03 for the March year, which _pack would render as "Q1" and read
+    as a quarterly series three quarters out of date."""
+    return [{"date": d.isoformat(), "label": str(d.year), "value": round(v, nd)} for d, v in points(name)]
 
 
 def change(name, lag, nd=2):

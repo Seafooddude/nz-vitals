@@ -81,6 +81,24 @@
       <div id="potential-grid" class="grid"></div>
       <p class="band-by">Estimated by Michael Ryan and Michael Cameron, University of Waikato. <a href="about.html#output-gap">How it is calculated</a>.</p>
     </section>
+
+    <section id="atrisk">
+      <h2 class="section-title">Risks to the policy targets</h2>
+      <p class="band-lede">How likely is inflation to sit outside the Reserve Bank&#8217;s target band, and how likely are the government&#8217;s fiscal goals to be met? These are the authors&#8217; own estimates.</p>
+
+      <p>Inflation-at-Risk asks how likely annual CPI inflation is to fall outside the Reserve Bank&#8217;s 1&#8211;3% target band: either running too hot (above 3%) or too cold (below 1%).</p>
+
+      <div id="inflation-risk" class="riskhost"></div>
+      <details class="datasec"><summary>Inflation-at-Risk figures</summary><div id="inflation-risk-table"></div></details>
+
+      <p>Fiscal-at-Risk does the same for the government&#8217;s books. It estimates the chance that key fiscal strategy goals are met: that the operating balance (OBEGAL) returns to surplus, and that core Crown net debt stays below 40% of GDP, one to four years ahead.</p>
+
+      <div id="fiscal-risk" class="riskhost riskpair"></div>
+      <details class="datasec"><summary>Fiscal-at-Risk figures</summary><div id="fiscal-risk-table"></div></details>
+
+      <p><strong>How they are estimated.</strong> Both follow the &#8220;growth-at-risk&#8221; approach introduced by Adrian, Boyarchenko and Giannone (2019). The idea is that the key determinants of an outcome can have a different relationship with that outcome at different points in its distribution. Certain variables often matter more when outcomes turn out badly (or better) than on average. The models capture this using quantile regression, then summarise the result as a single probability curve (a flexible &#8220;skew-t&#8221; shape). To get enough history, the relationships are estimated across a panel of comparable advanced economies rather than New Zealand alone, and then applied to New Zealand&#8217;s latest data to assess current risks. Because the regressions are pooled across countries, they say less about the role government or Reserve Bank policy plays in achieving these outcomes, and more about what prevailing macroeconomic and financial conditions imply for the outcomes of interest.</p>
+      <p class="band-by">Adrian, T., Boyarchenko, N. &amp; Giannone, D. (2019), &#8220;Vulnerable Growth,&#8221; <em>American Economic Review</em>. Estimated by Michael Ryan, University of Waikato; <a href="https://github.com/mjryan242/NZvitals">the code is on GitHub</a>. The nightly job reads the probabilities from that repository, so these figures follow whenever the models are re-estimated.</p>
+    </section>
     </div>
   </div>
 

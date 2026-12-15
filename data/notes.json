@@ -8,15 +8,15 @@
     "Smoothing out the quarter-to-quarter noise shows the underlying pace of growth. The quarterly and annual-average figures can tell different stories at turning points."
   ],
   "output_gap": [
-    "The gap between actual GDP and its estimated potential, as a percentage of potential. Negative means the economy is running below capacity. Authors' estimate: a Beveridge-Nelson gap on GDP, blended over the last eight quarters into a gap implied by the unemployment rate, because recent GDP is often revised. The chart shows both: the bold red line is the blended measure, the thin grey line is the gap from GDP alone, and the dotted vertical line marks where the blend starts. Before that line the two are the same. The axis is capped at plus or minus 4%, as in the authors' own chart, so the 2020 lockdown quarters run past the bottom of the chart; hover over the line or open the data table to see those readings. Source: authors' calculation using GDP and the unemployment rate from Stats NZ.",
+    "The gap between actual GDP and its estimated potential, as a percentage of potential. Negative means the economy is running below capacity. The grey line is the authors' estimate based on the methodology of Kamber, G., Morley, J., & Wong, B. (2018). Intuitive and reliable estimates of the output gap from a Beveridge-Nelson filter. Review of Economics and Statistics, 100(3), 550-566. Recent GDP data, and therefore the output gap, is often revised. Michael Gordon (https://localknowledge.substack.com/p/mind-the-output-gap) presents evidence that the final estimate of the output gap is well foreshadowed by the unemployment rate; we therefore use the historic output gap-unemployment relation to guess where the output gap might be revised to, and this is the red line. The axis is capped at plus or minus 4%, as in the authors' own chart, so the 2020 lockdown quarters run past the bottom of the chart; hover over the line or open the data table to see those readings. Source: authors' calculation using GDP and the unemployment rate from Stats NZ.",
     "A negative gap means spare capacity, which tends to hold inflation down. A positive gap means the economy is stretched and inflation pressure is likely to build. Output gaps cannot be observed directly and estimates are revised, so treat the latest quarters as indicative."
   ],
   "potential_growth": [
-    "Estimated growth in the economy's productive capacity, as the annual-average % change in Beveridge-Nelson potential output, for complete calendar years only. Authors' calculation using GDP from Stats NZ.",
+    "Estimated annual-average growth in the economy's productive capacity, for complete calendar years only. This is the trend component from the methodology of Kamber, G., Morley, J., & Wong, B. (2018). Intuitive and reliable estimates of the output gap from a Beveridge-Nelson filter. Review of Economics and Statistics, 100(3), 550-566. Authors' calculation using GDP from Stats NZ.",
     "Potential growth sets the speed limit for the economy: growth above it uses up spare capacity and adds to inflation, growth below it opens up a gap."
   ],
   "underutilisation": [
-    "The underutilisation rate from Stats NZ's Household Labour Force Survey, quarterly, for all of New Zealand: people who are unemployed, underemployed (want more hours) or available to work but not looking, as a share of the extended labour force.",
+    "The underutilisation rate from Stats NZ's Household Labour Force Survey, quarterly, for all of New Zealand: people who are unemployed, underemployed (want more hours) or available to work but not looking, as a share of the extended labour force. The extended labour force is everyone employed or unemployed, plus those who want work and are either available but not looking or looking but not yet available — a wider base than the labour force used for the unemployment rate.",
     "It captures spare labour capacity that the unemployment rate misses, such as part-timers who want more hours."
   ],
   "neet": [
@@ -32,15 +32,15 @@
     "Fast wage growth can keep inflation high, while slow growth squeezes household budgets. The Reserve Bank watches it for signs of pressure on prices."
   ],
   "retail_sales": [
-    "The value of retail sales each quarter, in millions of dollars and seasonally adjusted, from Stats NZ's Retail Trade Survey. It includes price rises, so it overstates real growth when prices are going up.",
-    "Retail sales are a timely read on household spending, which is the largest part of GDP. Compare it with retail sales volume to see how much of the growth is only higher prices."
+    "Annual growth in the value of retail sales, from Stats NZ's Retail Trade Survey, seasonally adjusted. It includes price rises, so it overstates how much more people are actually buying when prices are going up.",
+    "Retail sales are a timely read on household spending, which is the largest part of GDP. Compare it with the volume measure to see how much of the growth is only higher prices."
   ],
   "retail_volume": [
-    "The quantity of goods sold in shops each quarter, adjusted for price changes and seasonally adjusted, in millions of real dollars. From Stats NZ's Retail Trade Survey. It starts in 2003.",
+    "Annual growth in the quantity of goods sold in shops, adjusted for price changes and seasonally adjusted, from Stats NZ's Retail Trade Survey. The series starts in 2003.",
     "Volumes show whether households are really buying more, which is what matters for retailers' employment and for the economy's growth."
   ],
   "spend_c": [
-    "Private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ. The four spending shares on this page (household spending, investment, government spending, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
+    "Nominal private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ. The four spending shares on this page (household spending, investment, government spending, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
     "Household spending is more than half of the economy, so a change in how much people spend matters more than almost anything else. A falling share can mean households are saving or that other parts of the economy are growing faster."
   ],
   "spend_i": [
@@ -48,20 +48,20 @@
     "Investment builds future capacity and is the most volatile part of GDP. It falls sharply in downturns and recovers when interest rates fall and confidence returns."
   ],
   "spend_g": [
-    "Government final consumption (the cost of running public services, such as wages and supplies, not transfers like benefits) as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP.",
-    "It shows how much of the economy is the government's own spending. Changes feed straight into growth, employment and debate about the size of the public sector."
+    "The share of the economy accounted for by government spending on final goods and services (excluding transfers and investment), seasonally adjusted. From the expenditure measure of GDP, Stats NZ.",
+    "Changes in this share give a partial signal of the government's direct contribution to demand."
   ],
   "spend_nx": [
     "Exports of goods and services minus imports, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means imports exceeded exports in that quarter.",
     "Net exports show whether the rest of the world is adding to or taking away from New Zealand's growth. A persistent deficit has to be financed by borrowing from overseas."
   ],
   "consents_q": [
-    "The number of consents for new homes (houses, flats, apartments and townhouses) issued each quarter, seasonally adjusted, from Stats NZ. A consent is an approval, not a completed home. The annual figures under Housing are from MBIE.",
+    "The number of consents for new homes (houses, flats, apartments and townhouses) issued each quarter, seasonally adjusted, from Stats NZ. A consent is an approval, not a completed home.",
     "Consents lead construction by a year or more, so they are an early signal of housing supply and of the building industry's workload."
   ],
   "migration": [
     "Net migration over the latest 12 months, reported at each quarter end: long-term arrivals minus long-term departures, from Stats NZ's estimated migration figures. A rolling year is used because the monthly figures are strongly seasonal, and it is the basis Stats NZ uses in its own headlines.",
-    "Migration drives population growth, and through it demand for housing, infrastructure and workers. The most recent months are provisional: Stats NZ estimates whether an arrival or departure is long-term from travel patterns over the following year, so recent figures are revised, usually upwards."
+    "Migration drives population growth, and through it demand for housing and infrastructure. Migration also affects the supply of workers. The most recent months are provisional: Stats NZ estimates whether an arrival or departure is long-term from travel patterns over the following year, so recent figures are revised, usually upwards."
   ],
   "gini": [
     "The Gini coefficient measures how evenly household disposable income (after tax and transfers, adjusted for household size) is spread. It runs from 0, where everyone has the same income, to 1, where one household has everything.",
@@ -109,11 +109,11 @@
   ],
   "bond10": [
     "The interest rate the government pays to borrow for ten years, taken from the secondary-market closing yield.",
-    "It reflects expectations for inflation and the OCR, and it anchors longer-term fixed mortgage rates."
+    "It reflects expectations for inflation and the OCR, and it anchors longer-term fixed mortgage rates. It is also the cost of servicing government debt, so it matters directly for the Crown’s finances."
   ],
   "twi": [
     "The trade-weighted index measures the NZ dollar against a basket of 17 currencies, weighted by trade with each country.",
-    "It gives a fuller picture than any single exchange rate, because it reflects the partners New Zealand actually trades with."
+    "It gives a fuller picture than any single exchange rate, because it reflects the partners New Zealand actually trades with. The exchange rate sets what imports cost here and what exporters receive, so it feeds into both inflation and export incomes."
   ],
   "core_cpi": [
     "The Reserve Bank's sectoral factor model estimate of core inflation: the common movement across the CPI basket, with one-off price changes filtered out. Quarterly, annual % change, from the Reserve Bank's table M1.",
@@ -141,10 +141,14 @@
   ],
   "gne": [
     "Annual growth in real gross national expenditure: consumption and investment by households, firms and government, before trade with the rest of the world. From the national accounts, via the Reserve Bank's table M5.",
-    "Domestic demand is the part of the economy monetary policy acts on most directly, and it can move quite differently from GDP when exports or imports swing."
+    "Domestic demand is the part of the economy monetary policy acts on most directly."
   ],
   "terms_of_trade": [
     "The price New Zealand gets for its exports against the price it pays for its imports, as an index where the June 2002 quarter is 1000. Above that, a given basket of exports buys more imports than it did then.",
     "For an economy that sells food and logs and buys fuel, machinery and cars, this moves national income directly: when it rises the country can afford more without producing more, and when it falls the opposite. It is the clearest single measure of whether the world is paying New Zealand well."
+  ],
+  "productivity": [
+    "The annual percentage change in labour productivity — output per hour worked — in Stats NZ's measured sector, for years ended March. The measured sector covers the parts of the economy where output can be measured independently of the inputs used to produce it, so it leaves out much of government, and it is about 80% of GDP. The latest year is provisional.",
+    "Productivity growth is what allows wages to rise without inflation, and over decades it is the only thing that raises living standards. New Zealand's weak productivity growth is the central puzzle of its economic policy debate: the country works long hours for middling output."
   ]
 }

@@ -364,6 +364,22 @@ round. This is a correctness risk on data already on the site and is worth settl
 
 ### Child poverty (`data/child_poverty.json`)
 
+### The authors' at-risk figures
+
+**Automatic.** Each nightly run reads two small tables from Michael Ryan's own repository
+(`mjryan242/NZvitals`, under `at_risk_modelling/outputs/tables/`) and writes `data/at_risk.json`, which the site
+draws as charts. The models themselves are not run here - they take hours and are re-estimated a few times a
+year - so the site simply follows whatever is current in that repository. GitHub is reachable from Actions even
+though Stats NZ and the Reserve Bank are not, which is why this works. If the download fails, the existing
+`data/at_risk.json` stands and the section keeps the last published figures.
+
+### Revisions and the updates feed
+
+**Automatic.** Each run compares the new figures with the ones already published. Values that changed go into
+`data/revisions.json` and appear on the indicator pages; indicators that gained a new reading go into
+`data/feed_items.json` and `feed.xml`. A series that shifts wholesale (a rebasing or a redefinition) is reported
+in the log and recorded as neither.
+
 **This is now automatic.** Each nightly run downloads the yearly "Child poverty statistics" release, picks the national and the
 regional / ethnic group / disability CSVs out of the zip by their columns rather than their names (the names carry the release year),
 and rebuilds `data/child_poverty.json` only if the figures changed. Stats NZ publishes once a year, around February, so almost every
