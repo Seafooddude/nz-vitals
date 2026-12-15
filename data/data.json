@@ -9219,7 +9219,7 @@
           "value": 0.8
         }
       ],
-      "slug": "productivity"
+      "slug": "labour-productivity"
     },
     {
       "id": "terms_of_trade",
@@ -10625,7 +10625,7 @@
           "value": 1429.5
         }
       ],
-      "slug": "terms_of_trade",
+      "slug": "terms-of-trade",
       "pace": {
         "quarter": 0.8,
         "two": -16.3,
