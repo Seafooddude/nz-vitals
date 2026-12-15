@@ -292,6 +292,10 @@ The TWI now has a backup too: the BIS narrow nominal effective exchange rate for
 same index - the BIS uses its own basket and weights - so it is a last resort that keeps the chart moving if the Reserve Bank file goes
 stale, and the source line on the page says when it is being shown rather than the real TWI.
 
+The monthly `hb20.xlsx` committed in `data/raw/` carries the advertised mortgage rates (two-year fixed and
+floating). It has no backup source, so if it is not refreshed the mortgage chart simply stops where the
+committed file stops. Download it from the Reserve Bank's B20 page each month alongside B1 and B2.
+
 The monthly `hb1-monthly.xlsx` committed in `data/raw/` carries the TWI (`EXRT.MS41.NZB17`) and the real TWI (`EXRT.MR41.NZB17`) from
 January 1999, about 335 months, so the TWI needs no backup and no extra file. The same file also holds the historical TWI
 (`EXRT.MS41.N`, June 1979 = 100) if a longer nominal series is ever wanted. Target bands and reference lines (CPI 1-3%, confidence 100) are set per indicator in `CFG` in `js/app.js`.

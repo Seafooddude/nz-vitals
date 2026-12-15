@@ -37,6 +37,7 @@ SITEMAP_FILE = ROOT / "sitemap.xml"
 RBNZ_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/"
 B2_URL = RBNZ_BASE + "b2/hb2-daily-close.xlsx"   # daily wholesale interest rates
 B1_URL = RBNZ_BASE + "b1/hb1-monthly.xlsx"       # monthly exchange rates and TWI
+B20_URL = RBNZ_BASE + "b20/hb20.xlsx"            # advertised residential mortgage rates, month end
 B2M_URL = RBNZ_BASE + "b2/hb2-monthly-close.xlsx"  # monthly wholesale interest rates (10-year bond)
 # Tables M1 (prices) and M9 (labour market) are quarterly. They are republished Stats NZ figures (CPI, Labour Cost Index, Household Labour Force Survey).
 M_BASE = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/m/"
@@ -64,6 +65,8 @@ GNE_ID = "GDE.Q.EY1.RS"                     # real gross national expenditure (d
 QES_PRIVATE_ID = "QESS21.Q.E03S2.nay"       # QES average hourly earnings, private sector, y/y %
 QES_PUBLIC_ID = "QESS21.Q.E03S1.nay"        # QES average hourly earnings, public sector, y/y %
 POPULATION_ID = "POP.Q.P.na"                # resident population, end of quarter
+MORTGAGE_2YR_ID = "MTGE.MBI.T10"                 # two-year fixed, the term most New Zealanders are on
+MORTGAGE_FLOAT_ID = "MTGE.MBI.F"
 REAL_TWI_SERIES_ID = "EXRT.MR41.NZB17"      # real trade-weighted exchange rate index
 NONTRADABLES_SERIES_ID = "CPIN.Q.C.iay"       # non-tradable inflation, y/y %
 TRADABLES_SERIES_ID = "CPIT.Q.C.iay"          # tradable inflation, y/y %
@@ -233,6 +236,9 @@ INDICATORS = [
     # The long-run New Zealand question. Annual, slow, and the series every argument about living standards
     # eventually comes back to.
     _ind("productivity", "Labour productivity (annual)", "%", "Annual", "Stats NZ Productivity Statistics", "https://www.stats.govt.nz/topics/productivity", -8, 10),
+    # The OCR is the rate the Reserve Bank sets; this is the rate people actually pay. The gap between them,
+    # and how slowly it closes, is most of how monetary policy reaches households.
+    _ind("mortgage", "Mortgage rate (2-year fixed)", "%", "Monthly", "Reserve Bank of New Zealand (table B20)", "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/new-residential-mortgage-standard-interest-rates", 0.5, 25),
     _ind("terms_of_trade", "Terms of trade (goods)", "index", "Quarterly", "Stats NZ Overseas Trade Indexes", "https://www.stats.govt.nz/information-releases/overseas-trade-indexes-september-2026-quarter-provisional/", 500, 2500),
     _ind("underutilisation", "Underutilisation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
     _ind("neet", "Young people not in work or study (NEET rate)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
@@ -879,6 +885,16 @@ def fetch_wages_private():
     return rbnz_quarterly(M9_URL, "NZV_M9_FILE", QES_PRIVATE_ID)
 
 
+def fetch_mortgage():
+    """The advertised two-year fixed rate, with the floating rate as a second line.
+
+    Almost nobody experiences the OCR. They experience this, and they experience it late: a household rolls onto
+    a new rate only when its fixed term ends, so the two lines together show both what is on offer now and how
+    much dearer the alternative is."""
+    _compare("mortgage", "Floating", lambda: month_ends(rbnz_points(B20_URL, "NZV_B20_FILE", MORTGAGE_FLOAT_ID)))
+    return month_ends(rbnz_points(B20_URL, "NZV_B20_FILE", MORTGAGE_2YR_ID))
+
+
 def fetch_twi_with_real():
     """The nominal trade-weighted index, with the real (inflation-adjusted) one as a second line."""
     _compare("twi", "Real TWI", lambda: month_ends(rbnz_points(B1_URL, "NZV_B1_FILE", REAL_TWI_SERIES_ID)))
@@ -945,6 +961,7 @@ FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_
             "imports_vol": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", IMPORTS_VOL_ID)),
             "gne": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", GNE_ID)),
             "terms_of_trade": lambda: statsnz.level("terms_of_trade", 1),
+            "mortgage": fetch_mortgage,
             "productivity": lambda: statsnz.annual_level("productivity", 1),
             "wages_private": fetch_wages_private,
             "wages": lambda: _newest(lambda: statsnz.change("lci", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID)),

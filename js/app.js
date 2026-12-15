@@ -88,6 +88,9 @@
            tip: "The interest rate the government pays to borrow for 10 years. It anchors long-term fixed mortgage rates." },
     twi: { label: "NZ dollar (TWI)", change: "year", changeNote: "vs a year ago",
            tip: "Trade-weighted index: the NZ dollar against a basket of our main trading partners' currencies." },
+    mortgage: { label: "Mortgage rate", change: "year", changeNote: "vs a year ago", dp: 2, bp: true,
+                legend: "Two-year fixed", legendB: "Floating",
+                tip: "The average advertised two-year fixed mortgage rate, with the floating rate alongside. This is the rate households actually pay, as against the OCR the Reserve Bank sets." },
     productivity: { label: "Labour productivity", change: "year", changeNote: "vs the year before",
                     tip: "Output per hour worked in the measured sector, annual % change. The long-run driver of wages and living standards." },
     terms_of_trade: { label: "Terms of trade", change: "year", changeNote: "vs a year ago", dp: 0,
@@ -190,7 +193,7 @@
     { id: "households", title: "Households", ids: ["gini", "m_income_median", "m_income_mean", "m_cp_bhc", "m_cp_ahc", "m_cp_hardship", "m_cp_severe"] },
     { id: "communities", title: "Crime and education", ids: ["m_crime_total", "m_crime_burglary", "m_crime_vehicle", "m_crime_assault", "m_leavers_l2", "m_leavers_l3"] },
     { id: "confidence", title: "Confidence", ids: ["consumer_conf", "business_conf"] },
-    { id: "rates", title: "Interest rates and markets", ids: ["ocr", "bond10"] },
+    { id: "rates", title: "Interest rates and markets", ids: ["ocr", "mortgage", "bond10"] },
     { id: "dollar", title: "The NZ dollar and trade", ids: ["twi", "terms_of_trade", "current_account"] }
   ];
 
