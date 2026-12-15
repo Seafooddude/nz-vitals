@@ -26,7 +26,7 @@ jobs:
           STATSNZ_API_KEY: ${{ secrets.STATSNZ_API_KEY }}
           KEYWORDS: ${{ inputs.keywords }}
         run: python scripts/discover_statsnz.py $KEYWORDS | tee discover.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: statsnz-dataflows
           path: discover.txt
