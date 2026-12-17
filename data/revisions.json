@@ -1,4 +1,269 @@
 {
-  "updated": "2026-12-15",
-  "items": []
+  "updated": "2026-12-17",
+  "items": [
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2026-06-30",
+      "label": "2026 Q2",
+      "was": 0.2,
+      "now": 0.0,
+      "change": -0.2,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2026-06-30",
+      "label": "2026 Q2",
+      "was": 1.7,
+      "now": 1.5,
+      "change": -0.2,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2026-03-31",
+      "label": "2026 Q1",
+      "was": 0.9,
+      "now": 0.8,
+      "change": -0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2026-03-31",
+      "label": "2026 Q1",
+      "was": 0.9,
+      "now": 0.7,
+      "change": -0.2,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2025-12-31",
+      "label": "2025 Q4",
+      "was": 0.3,
+      "now": 0.2,
+      "change": -0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2025-09-30",
+      "label": "2025 Q3",
+      "was": 0.9,
+      "now": 1.0,
+      "change": 0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2025-09-30",
+      "label": "2025 Q3",
+      "was": -0.5,
+      "now": -0.6,
+      "change": -0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2025-06-30",
+      "label": "2025 Q2",
+      "was": -0.6,
+      "now": -0.9,
+      "change": -0.3,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2025-03-31",
+      "label": "2025 Q1",
+      "was": 0.8,
+      "now": 0.9,
+      "change": 0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2025-03-31",
+      "label": "2025 Q1",
+      "was": -0.9,
+      "now": -0.8,
+      "change": 0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2024-09-30",
+      "label": "2024 Q3",
+      "was": 0.4,
+      "now": 0.3,
+      "change": -0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2024-06-30",
+      "label": "2024 Q2",
+      "was": -0.5,
+      "now": -0.4,
+      "change": 0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2024-06-30",
+      "label": "2024 Q2",
+      "was": 1.1,
+      "now": 0.9,
+      "change": -0.2,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2024-03-31",
+      "label": "2024 Q1",
+      "was": -0.0,
+      "now": 0.1,
+      "change": 0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2024-03-31",
+      "label": "2024 Q1",
+      "was": 1.8,
+      "now": 1.7,
+      "change": -0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2023-12-31",
+      "label": "2023 Q4",
+      "was": 0.5,
+      "now": 0.4,
+      "change": -0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2023-09-30",
+      "label": "2023 Q3",
+      "was": 0.1,
+      "now": 0.0,
+      "change": -0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2023-09-30",
+      "label": "2023 Q3",
+      "was": 2.6,
+      "now": 2.8,
+      "change": 0.2,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2023-06-30",
+      "label": "2023 Q2",
+      "was": 4.1,
+      "now": 4.3,
+      "change": 0.2,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2023-03-31",
+      "label": "2023 Q1",
+      "was": 3.4,
+      "now": 3.7,
+      "change": 0.3,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2022-12-31",
+      "label": "2022 Q4",
+      "was": 2.7,
+      "now": 2.9,
+      "change": 0.2,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2022-09-30",
+      "label": "2022 Q3",
+      "was": 1.9,
+      "now": 2.0,
+      "change": 0.1,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2022-06-30",
+      "label": "2022 Q2",
+      "was": 1.0,
+      "now": 1.2,
+      "change": 0.2,
+      "noticed": "2026-12-17"
+    },
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2022-03-31",
+      "label": "2022 Q1",
+      "was": -0.1,
+      "now": -0.2,
+      "change": -0.1,
+      "noticed": "2026-12-17"
+    }
+  ]
 }
