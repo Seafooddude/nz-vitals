@@ -1,3 +1,81 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "gdp",
+      "name": "Real GDP growth (q/q)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 0.3,
+      "slug": "real-gdp-growth",
+      "source": "Stats NZ National Accounts (production GDP)",
+      "published": "2026-12-17"
+    },
+    {
+      "id": "gdp_annual",
+      "name": "Real GDP growth (annual average)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 1.7,
+      "slug": "annual-gdp-growth",
+      "source": "Stats NZ National Accounts (production GDP)",
+      "published": "2026-12-17"
+    },
+    {
+      "id": "gdp_per_capita",
+      "name": "Real GDP per person (annual)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 0.89,
+      "slug": "real-gdp-per-person",
+      "source": "Stats NZ national accounts and population, via the Reserve Bank (table M12)",
+      "published": "2026-12-17"
+    },
+    {
+      "id": "spend_c",
+      "name": "Household spending (share of GDP)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 57.67,
+      "slug": "household-spending-share-of-gdp",
+      "source": "Stats NZ National Accounts (expenditure on GDP)",
+      "published": "2026-12-17"
+    },
+    {
+      "id": "spend_i",
+      "name": "Investment (share of GDP)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 23.07,
+      "slug": "investment-share-of-gdp",
+      "source": "Stats NZ National Accounts (expenditure on GDP)",
+      "published": "2026-12-17"
+    },
+    {
+      "id": "spend_g",
+      "name": "Government spending (share of GDP)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 21.06,
+      "slug": "government-spending-share-of-gdp",
+      "source": "Stats NZ National Accounts (expenditure on GDP)",
+      "published": "2026-12-17"
+    },
+    {
+      "id": "spend_nx",
+      "name": "Net exports (share of GDP)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": -1.81,
+      "slug": "net-exports-share-of-gdp",
+      "source": "Stats NZ National Accounts (expenditure on GDP)",
+      "published": "2026-12-17"
+    }
+  ]
 }
