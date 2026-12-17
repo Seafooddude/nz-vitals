@@ -34379,8 +34379,8 @@
       "name": "Official Cash Rate",
       "unit": "%",
       "frequency": "Per RBNZ review",
-      "source": "Reserve Bank of New Zealand",
-      "url": "https://www.rbnz.govt.nz/statistics/b2",
+      "source": "Bank for International Settlements (Reserve Bank download unavailable)",
+      "url": "https://data.bis.org/topics/CBPOL",
       "series": [
         {
           "date": "1993-04-20",
@@ -38380,6 +38380,10 @@
         },
         {
           "date": "2026-12-10",
+          "value": 3.0
+        },
+        {
+          "date": "2026-12-11",
           "value": 3.0
         }
       ],
