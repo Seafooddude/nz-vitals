@@ -14242,7 +14242,7 @@
       "unit": "%",
       "frequency": "Quarterly",
       "source": "Authors' calculation using GDP and the unemployment rate from Stats NZ",
-      "url": "https://nz-vitals.pages.dev/about.html#output-gap",
+      "url": "https://nzvitals.org/about.html#output-gap",
       "series": [
         {
           "date": "2001-03-31",
@@ -15282,7 +15282,7 @@
       "unit": "%",
       "frequency": "Annual",
       "source": "Authors' calculation (Beveridge-Nelson decomposition) using GDP from Stats NZ",
-      "url": "https://nz-vitals.pages.dev/about.html#output-gap",
+      "url": "https://nzvitals.org/about.html#output-gap",
       "series": [
         {
           "date": "1989-12-31",

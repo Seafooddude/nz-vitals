@@ -2,56 +2,56 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>NZ Vitals</title>
-    <link>https://nz-vitals.pages.dev/</link>
-    <atom:link href="https://nz-vitals.pages.dev/feed.xml" rel="self" type="application/rss+xml"/>
+    <link>https://nzvitals.org/</link>
+    <atom:link href="https://nzvitals.org/feed.xml" rel="self" type="application/rss+xml"/>
     <description>New Zealand economic indicators, updated as each official release is published.</description>
     <language>en-nz</language>
     <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
       <title>Real GDP growth (q/q): 0.3% (2026 Q3)</title>
-      <link>https://nz-vitals.pages.dev/real-gdp-growth.html</link>
+      <link>https://nzvitals.org/real-gdp-growth.html</link>
       <guid isPermaLink="false">gdp-2026-09-30</guid>
       <description>Real GDP growth (q/q) was 0.3% in 2026 Q3. Source: Stats NZ National Accounts (production GDP).</description>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Real GDP growth (annual average): 1.7% (2026 Q3)</title>
-      <link>https://nz-vitals.pages.dev/annual-gdp-growth.html</link>
+      <link>https://nzvitals.org/annual-gdp-growth.html</link>
       <guid isPermaLink="false">gdp_annual-2026-09-30</guid>
       <description>Real GDP growth (annual average) was 1.7% in 2026 Q3. Source: Stats NZ National Accounts (production GDP).</description>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Real GDP per person (annual): 0.89% (2026 Q3)</title>
-      <link>https://nz-vitals.pages.dev/real-gdp-per-person.html</link>
+      <link>https://nzvitals.org/real-gdp-per-person.html</link>
       <guid isPermaLink="false">gdp_per_capita-2026-09-30</guid>
       <description>Real GDP per person (annual) was 0.89% in 2026 Q3. Source: Stats NZ national accounts and population, via the Reserve Bank (table M12).</description>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Household spending (share of GDP): 57.67% (2026 Q3)</title>
-      <link>https://nz-vitals.pages.dev/household-spending-share-of-gdp.html</link>
+      <link>https://nzvitals.org/household-spending-share-of-gdp.html</link>
       <guid isPermaLink="false">spend_c-2026-09-30</guid>
       <description>Household spending (share of GDP) was 57.67% in 2026 Q3. Source: Stats NZ National Accounts (expenditure on GDP).</description>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Investment (share of GDP): 23.07% (2026 Q3)</title>
-      <link>https://nz-vitals.pages.dev/investment-share-of-gdp.html</link>
+      <link>https://nzvitals.org/investment-share-of-gdp.html</link>
       <guid isPermaLink="false">spend_i-2026-09-30</guid>
       <description>Investment (share of GDP) was 23.07% in 2026 Q3. Source: Stats NZ National Accounts (expenditure on GDP).</description>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Government spending (share of GDP): 21.06% (2026 Q3)</title>
-      <link>https://nz-vitals.pages.dev/government-spending-share-of-gdp.html</link>
+      <link>https://nzvitals.org/government-spending-share-of-gdp.html</link>
       <guid isPermaLink="false">spend_g-2026-09-30</guid>
       <description>Government spending (share of GDP) was 21.06% in 2026 Q3. Source: Stats NZ National Accounts (expenditure on GDP).</description>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Net exports (share of GDP): -1.81% (2026 Q3)</title>
-      <link>https://nz-vitals.pages.dev/net-exports-share-of-gdp.html</link>
+      <link>https://nzvitals.org/net-exports-share-of-gdp.html</link>
       <guid isPermaLink="false">spend_nx-2026-09-30</guid>
       <description>Net exports (share of GDP) was -1.81% in 2026 Q3. Source: Stats NZ National Accounts (expenditure on GDP).</description>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
