@@ -1606,8 +1606,22 @@ def main():
     except Exception as exc:
         errors.append(f"prerender: {exc}")
 
+    # Rebuilt when a figure moved, and also when the set of pages itself has changed - adding a page without
+    # new data (a topic page, the updates page) used to leave it out of the sitemap until the next release.
+    region_names = [i["name"] for i in (regions or {}).get("items", [])]
+    if not changed:
+        try:
+            listed = set(re.findall(r"<loc>([^<]+)</loc>", SITEMAP_FILE.read_text()))
+            expected = {SITE, SITE + "about.html", SITE + "briefing.html", SITE + "updates.html"}
+            expected |= {SITE + slug + ".html" for slug in getattr(prerender, "SEC_TITLE", {})}
+            expected |= {SITE + prerender.slug_for(i["id"]) + ".html" for i in out
+                         if i.get("series") and not i.get("placeholder")}
+            expected |= {SITE + prerender.region_slug(n) + ".html" for n in region_names}
+            changed = listed != expected
+        except Exception:
+            changed = True          # unreadable or missing: rewriting it is the safe move
     if changed:
-        bump_sitemap(today, out, [i["name"] for i in (regions or {}).get("items", [])])
+        bump_sitemap(today, out, region_names)
 
     # Checked last, against the figures actually written, and after prerender so the pages are built either way.
     try:
