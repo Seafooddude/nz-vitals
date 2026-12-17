@@ -5,7 +5,7 @@
 
   // The site's own address. scripts/set_site_url.py rewrites this line, and every other copy of the
   // domain in the repo, when you move to a real domain.
-  var SITE_URL = "https://nz-vitals.pages.dev/";
+  var SITE_URL = "https://nzvitals.org/";
   var SITE_HOST = SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

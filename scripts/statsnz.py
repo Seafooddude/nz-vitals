@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_COPY = ROOT / "data" / "raw" / "statsnz_series.csv"
 HOST = "https://www.stats.govt.nz"
 INDEX = HOST + "/large-datasets/csv-files-for-download/"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; nz-vitals data job; +https://nz-vitals.pages.dev/)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; nz-vitals data job; +https://nzvitals.org/)"}
 
 # dataset -> how to find it on the index page, which member to read inside a zip, and the env var for a local file.
 DATASETS = {

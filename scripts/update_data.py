@@ -79,7 +79,7 @@ TWI_SERIES_ID = "EXRT.MS41.NZB17"  # Trade-weighted index (nominal), 17 currency
 BOND10_SERIES_ID = "INM.MG110.NZZCF"  # Govt bond yield, 10 year, %pa, monthly
 
 
-SITE = "https://nz-vitals.pages.dev/"
+SITE = "https://nzvitals.org/"
 MBIE_PAGES = ["rent", "consents", "dwellings", "rent_aff", "mort_aff", "dep_aff", "income_median", "income_mean",
               "underutilisation", "neet", "cp_bhc", "cp_ahc", "cp_hardship", "cp_severe"]
 
@@ -207,7 +207,7 @@ HIST_M = 1200  # months
 STATS = "https://www.stats.govt.nz/"
 AUTHORS_GAP_SRC = "Authors' calculation using GDP and the unemployment rate from Stats NZ"
 AUTHORS_POT_SRC = "Authors' calculation (Beveridge-Nelson decomposition) using GDP from Stats NZ"
-AUTHORS_URL = "https://nz-vitals.pages.dev/about.html#output-gap"
+AUTHORS_URL = "https://nzvitals.org/about.html#output-gap"
 STATS_GDP = "Stats NZ National Accounts (production GDP)"
 STATS_GDP_URL = "https://www.stats.govt.nz/topics/gross-domestic-product"
 STATS_LABOUR_URL = "https://www.stats.govt.nz/topics/labour-market"
