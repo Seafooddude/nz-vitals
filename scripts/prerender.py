@@ -309,7 +309,7 @@ SECTION_MAIN = """  <main id="main" class="wrap detail">
     <div id="secgrid" class="grid">{table}</div>
     {extra}
     {also}
-    <p class="source">Figures from Stats NZ, the Reserve Bank of New Zealand, the OECD and MBIE. Updated {updated}. <a href="about.html#indicators">What each indicator means</a>.</p>
+    <p class="source">Figures from {agencies}. Updated {updated}. <a href="about.html#indicators">What each indicator means</a>.</p>
   </main>
 """
 
@@ -573,6 +573,33 @@ def section_schema(sec, ids, data_by_id, site, url):
     }, indent=2)
 
 
+
+# The agencies actually behind one topic page's indicators, named in a fixed order. A blanket "Stats NZ, the
+# Reserve Bank, the OECD and MBIE" under every topic page credited bodies that supplied nothing on that page
+# and, on the inflation page, failed to credit the BIS, which supplies the house price series shown there.
+AGENCIES = [
+    ("Stats NZ", ("stats nz",)),
+    ("the Reserve Bank of New Zealand", ("reserve bank",)),
+    ("the OECD", ("oecd",)),
+    ("the BIS", ("bis",)),
+    ("MBIE", ("mbie",)),
+]
+
+
+def agencies_for(ids, data_by_id):
+    names = []
+    blob = " ".join((data_by_id[i].get("source") or "").lower()
+                    for i in ids if i in data_by_id and data_by_id[i].get("series"))
+    for label, keys in AGENCIES:
+        if any(k in blob for k in keys):
+            names.append(label)
+    if not names:
+        return "official statistics"
+    if len(names) == 1:
+        return names[0]
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def build_sections(data, site, updated, verbose=True):
     """One page per topic. Returns the slugs written."""
     by_id = {i["id"]: i for i in data.get("indicators", []) if not i.get("placeholder")}
@@ -590,6 +617,7 @@ def build_sections(data, site, updated, verbose=True):
             url=E(url), site=E(site), schema=section_schema(sec, sec["ids"], by_id, site, url),
             h1=E(sec["h1"]), blurb=E(sec["blurb"]), intro=body, table=rows,
             ids=E(",".join(i for i in sec["ids"] if i in by_id), quote=True),
+            agencies=E(agencies_for(sec["ids"], by_id)),
             extra=sec.get("extra", ""),
             also=('<h2>Related</h2><ul class="alsolist">' + also + "</ul>") if also else "",
             updated=E(nice_date(updated)))
