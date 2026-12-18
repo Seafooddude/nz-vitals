@@ -551,11 +551,15 @@ def section_rows(ids, data_by_id, site):
 
 
 def section_schema(sec, ids, data_by_id, site, url):
+    # The parts are listed as pages, not as Datasets. Each indicator already publishes a complete Dataset
+    # on its own page - name, description, licence, coverage, the lot. Repeating a name-and-URL stub here
+    # would declare the same dataset twice, once incompletely, which Google rejects as invalid and which
+    # tells a crawler nothing it cannot get by following the link.
     parts = []
     for ind_id in ids:
         ind = data_by_id.get(ind_id)
         if ind and ind.get("series"):
-            parts.append({"@type": "Dataset", "name": ind["name"] + ", New Zealand",
+            parts.append({"@type": "WebPage", "name": ind["name"] + ", New Zealand",
                           "url": site + slug_for(ind_id) + ".html"})
     return json.dumps({
         "@context": "https://schema.org",
