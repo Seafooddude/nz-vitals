@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "ocr",
+      "name": "Official Cash Rate",
+      "unit": "%",
+      "date": "2026-12-11",
+      "label": "2026-12-11",
+      "value": 3.0,
+      "slug": "official-cash-rate",
+      "source": "Bank for International Settlements (Reserve Bank download unavailable)",
+      "published": "2026-12-17"
+    },
+    {
       "id": "gdp",
       "name": "Real GDP growth (q/q)",
       "unit": "%",

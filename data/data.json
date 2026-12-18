@@ -14242,7 +14242,7 @@
       "unit": "%",
       "frequency": "Quarterly",
       "source": "Authors' calculation using GDP and the unemployment rate from Stats NZ",
-      "url": "https://nz-vitals.pages.dev/about.html#output-gap",
+      "url": "https://nzvitals.org/about.html#output-gap",
       "series": [
         {
           "date": "2001-03-31",
@@ -15282,7 +15282,7 @@
       "unit": "%",
       "frequency": "Annual",
       "source": "Authors' calculation (Beveridge-Nelson decomposition) using GDP from Stats NZ",
-      "url": "https://nz-vitals.pages.dev/about.html#output-gap",
+      "url": "https://nzvitals.org/about.html#output-gap",
       "series": [
         {
           "date": "1989-12-31",
@@ -34379,8 +34379,8 @@
       "name": "Official Cash Rate",
       "unit": "%",
       "frequency": "Per RBNZ review",
-      "source": "Reserve Bank of New Zealand",
-      "url": "https://www.rbnz.govt.nz/statistics/b2",
+      "source": "Bank for International Settlements (Reserve Bank download unavailable)",
+      "url": "https://data.bis.org/topics/CBPOL",
       "series": [
         {
           "date": "1993-04-20",
@@ -38380,6 +38380,10 @@
         },
         {
           "date": "2026-12-10",
+          "value": 3.0
+        },
+        {
+          "date": "2026-12-11",
           "value": 3.0
         }
       ],
