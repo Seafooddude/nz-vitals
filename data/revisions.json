@@ -1,6 +1,39 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "items": [
+    {
+      "id": "gini",
+      "name": "Income inequality (Gini coefficient)",
+      "unit": "Gini",
+      "date": "2022-12-31",
+      "label": "2022",
+      "was": 0.326,
+      "now": 0.325,
+      "change": -0.001,
+      "noticed": "2026-12-18"
+    },
+    {
+      "id": "gini",
+      "name": "Income inequality (Gini coefficient)",
+      "unit": "Gini",
+      "date": "2021-12-31",
+      "label": "2021",
+      "was": 0.303,
+      "now": 0.304,
+      "change": 0.001,
+      "noticed": "2026-12-18"
+    },
+    {
+      "id": "gini",
+      "name": "Income inequality (Gini coefficient)",
+      "unit": "Gini",
+      "date": "2018-12-31",
+      "label": "2018",
+      "was": 0.33,
+      "now": 0.332,
+      "change": 0.002,
+      "noticed": "2026-12-18"
+    },
     {
       "id": "gdp",
       "name": "Real GDP growth (q/q)",

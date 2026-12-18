@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "gini",
+      "name": "Income inequality (Gini coefficient)",
+      "unit": "Gini",
+      "date": "2024-12-31",
+      "label": "2024",
+      "value": 0.319,
+      "slug": "income-inequality-gini",
+      "source": "OECD Income Distribution Database",
+      "published": "2026-12-18"
+    },
+    {
       "id": "ocr",
       "name": "Official Cash Rate",
       "unit": "%",

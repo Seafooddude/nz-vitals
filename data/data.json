@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "placeholder": false,
   "indicators": [
     {
@@ -28744,7 +28744,7 @@
         {
           "date": "2018-12-31",
           "label": "2018",
-          "value": 0.33
+          "value": 0.332
         },
         {
           "date": "2019-12-31",
@@ -28759,12 +28759,22 @@
         {
           "date": "2021-12-31",
           "label": "2021",
-          "value": 0.303
+          "value": 0.304
         },
         {
           "date": "2022-12-31",
           "label": "2022",
-          "value": 0.326
+          "value": 0.325
+        },
+        {
+          "date": "2023-12-31",
+          "label": "2023",
+          "value": 0.321
+        },
+        {
+          "date": "2024-12-31",
+          "label": "2024",
+          "value": 0.319
         }
       ],
       "slug": "income-inequality-gini"
