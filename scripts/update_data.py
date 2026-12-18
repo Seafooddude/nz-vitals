@@ -1278,7 +1278,9 @@ def refresh_at_risk():
     out = {
         "updated": date.today().isoformat(),
         "inflation": {"origin": origin_q, "items": inflation},
-        "fiscal": {"origin": origin_y, "groups": [groups[k] for k in ("deficit", "debt") if k in groups]},
+        # Michael Ryan's call, 19 December 2026: publish the deficit model only. The debt model is still
+        # estimated and still in the CSV this reads, so restoring it is a matter of adding "debt" back here.
+        "fiscal": {"origin": origin_y, "groups": [groups[k] for k in ("deficit",) if k in groups]},
     }
     AT_RISK_FILE.write_text(json.dumps(out, indent=2) + "\n")
     print(f"NOTE: at-risk figures refreshed (inflation origin {origin_q}, fiscal origin {origin_y}).", file=sys.stderr)

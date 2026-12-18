@@ -52,33 +52,6 @@
             "median": -0.9
           }
         ]
-      },
-      {
-        "model": "debt",
-        "label": "P(Core Crown Net Debt < 40% GDP)",
-        "unit": "Core Crown Net Debt, % GDP",
-        "items": [
-          {
-            "year": 2027,
-            "prob": 45.1,
-            "median": 40.5
-          },
-          {
-            "year": 2028,
-            "prob": 50.3,
-            "median": 39.8
-          },
-          {
-            "year": 2029,
-            "prob": 55.7,
-            "median": 38.6
-          },
-          {
-            "year": 2030,
-            "prob": 56.5,
-            "median": 38.2
-          }
-        ]
       }
     ]
   }
