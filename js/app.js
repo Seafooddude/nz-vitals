@@ -254,7 +254,7 @@
   // potential growth are the authors' own estimates. Saying so plainly is both honest and the strongest claim
   // this site has - nobody else publishes them for New Zealand.
   var OWN_WORK = { output_gap: 1, potential_growth: 1 };
-  function ownTag(id) { return OWN_WORK[id] ? '<span class="tag own">Authors\u2019 estimate</span>' : ""; }
+  function ownTag(id) { return OWN_WORK[id] ? ' <span class="tag own">Authors\u2019 estimate</span>' : ""; }
 
   function indHref(id) { return SLUGS[id] ? SLUGS[id] + ".html" : "indicator.html?id=" + encodeURIComponent(id); }
 
@@ -274,7 +274,14 @@
   // Michael Ryan's quantile models write their probabilities to a table in his own repository; the nightly job
   // copies it here. Drawn rather than embedded as a picture, so the figures carry the site's type, the same
   // palette as the output gap, and the save and copy buttons every other chart has.
+  // Two series told apart by hue alone fails 1.4.1 on its own terms, and the particular pair here fails in
+  // practice too: --blue and --red are 1.21:1 in luminance, so in greyscale they collapse to the same grey.
+  // briefing.html is built to be printed and this audience prints on office mono printers. The hatch rides
+  // on top of whatever fill the stylesheet gives the bar, so it stays correct if the palette changes.
+  var riskSeq = 0;
+
   function riskPanel(groups, series, opts) {
+    var hatchId = "rhatch" + (++riskSeq);
     var W = 680, H = 300, L = 44, R = 10, T = 30, B = 52;
     var plotW = W - L - R, plotH = H - T - B;
     var max = opts.max || 100;
@@ -298,6 +305,8 @@
         var y = T + plotH - h;
         svg.push('<rect class="rb rb' + k + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' +
           (bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '"/>');
+        if (k === 1) svg.push('<rect class="rbh" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' +
+          (bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="url(#' + hatchId + ')"/>');
         svg.push('<text class="rbv" x="' + (x + (bw - 4) / 2).toFixed(1) + '" y="' + (y - 7).toFixed(1) +
           '" text-anchor="middle">' + Math.round(v) + '%</text>');
       }
@@ -309,8 +318,13 @@
       return '<span class="rkeyi"><span class="rsw rsw' + j + '"></span>' + esc(nm) + "</span>";
     }).join("") + "</p>" : "";
 
+    var defs = series.length > 1 ? '<defs><pattern id="' + hatchId + '" width="7" height="7" ' +
+      'patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<line x1="0" y1="0" x2="0" y2="7" stroke="#fff" stroke-width="2.5" stroke-opacity="0.75"/>' +
+      "</pattern></defs>" : "";
+
     return '<figure class="riskfig' + (opts.panelClass ? " risk-" + opts.panelClass : "") + '"><svg class="riskchart" viewBox="0 0 ' + W + " " + H +
-      '" role="img" aria-label="' + esc(opts.alt) + '" preserveAspectRatio="xMidYMid meet">' +
+      '" role="img" aria-label="' + esc(opts.alt) + '" preserveAspectRatio="xMidYMid meet">' + defs +
       (opts.title ? '<text class="rtitle" x="' + L + '" y="18">' + esc(opts.title) + "</text>" : "") +
       svg.join("") + "</svg>" + key +
       (opts.caption ? "<figcaption>" + esc(opts.caption) + "</figcaption>" : "") + "</figure>";
@@ -321,11 +335,12 @@
   // It is the same kind of claim by the same people, so it should not look like a different kind of thing.
   function riskCard(opts) {
     var el = document.createElement("article");
+    var lvl = opts.level || 2;
     el.className = "card";
     el.id = "risk-" + opts.id;
     el.innerHTML =
-      "<h2>" + esc(opts.title) + '<span class="tag">' + esc(opts.frequency || "Quarterly") + "</span>" +
-        '<span class="tag own">Authors\u2019 estimate</span></h2>' +
+      "<h" + lvl + ">" + esc(opts.title) + ' <span class="tag">' + esc(opts.frequency || "Quarterly") + "</span>" +
+        ' <span class="tag own">Authors\u2019 estimate</span></h' + lvl + ">" +
       '<div class="chart-host riskhost" data-h="300"></div>' +
       '<p class="summary">' + esc(opts.summary) + "</p>" +
       '<p class="source">Source: <a href="https://github.com/mjryan242/NZvitals">authors\u2019 calculation</a> \u00b7 ' +
@@ -350,6 +365,7 @@
       var first = d.inflation.items[0], last = d.inflation.items[d.inflation.items.length - 1];
       grid.appendChild(riskCard({
         id: "inflation",
+        level: 3,
         title: "Inflation-at-Risk",
         summary: "The chance annual CPI inflation sits above 3% is " + pct(first.above) + " " +
           (names[first.horizon] || "") + ", and " + pct(last.above) + " " + (names[last.horizon] || "") +
@@ -368,6 +384,7 @@
       var short = grp.model === "debt" ? "net debt stays below 40% of GDP" : "the operating balance is back in surplus";
       grid.appendChild(riskCard({
         id: grp.model,
+        level: 3,
         title: grp.model === "debt" ? "Debt-at-Risk" : "Deficit-at-Risk",
         frequency: "Annual",
         summary: "The chance " + short + " is " + pct(a.prob) + " in " + a.year + ", rising to " +
@@ -404,6 +421,7 @@
           }).join("") + "</tbody></table></div>";
       }).join("");
     }
+    markScrollers();
   }
 
   // How fast is it moving now, against how fast it moved over the year? In a turning point those differ, because
@@ -517,6 +535,57 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
+
+  // A box with its own scrollbar cannot be scrolled without a pointer unless it can take focus, but a
+  // wrapper that is not currently scrolling is just a dead tab stop in the middle of the page. So decide
+  // per element, after layout, and again whenever the width changes.
+  function markScrollers(root) {
+    var ws = (root || document).querySelectorAll(".tablewrap");
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i];
+      if (w.scrollWidth > w.clientWidth + 1) {
+        // Named by its caption where it has one, and otherwise by the heading it sits under — the briefing
+        // tables carry the group name in a preceding h2 rather than a caption.
+        var cap = w.querySelector("caption");
+        var prev = w.previousElementSibling;
+        while (prev && !/^H[1-6]$/.test(prev.tagName)) prev = prev.previousElementSibling;
+        var name = (cap && cap.textContent) || (prev && prev.textContent) || "Table";
+        w.setAttribute("tabindex", "0");
+        w.setAttribute("role", "region");
+        w.setAttribute("aria-label", name + " (scrollable)");
+      } else {
+        w.removeAttribute("tabindex");
+        w.removeAttribute("role");
+        w.removeAttribute("aria-label");
+      }
+    }
+  }
+
+  var scrollSweep;
+  window.addEventListener("resize", function () {
+    clearTimeout(scrollSweep);
+    scrollSweep = setTimeout(function () { markScrollers(); }, 150);
+  });
+
+  // 1.4.13 Dismissible. All three tooltips overlay other content, so none of them qualifies for the
+  // exemption and each has to go away on Escape without moving the pointer or the focus. The chart
+  // readout handles its own Escape (it needs to clear the measurement too); these two are handled here.
+  // The region-row tip is driven purely by CSS :hover/:focus-within, so it needs a class to suppress it,
+  // cleared as soon as the pointer or focus leaves the row — otherwise it would never come back.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var t = document.querySelectorAll(".maptip.on");
+    for (var i = 0; i < t.length; i++) t[i].className = "maptip";
+    var row = document.querySelector(".rrow:hover, .rrow:focus-within");
+    if (row) row.classList.add("esc-hide");
+  });
+  document.addEventListener("pointerleave", function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains("rrow")) e.target.classList.remove("esc-hide");
+  }, true);
+  document.addEventListener("focusout", function (e) {
+    var row = e.target && e.target.closest ? e.target.closest(".rrow") : null;
+    if (row) row.classList.remove("esc-hide");
+  });
 
   // ---- formatting ---------------------------------------------------------
 
@@ -733,20 +802,25 @@
     });
     var ans = null;
     try { ans = q.answer ? q.answer(by) : null; } catch (e) { ans = null; }   // a missing series must not take the card down
-    el.innerHTML = "<h3>" + esc(q.title) + (sample ? '<span class="tag">Coming soon</span>' : "") + "</h3>" +
+    el.innerHTML = "<h3>" + esc(q.title) + (sample ? ' <span class="tag">Coming soon</span>' : "") + "</h3>" +
       (ans ? '<p class="qans"><b>' + esc(ans.verdict) + "</b> " + esc(ans.detail) + "</p>" : "") +
       (sample && !html ? '<p class="soon-text">Not connected to official data yet.</p>' : html) +
       '<p class="qnote">' + esc(q.note) + '</p><a class="qlink" href="' + esc(indHref(q.link)) + '" aria-label="Full history: ' + esc(q.title) + '">Full history →</a>';
     return el;
   }
 
-  function trendCard(ind) {
+  // The card heading used to be a hard-coded h2 wherever the card appeared, so on the dashboard every chart
+  // card was a sibling of "Trends" rather than a child of its own h3 group, and a reader navigating by
+  // heading got a flat, inverted outline across about 90 headings. The level now comes from the caller, the
+  // way ctitle() already does it on region pages.
+  function trendCard(ind, level) {
+    var lvl = level || 2;
     var el = document.createElement("article");
     el.className = "card";
     el.id = "trend-" + ind.id;
     el.innerHTML =
-      "<h2>" + (ind.placeholder ? esc(ind.name) : '<a href="' + esc(indHref(ind.id)) + '">' + esc(ind.name) + "</a>") + '<span class="tag">' + esc(ind.frequency) + "</span>" + ownTag(ind.id) +
-        (ind.placeholder ? '<span class="tag">Coming soon</span>' : "") + "</h2>" +
+      "<h" + lvl + ">" + (ind.placeholder ? esc(ind.name) : '<a href="' + esc(indHref(ind.id)) + '">' + esc(ind.name) + "</a>") + ' <span class="tag">' + esc(ind.frequency) + "</span>" + ownTag(ind.id) +
+        (ind.placeholder ? ' <span class="tag">Coming soon</span>' : "") + "</h" + lvl + ">" +
       (ind.placeholder ? '<p class="soon-text">Not connected to official data yet.</p>'
         : '<div class="chart-host"></div>') +
       (ind.placeholder ? "" : '<p class="summary">' + esc(caption(ind)) + "</p>") +
@@ -1108,7 +1182,7 @@
     }
 
     // High and low of the visible range, marked on the line (like a stock chart).
-    var marks = "";
+    var marks = "", hilo = [];
     if (!cfg.bars && s.length >= 8 && W >= 300 && H >= 260) {
       var iHi = vals.indexOf(Math.max.apply(null, vals)), iLo = vals.indexOf(Math.min.apply(null, vals));
       [[iHi, true], [iLo, false]].forEach(function (m) {
@@ -1122,6 +1196,7 @@
         if (ly < T + 11) ly = ys[k] + 17;             // and never above the top of the plot
         marks += '<circle class="hlm" cx="' + xs[k].toFixed(1) + '" cy="' + ys[k].toFixed(1) + '" r="4"/>' +
           '<text class="hlt" x="' + xs[k].toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + a + '">' + esc((up ? "High " : "Low ") + fmtI(vals[k], ind)) + "</text>";
+        hilo.push((up ? "a high of " : "a low of ") + fmtI(vals[k], ind));
       });
     }
     // Only the full-size chart on an indicator's own page carries this line. On the dashboard's cards it was a
@@ -1134,8 +1209,24 @@
         (yrs >= 1 ? ", " + (yrs < 9.5 ? yrs.toFixed(1).replace(/\.0$/, "") : Math.round(yrs)) + " years" : "") + "</p>";
     }
 
+    // role="img" prunes the SVG subtree, so every annotation drawn inside the chart is invisible to a
+    // screen reader, and the legend naming a second series is a sibling outside the <svg> and never
+    // associated. The caption covers the headline line only, so without this a reader of the inflation
+    // chart is never told the target band exists — on a dashboard that leads with "Is inflation back
+    // within the target band?" — and a reader of the output gap is never told a second line is there.
+    // Assembled from the same flags that decided what to draw, so it cannot drift from the picture.
+    var drawn = [];
+    if (d2) drawn.push("a second line showing " + (cfg.legendB || (ind.compare && ind.compare.name) || "a comparison series"));
+    if (cfg.band) drawn.push("a shaded band marking " + (cfg.bandLabel || "the target range"));
+    if (cfg.ref != null && cfg.refLabel) drawn.push("a reference line at " + cfg.refLabel);
+    if (rec) drawn.push("grey bands marking recessions");
+    if (vline && ind.vline && ind.vline.label) drawn.push('a marker labelled "' + ind.vline.label + '"');
+    if (hilo.length) drawn.push(hilo.join(" and ") + " marked on the line");
+    if (offs) drawn.push("chevrons where the line runs past the edge of the axis");
+    var alsoDrawn = drawn.length ? " Also drawn: " + drawn.join("; ") + "." : "";
+
     host.innerHTML = rchg +
-      '<svg class="chart' + (cfg.palette ? " pal-" + cfg.palette : "") + '" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(ind.name) + " trend chart. " + esc(caption(ind)) + ' Use the arrow keys to read each value.">' +
+      '<svg class="chart' + (cfg.palette ? " pal-" + cfg.palette : "") + '" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(ind.name) + " trend chart. " + esc(caption(ind)) + esc(alsoDrawn) + ' Use the arrow keys to read each value, or hold Shift with them to measure between two dates.">' +
       (clipped ? '<clipPath id="' + clipId + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath>' : "") +
       rec + grid + band + zero + ref + vline +
       '<line class="axis" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '"/>' + xt +
@@ -1187,28 +1278,60 @@
       tip.style.top = (T + 6) + "px";
       tip.className = "tip on below";
     }
+    // Measuring between two dates used to be reachable only by dragging a pointer across the chart, which
+    // 2.5.7 does not allow for a function that is advertised in body text and is not inherently a drag.
+    // There are now three ways in: drag, tap-then-tap, and Shift with the arrow keys. `anchor` is the
+    // first of the two points, whichever way it was set.
+    var anchor = null, dragMoved = false;
+    function clearMeasure() { anchor = null; dragA = null; sel.setAttribute("visibility", "hidden"); }
+
     svg.addEventListener("pointermove", function (e) {
-      if (dragA !== null) { var k = nearest(e); if (k !== dragA) { measure(dragA, k); return; } sel.setAttribute("visibility", "hidden"); }
+      if (dragA !== null) { var k = nearest(e); if (k !== dragA) { dragMoved = true; measure(dragA, k); return; } sel.setAttribute("visibility", "hidden"); }
       move(e);
     });
     svg.addEventListener("pointerdown", function (e) {
-      dragA = nearest(e); sel.setAttribute("visibility", "hidden");
+      dragA = nearest(e); dragMoved = false; sel.setAttribute("visibility", "hidden");
       try { svg.setPointerCapture(e.pointerId); } catch (x) {}
       move(e);
     });
-    svg.addEventListener("pointerup", function () { dragA = null; });
+    svg.addEventListener("pointerup", function (e) {
+      // A press that did not move is a tap: the first one anchors, the second measures from it. Moving the
+      // pointer off the chart clears the anchor, so a stray click never leaves the chart in a odd state.
+      if (!dragMoved) {
+        var k = nearest(e);
+        if (anchor === null) { anchor = k; show(k); }
+        else { measure(anchor, k); anchor = null; }
+      } else { anchor = null; }
+      dragA = null;
+    });
     svg.addEventListener("pointercancel", function () { dragA = null; });
-    svg.addEventListener("pointerleave", function () { if (dragA === null) { sel.setAttribute("visibility", "hidden"); hide(); } });
-    // Keyboard: Tab to the chart, then use the arrow keys to step through the points.
+    svg.addEventListener("pointerleave", function () { if (dragA === null) { clearMeasure(); hide(); } });
+    // Keyboard: Tab to the chart, then the arrow keys to step through the points, Shift with them to
+    // measure between two, Escape to dismiss.
     svg.setAttribute("tabindex", "0");
     svg.addEventListener("focus", function () { show(cur); });
-    svg.addEventListener("blur", function () { sel.setAttribute("visibility", "hidden"); hide(); });
+    svg.addEventListener("blur", function () { clearMeasure(); hide(); });
     svg.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        // 1.4.13 Dismissible. The readout and the selection both overlay the chart, and Escape has to
+        // clear them without moving focus, so the reader can get back to what is underneath.
+        clearMeasure(); hide();
+        e.stopPropagation();
+        return;
+      }
       var st = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 :
                e.key === "Home" ? -s.length : e.key === "End" ? s.length : 0;
       if (!st) return;
       e.preventDefault();
-      show(Math.max(0, Math.min(s.length - 1, cur + st)));
+      var next = Math.max(0, Math.min(s.length - 1, cur + st));
+      if (e.shiftKey) {
+        if (anchor === null) anchor = cur;
+        cur = next;
+        measure(anchor, cur);
+      } else {
+        clearMeasure();
+        show(next);
+      }
     });
   }
 
@@ -1756,7 +1879,7 @@
         '</h3><div class="grid"></div>';
       var gg = sec.querySelector(".grid");
       g.inds.forEach(function (ind) {
-        var card = trendCard(ind);
+        var card = trendCard(ind, 4);
         card.setAttribute("data-find", (ind.name + " " + ((CFG[ind.id] || {}).label || "") + " " + g.title + " " + (ind.source || "")).toLowerCase());
         gg.appendChild(card);
         var host = card.querySelector(".chart-host");
@@ -1924,7 +2047,7 @@
       (next ? '<a href="' + esc(indHref(next.id)) + '">' + esc((CFG[next.id] || {}).label || next.name) + " →</a>" : "<span></span>") + "</nav>";
 
     var head = '<p class="crumb"><a href="index.html">← Dashboard</a></p>' +
-      "<h1>" + esc(ind.name) + '<span class="tag">' + esc(ind.frequency) + "</span>" + ownTag(ind.id) + "</h1>";
+      "<h1>" + esc(ind.name) + ' <span class="tag">' + esc(ind.frequency) + "</span>" + ownTag(ind.id) + "</h1>";
     var about = '<section class="about-ind"><h2 class="section-title">What it measures</h2><p>' + esc(notes[0]) + "</p>" +
       '<h2 class="section-title">Why it matters</h2><p>' + esc(notes[1]) + "</p></section>";
     var src = '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a> · " + esc(ind.frequency) + "</p>";
@@ -1946,7 +2069,7 @@
       (cx ? '<p class="context">' + esc(cx.sentence) + "</p>" : "") +
       (upcoming(ind.id).length ? '<p class="context">Next release: ' + esc(releaseWhen(upcoming(ind.id)[0])) +
         (inDays(upcoming(ind.id)[0]) ? " (" + esc(inDays(upcoming(ind.id)[0])) + ")" : "") + " · " + esc(upcoming(ind.id)[0].name) + ".</p>" : "") +
-      '<div class="trend-bar"><p class="hint">Hover over (or tap) the chart to see the values. On charts that show a level, you can also drag across to measure the change between two dates. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>' +
+      '<div class="trend-bar"><p class="hint">Hover over (or tap) the chart to see the values. On charts that show a level, you can also measure the change between two dates: drag across, tap the two points, or tab to the chart and hold Shift with the arrow keys. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>' +
         '<div class="seg" id="range" role="group" aria-label="Chart time range">' +
           '<button type="button" data-y="1" aria-pressed="false">1Y</button>' +
           '<button type="button" data-y="3" aria-pressed="false">3Y</button>' +
@@ -1963,6 +2086,7 @@
         '<button type="button" class="btn" id="more"></button></div><div id="dtable"></div></details>' + pn;
 
     mountChart(root.querySelector(".chart-host"), ind);
+    markScrollers(root);
     if (JOBS.indexOf(ind.id) >= 0) {
       var mm = minisFor(ind.id, data.indicators), st = $("stats");
       if (mm && st) st.parentNode.insertBefore(mm, st.nextSibling);
@@ -2101,7 +2225,7 @@
       (g5 != null && g5n != null ? " Over the past five years they rose " + g5.toFixed(1) + "%, compared with " + g5n.toFixed(1) + "% for New Zealand overall." : "");
 
     var head = '<p class="crumb"><a href="index.html">← Dashboard</a> · <a href="index.html#regions">All regions</a></p>' +
-      "<h1>" + esc(name) + '<span class="tag">' + esc(R.periodLabel) + "</span></h1>";
+      "<h1>" + esc(name) + ' <span class="tag">' + esc(R.periodLabel) + "</span></h1>";
 
     var box = function (label, big, small) {
       return '<div class="stat"><span class="label">' + esc(label) + "</span><b>" + big + "</b><small>" + small + "</small></div>";
@@ -2238,7 +2362,7 @@
           '<button type="button" data-y="10" aria-pressed="false">10Y</button>' +
           '<button type="button" data-y="0" aria-pressed="true">Show all</button></div></div>' +
       '<article class="card bigchart">' + ctitle("Median earnings, " + name, "compared with New Zealand") + '<div class="chart-host" data-h="320" id="ch-earn"></div></article>' + csrc("Stats NZ, earnings by region", R.url) +
-      '<p class="hint">Years to June. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall. Hover over (or tap) the chart to see the values. On charts that show a level, you can also drag across to measure the change between two dates.</p></section>" +
+      '<p class="hint">Years to June. Solid line: ' + esc(name) + ". Dashed line: New Zealand overall. Hover over (or tap) the chart to see the values. On charts that show a level, you can also measure the change between two dates: drag across, tap the two points, or tab to the chart and hold Shift with the arrow keys.</p></section>" +
 
       '<section><h2 class="section-title">Compared with New Zealand</h2>' +
       '<article class="card bigchart">' + ctitle("Earnings relative to New Zealand", name) + '<div class="chart-host" data-h="240" id="ch-rel"></div></article>' + csrc("Stats NZ, earnings by region", R.url) +
@@ -2454,9 +2578,9 @@
       // The section's name sits in the first header cell as well as above the table. On paper a table can run
       // over a page break, and the repeated header is then the only thing at the top of the page: without this
       // the reader gets a column of figures with no idea which group they belong to.
-      if (rows) html += '<h2 class="group-title">' + esc(g.title) + '</h2><table class="dtable brief"><thead><tr>' +
+      if (rows) html += '<h2 class="group-title">' + esc(g.title) + '</h2><div class="tablewrap"><table class="dtable brief"><thead><tr>' +
         '<th scope="col"><span class="th-screen">Indicator</span><span class="th-print">' + esc(g.title) + '</span></th><th scope="col" class="num">Latest</th>' +
-        '<th scope="col">Period</th><th scope="col" class="num">Change</th><th scope="col">Context</th></tr></thead><tbody>' + rows + "</tbody></table>";
+        '<th scope="col">Period</th><th scope="col" class="num">Change</th><th scope="col">Context</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
     });
     if (upcoming().length) html += '<h2 class="group-title">Coming up</h2>' + releasesHtml(5);
     html += '<h2 class="group-title">In four questions</h2><div class="qgrid" id="bq"></div>';
@@ -2467,6 +2591,7 @@
     root.innerHTML = html;
     QUESTIONS.forEach(function (q) { $("bq").appendChild(question(q, by)); });
     $("print").addEventListener("click", function () { window.print(); });
+    markScrollers(root);
   }
 
   function startBriefing() {
@@ -2543,7 +2668,7 @@
         if (!inds.length) return;            // keep the table rather than empty the page
         grid.innerHTML = "";
         inds.forEach(function (ind) {
-          var card = trendCard(ind);
+          var card = trendCard(ind, 3);
           grid.appendChild(card);
           var host = card.querySelector(".chart-host");
           if (host) mountChart(host, ind);
@@ -2599,7 +2724,7 @@
       if ($("potential-grid")) {
         ["output_gap", "potential_growth"].forEach(function (id) {
           if (!by[id]) return;
-          var card = trendCard(by[id]), host = card.querySelector(".chart-host");
+          var card = trendCard(by[id], 3), host = card.querySelector(".chart-host");
           card.setAttribute("data-find", (by[id].name + " output gap potential growth " + (by[id].source || "")).toLowerCase());
           $("potential-grid").appendChild(card);
           if (host) mountChart(host, by[id]);

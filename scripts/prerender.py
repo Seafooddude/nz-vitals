@@ -824,7 +824,7 @@ def build(verbose=True):
             name=E(ind["name"]),
             # The output gap and potential growth are the authors' own estimates, not a republished official
             # series. The badge says so in the HTML itself, not only once app.js has run.
-            own=('<span class="tag own">Authors\u2019 estimate</span>'
+            own=(' <span class="tag own">Authors\u2019 estimate</span>'
                  if ind["id"] in ("output_gap", "potential_growth") else ""),
             # Each indicator page links up to the topic it belongs to, so a reader who arrived from a
             # search on one figure can find the rest of that part of the economy.

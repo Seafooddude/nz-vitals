@@ -59,6 +59,10 @@ a { color: var(--blue); }
 a:hover { color: var(--black); }
 a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 
+/* A file path in prose is one unbreakable token: data/regional_metrics.json on about.html is 300px wide
+   once the WCAG text-spacing override is applied, which pushed a 320px viewport out to 356px on its own. */
+code { overflow-wrap: anywhere; }
+
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
 
 .skip { position: absolute; left: -999px; top: 0; background: var(--black); color: var(--white); padding: 8px 12px; z-index: 1100; }
@@ -175,18 +179,27 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .group-title { font-family: var(--serif); font-size: 1.05rem; color: var(--black); margin: 30px 0 10px; font-weight: 600; }
 #grid { margin-bottom: 48px; }
 .card { border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; scroll-margin-top: 16px; }
-.card h2 { margin: 0 0 10px; font-size: 1rem; font-weight: 600; }
+/* The card heading's level now follows its place in the document (h3 under a section, h4 inside a Trends
+   group), so all three have to look identical — the level is an outline fact, not a visual one. */
+.card h2, .card h3, .card h4 { margin: 0 0 10px; font-size: 1rem; font-weight: 600; }
 .summary { font-size: 0.9rem; margin: 10px 0 8px; }
 .source { font-size: 0.8rem; color: var(--grey); margin: 0; }
 
 .chart-host { position: relative; min-height: 200px; }
 .chart { display: block; max-width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
-.chart .axis { stroke: #b5b5b5; stroke-width: 1; }
-.chart .tick { stroke: #b5b5b5; stroke-width: 1; }
+/* Non-text contrast: these were #b5b5b5, 2.05:1 against white. #8a8a8a is 3.45:1. */
+.chart .axis { stroke: #8a8a8a; stroke-width: 1; }
+.chart .tick { stroke: #8a8a8a; stroke-width: 1; }
 .chart .gl { stroke: #e0e0e0; stroke-width: 1; }
 .chart .zero { stroke: #8a8a8a; stroke-width: 1; }
-.chart .band { fill: #e3eef8; }
-.chart .ref { stroke: var(--blue); stroke-opacity: 0.55; stroke-width: 1; stroke-dasharray: 4 3; }
+/* The band is the subject of the dashboard's lead question and the fill alone is 1.18:1 against white.
+   Darkening a fill that large to 3:1 would swamp the lines drawn over it, so the contrast goes on the
+   boundary instead: #6e89a3 is 3.64:1 against white and 3.09:1 against the fill it bounds, so the edge is
+   itself distinguishable from the band. --blue still reads 6.07:1 against the fill it crosses. */
+.chart .band { fill: #e3eef8; stroke: #6e89a3; stroke-width: 1; }
+/* Was 0.55 opacity, compositing to #73a4c9 — 2.66:1. At full opacity --blue is 7.14:1 and the dash
+   already distinguishes it from a data line. */
+.chart .ref { stroke: var(--blue); stroke-opacity: 1; stroke-width: 1; stroke-dasharray: 4 3; }
 .chart .reft { fill: var(--blue); font-size: 12px; }
 .chart .line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
 /* Columns for discrete yearly figures (potential growth), and the dotted line marking where the output gap blend starts. */
@@ -200,17 +213,21 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .chart.pal-authors .line { stroke: #c8102e; stroke-width: 2.4; }
 /* His #9AA7B2 is only 2.5:1 on white, under the 3:1 minimum for a line a reader is meant to follow, so this is the
    same muted grey-blue taken darker. */
-.chart.pal-authors .line2 { stroke: #6b7a8a; stroke-width: 1.4; stroke-dasharray: none; }
+/* This used to set stroke-dasharray: none, explicitly removing the dash the default palette gives a second
+   series — so the only thing separating the two lines was hue plus a 1px width difference, and the pair is
+   1.21:1 in luminance. The dash is standard in published econometrics and costs the figure nothing. */
+.chart.pal-authors .line2 { stroke: #6b7a8a; stroke-width: 1.4; stroke-dasharray: 5 3; }
 .chart.pal-authors .dot { stroke: #c8102e; }
 .chart.pal-authors .dot.last { fill: #c8102e; }
 .chart.pal-authors .bar { fill: #c8102e; fill-opacity: 1; }
 .chart.pal-authors .hdot { fill: #c8102e; }
 .chart.pal-authors .hlm { stroke: #c8102e; }
 /* His zero line is plain grey, so the "output at potential" marker stays grey here rather than reading as a third series. */
-.chart.pal-authors .ref { stroke: #8a8a8a; stroke-opacity: 0.8; }
+/* Composited to #a1a1a1 at 0.8 — 2.58:1. #6b6b6b at full opacity is 5.33:1 and keeps the papers' grey. */
+.chart.pal-authors .ref { stroke: #6b6b6b; stroke-opacity: 1; }
 .chart.pal-authors .reft { fill: #6b6b6b; }
 .legend.pal-authors .lg { border-top: 2.4px solid #c8102e; }
-.legend.pal-authors .lg.b { border-top: 1.4px solid #6b7a8a; }
+.legend.pal-authors .lg.b { border-top: 1.4px dashed #6b7a8a; }
 .chart .dot { fill: var(--white); stroke: var(--blue); stroke-width: 1.5; }
 .chart .dot.last { fill: var(--blue); }
 .chart .hline { stroke: var(--black); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -231,11 +248,15 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .prose h3 { font-size: 0.95rem; margin: 24px 0 4px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--grey); }
 
 /* Earnings by region */
-.seg { display: inline-flex; border: 1px solid var(--black); border-radius: 6px; overflow: hidden; margin: 0 0 14px; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--black); border-radius: 6px; overflow: hidden; margin: 0 0 14px; }
 .seg button { font: inherit; font-size: 0.85rem; background: var(--white); color: var(--black); border: 0; padding: 6px 14px; white-space: nowrap; cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--black); }
 .seg button[aria-pressed="true"] { background: var(--blue); color: var(--white); }
 .seg button:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
+/* The pressed button is filled --blue and the ring was drawn inside it in --black: 2.31:1, against the
+   3:1 minimum, on the button a keyboard user lands on first (10Y is pressed on load). White on --blue is
+   7.14:1, and the inset black halo keeps the ring visible if an unpressed white button ever matches too. */
+.seg button[aria-pressed="true"]:focus-visible { outline-color: var(--white); box-shadow: inset 0 0 0 6px var(--black); }
 .rwrap { display: block; }
 .rwrap.withmap { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 8px 28px; align-items: start; }
 .rmap { position: relative; max-width: 300px; }
@@ -270,6 +291,9 @@ a:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .rtip span, .rtip strong { display: block; }
 .rtip span { opacity: 0.75; }
 .rrow:hover .rtip, .rrow:focus-within .rtip { display: block; }
+/* 1.4.13 Dismissible: this tip is 84px tall sitting 2px above its own 42px row, so it covers the row or
+   two above it. Escape sets this class; leaving the row clears it. */
+.rrow.esc-hide .rtip { display: none !important; }
 .rnote { font-size: 0.8rem; color: var(--grey); margin: 0 0 6px; max-width: 760px; }
 @media (max-width: 760px) {
   .rwrap.withmap { grid-template-columns: 1fr; }
@@ -351,8 +375,8 @@ a.tile { display: block; color: inherit; text-decoration: none; }
 @media (hover: hover) { a.tile:hover { background: #f4f8fc; } }
 a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 /* Chart titles are links. They used to be plain black headings, giving no sign that 48 of them were clickable. */
-.card h2 a, .card h3 a { color: inherit; text-decoration: underline; text-decoration-color: rgba(17, 17, 17, 0.25); text-underline-offset: 3px; }
-.card h2 a:hover, .card h2 a:focus, .card h3 a:hover, .card h3 a:focus { color: var(--blue); text-decoration-color: currentColor; }
+.card h2 a, .card h3 a, .card h4 a { color: inherit; text-decoration: underline; text-decoration-color: rgba(17, 17, 17, 0.25); text-underline-offset: 3px; }
+.card h2 a:hover, .card h2 a:focus, .card h3 a:hover, .card h3 a:focus, .card h4 a:hover, .card h4 a:focus { color: var(--blue); text-decoration-color: currentColor; }
 
 .detail { padding-bottom: 32px; }
 .crumb { margin: 20px 0 0; font-size: 0.9rem; }
@@ -419,13 +443,21 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 /* Context notes, recession bands, chart saving */
 .tile-note { margin-top: 2px; font-size: 0.8rem; color: var(--grey); font-style: italic; }
 .context { margin: -8px 0 16px; color: var(--grey); font-size: 0.9rem; max-width: 760px; }
-.chart .rec { fill: #000; fill-opacity: 0.06; }
+/* index.html tells the reader "grey bands mark recessions", and the fill composites to #f0f0f0 — 1.14:1,
+   an instruction the reader cannot follow. The edge carries the contrast at 3.45:1, and the vertical edges
+   usefully mark where each recession starts and ends. */
+.chart .rec { fill: #000; fill-opacity: 0.06; stroke: #8a8a8a; stroke-width: 1; }
 .linkbtn { font: inherit; font-size: inherit; color: var(--blue); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .linkbtn:hover { color: var(--black); }
 .linkbtn:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
 .dtable.brief { max-width: none; }
 .th-print { display: none; }
-.dtable.brief td:first-child { white-space: nowrap; }
+/* The indicator column used to be nowrap unconditionally and was reverted only for print and at 601px up,
+   so it applied exactly where it hurts: at 320px it put 276px of horizontal scroll on the document and
+   nine of the ten briefing tables overflowed. Narrow screens now wrap the name and scroll the table
+   itself if it still needs it. */
+.tablewrap { overflow-x: auto; }
+.tablewrap:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 @media (max-width: 600px) { .linkbtn { padding: 6px 0; display: inline-block; } }
 
 /* Print / save as PDF */
@@ -452,7 +484,9 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
   .qgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .qcard { padding: 10px 12px; }
   .chg.up, .chg.down { color: #000; }
-  .dtable.brief td:first-child { white-space: normal; }
+  /* An overflow other than visible on an ancestor stops the table splitting across pages, which is what the
+     repeated header group and the break rules above exist for. Paper has no scrollbars anyway. */
+  .tablewrap { overflow: visible !important; }
   @page { margin: 14mm; }
 }
 #briefing .qgrid + .hint { margin-top: 16px; }
@@ -464,7 +498,6 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
   .dtable.brief th:nth-child(3) { width: 16%; }
   .dtable.brief th:nth-child(4) { width: 23%; }
   .dtable.brief th:nth-child(5) { width: 20%; }
-  .dtable.brief td:first-child { white-space: normal; }
 }
 
 /* Release calendar */
@@ -483,6 +516,19 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .jumpseg button { flex: 0 1 auto; text-align: center; border: 1px solid var(--black); border-radius: 6px; }
 #rtabs { margin-bottom: 14px; }
 [hidden] { display: none !important; }
+
+/* The wrapping rule used to live only in the phones-only media query below, so between 601px and about
+   1000px the many-button groups ran off the page and gave the whole document — headings and prose with it
+   — a horizontal scrollbar. 200% zoom on a 1280x1024 desktop is a 640px viewport, squarely inside that
+   band, and 150% on a 1366px laptop is 911px. The groups that can overflow now get the chip treatment at
+   every width; #range is five short labels that never overflow, so it keeps the joined pill and only
+   breaks into chips on a phone. */
+#rtabs, #ptabs, #metric {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  background: none; border: 0; border-radius: 0; overflow: visible;
+  width: auto; max-width: 100%;
+}
+#rtabs button, #ptabs button, #metric button { border: 1px solid var(--black); border-radius: 6px; flex: 0 1 auto; }
 
 /* Phones: segmented switches wrap onto more than one row as separate buttons instead of running off the screen */
 @media (max-width: 600px) {
@@ -515,7 +561,11 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .finder input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .finder .found { font-size: 0.9rem; color: var(--grey); margin: 0; }
 .totop { position: fixed; right: 16px; bottom: 16px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--white); background: var(--blue); color: var(--white); font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); z-index: 20; }
-.totop:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+/* The ring used to be --black at a positive offset, which puts it outside the button — and at the bottom
+   of any page that is .site-footer at #15202b, the same colour. 1.00:1, invisible at exactly the moment
+   the button is used. White on the dark footer is 16.49:1 and the black halo on the white body is
+   16.49:1, so whichever the button is sitting over, one of the two reads. */
+.totop:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; box-shadow: 0 0 0 6px var(--black), 0 2px 8px rgba(0,0,0,.3); }
 .totop[hidden] { display: none !important; }
 @media print { .totop, .finder { display: none !important; } }
 
@@ -564,7 +614,10 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .chart:focus:not(:focus-visible) { outline: none; }
 
 /* Chevron at the edge of a capped axis, where the series runs past the bottom (or top) of the chart. */
-.chart .offmk { fill: none; stroke: #c8102e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* The off-scale chevron means "the line continues past the axis". It was drawn in the authors' red
+   unconditionally, so a Stats NZ chart got a red mark that reads as "authors' estimate". */
+.chart .offmk { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chart.pal-authors .offmk { stroke: #c8102e; }
 
 /* A lone card at the end of a two-column grid used to leave a half-width hole; it now runs the full width. */
 #grid > *:last-child:nth-child(odd), .minigrid > *:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -590,12 +643,16 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .riskchart .rbv { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: var(--black); }
 .riskchart .rb0 { fill: var(--blue); }
 .riskchart .rb1 { fill: var(--red); }
-.risk-deficit .rb0 { fill: var(--red); }
+/* Deficit-at-Risk has one series, so it needs no categorical colour — and it used to draw that series in
+   red, which is "too hot" (bad) in the Inflation-at-Risk chart immediately beside it but "back in surplus"
+   (good) here. Red now means a bad outcome everywhere on the site. */
 .rkey { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 0; font-size: 0.85rem; color: var(--grey); }
 .rkeyi { display: inline-flex; align-items: center; gap: 7px; }
 .rsw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
 .rsw0 { background: var(--blue); }
-.rsw1 { background: var(--red); }
+/* Mirrors the hatch the second series carries in the chart, so the key is matchable without colour. */
+.rsw1 { background: var(--red); background-image: repeating-linear-gradient(45deg,
+  rgba(255,255,255,.75) 0 2.5px, rgba(255,255,255,0) 2.5px 7px); }
 #atrisk { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
 #atrisk p { max-width: 74ch; }
 
