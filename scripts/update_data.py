@@ -97,20 +97,23 @@ def bump_sitemap(today, indicators=(), regions=()):
         return ("  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n    <changefreq>%s</changefreq>\n"
                 "    <priority>%s</priority>\n  </url>\n" % (loc, mod, freq, prio))
 
-    body = url(SITE, today, "daily", "1.0") + url(SITE + "about.html", about_mod, "monthly", "0.5")
-    body += url(SITE + "briefing.html", today, "daily", "0.6")
-    body += url(SITE + "updates.html", today, "daily", "0.4")
+    # Cloudflare Pages serves the extensionless form and 308-redirects the .html form to it, so the
+    # .html URLs this used to publish were all redirects: every sitemap entry became "Page with redirect"
+    # in Search Console and the canonical we declared was never the URL that answered 200.
+    body = url(SITE, today, "daily", "1.0") + url(SITE + "about", about_mod, "monthly", "0.5")
+    body += url(SITE + "briefing", today, "daily", "0.6")
+    body += url(SITE + "updates", today, "daily", "0.4")
     for slug in getattr(prerender, "SEC_TITLE", {}):
-        body += url(SITE + slug + ".html", today, "weekly", "0.8")
+        body += url(SITE + slug, today, "weekly", "0.8")
     for ind in indicators:
         if ind.get("placeholder") or not ind.get("series"):
             continue
-        body += url(SITE + prerender.slug_for(ind["id"]) + ".html", ind["series"][-1]["date"], "weekly", "0.7")
+        body += url(SITE + prerender.slug_for(ind["id"]), ind["series"][-1]["date"], "weekly", "0.7")
     # The MBIE/Stats NZ annual series (see M_NATIONAL in js/app.js) are deliberately left out. They live on
     # indicator.html, which is noindex because one file serves every indicator, so listing them here would ask
     # search engines to crawl pages we have told them not to index. Pre-render them if they are ever worth indexing.
     for name in regions:
-        body += url(SITE + prerender.region_slug(name) + ".html", today, "monthly", "0.6")
+        body += url(SITE + prerender.region_slug(name), today, "monthly", "0.6")
     SITEMAP_FILE.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n")
 
@@ -207,7 +210,7 @@ HIST_M = 1200  # months
 STATS = "https://www.stats.govt.nz/"
 AUTHORS_GAP_SRC = "Authors' calculation using GDP and the unemployment rate from Stats NZ"
 AUTHORS_POT_SRC = "Authors' calculation (Beveridge-Nelson decomposition) using GDP from Stats NZ"
-AUTHORS_URL = "https://nzvitals.org/about.html#output-gap"
+AUTHORS_URL = "https://nzvitals.org/about#output-gap"
 STATS_GDP = "Stats NZ National Accounts (production GDP)"
 STATS_GDP_URL = "https://www.stats.govt.nz/topics/gross-domestic-product"
 STATS_LABOUR_URL = "https://www.stats.govt.nz/topics/labour-market"
@@ -1366,7 +1369,7 @@ def record_feed(old_by_id, out, today):
 
     items = []
     for i in log:
-        link = SITE + (i.get("slug") or "") + ".html"
+        link = SITE + (i.get("slug") or "")
         title = "%s: %s (%s)" % (i["name"], value_text(i), i["label"])
         desc = "%s was %s in %s. Source: %s." % (i["name"], value_text(i), i["label"], i.get("source") or "official statistics")
         items.append(
@@ -1614,11 +1617,11 @@ def main():
     if not changed:
         try:
             listed = set(re.findall(r"<loc>([^<]+)</loc>", SITEMAP_FILE.read_text()))
-            expected = {SITE, SITE + "about.html", SITE + "briefing.html", SITE + "updates.html"}
-            expected |= {SITE + slug + ".html" for slug in getattr(prerender, "SEC_TITLE", {})}
-            expected |= {SITE + prerender.slug_for(i["id"]) + ".html" for i in out
+            expected = {SITE, SITE + "about", SITE + "briefing", SITE + "updates"}
+            expected |= {SITE + slug for slug in getattr(prerender, "SEC_TITLE", {})}
+            expected |= {SITE + prerender.slug_for(i["id"]) for i in out
                          if i.get("series") and not i.get("placeholder")}
-            expected |= {SITE + prerender.region_slug(n) + ".html" for n in region_names}
+            expected |= {SITE + prerender.region_slug(n) for n in region_names}
             changed = listed != expected
         except Exception:
             changed = True          # unreadable or missing: rewriting it is the safe move

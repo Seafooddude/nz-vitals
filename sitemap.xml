@@ -7,367 +7,367 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/about.html</loc>
-    <lastmod>2026-11-03</lastmod>
+    <loc>https://nzvitals.org/about</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/briefing.html</loc>
+    <loc>https://nzvitals.org/briefing</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/updates.html</loc>
+    <loc>https://nzvitals.org/updates</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/new-zealand-inflation.html</loc>
+    <loc>https://nzvitals.org/new-zealand-inflation</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/new-zealand-economic-growth.html</loc>
+    <loc>https://nzvitals.org/new-zealand-economic-growth</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/new-zealand-jobs-and-wages.html</loc>
+    <loc>https://nzvitals.org/new-zealand-jobs-and-wages</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/new-zealand-interest-rates.html</loc>
+    <loc>https://nzvitals.org/new-zealand-interest-rates</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/new-zealand-housing.html</loc>
+    <loc>https://nzvitals.org/new-zealand-housing</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/the-new-zealand-dollar-and-trade.html</loc>
+    <loc>https://nzvitals.org/the-new-zealand-dollar-and-trade</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/new-zealand-spending-and-confidence.html</loc>
+    <loc>https://nzvitals.org/new-zealand-spending-and-confidence</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/real-gdp-growth.html</loc>
+    <loc>https://nzvitals.org/real-gdp-growth</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/annual-gdp-growth.html</loc>
+    <loc>https://nzvitals.org/annual-gdp-growth</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/real-gdp-per-person.html</loc>
+    <loc>https://nzvitals.org/real-gdp-per-person</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/wage-growth.html</loc>
+    <loc>https://nzvitals.org/wage-growth</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/labour-force-participation-rate.html</loc>
+    <loc>https://nzvitals.org/labour-force-participation-rate</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/employment-growth.html</loc>
+    <loc>https://nzvitals.org/employment-growth</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/unemployment-rate.html</loc>
+    <loc>https://nzvitals.org/unemployment-rate</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/average-hourly-earnings.html</loc>
+    <loc>https://nzvitals.org/average-hourly-earnings</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/export-volumes.html</loc>
+    <loc>https://nzvitals.org/export-volumes</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/import-volumes.html</loc>
+    <loc>https://nzvitals.org/import-volumes</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/real-domestic-demand.html</loc>
+    <loc>https://nzvitals.org/real-domestic-demand</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/labour-productivity.html</loc>
+    <loc>https://nzvitals.org/labour-productivity</loc>
     <lastmod>2025-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/mortgage.html</loc>
+    <loc>https://nzvitals.org/mortgage</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/terms-of-trade.html</loc>
+    <loc>https://nzvitals.org/terms-of-trade</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/underutilisation-rate.html</loc>
+    <loc>https://nzvitals.org/underutilisation-rate</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/neet-rate.html</loc>
+    <loc>https://nzvitals.org/neet-rate</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/output-gap.html</loc>
+    <loc>https://nzvitals.org/output-gap</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/potential-gdp-growth.html</loc>
+    <loc>https://nzvitals.org/potential-gdp-growth</loc>
     <lastmod>2025-12-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/cpi-inflation.html</loc>
+    <loc>https://nzvitals.org/cpi-inflation</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/non-tradables-inflation.html</loc>
+    <loc>https://nzvitals.org/non-tradables-inflation</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/tradables-inflation.html</loc>
+    <loc>https://nzvitals.org/tradables-inflation</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/core-inflation.html</loc>
+    <loc>https://nzvitals.org/core-inflation</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/food-price-inflation.html</loc>
+    <loc>https://nzvitals.org/food-price-inflation</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/house-price-growth.html</loc>
+    <loc>https://nzvitals.org/house-price-growth</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/consumer-confidence.html</loc>
+    <loc>https://nzvitals.org/consumer-confidence</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/business-confidence.html</loc>
+    <loc>https://nzvitals.org/business-confidence</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/current-account-balance.html</loc>
+    <loc>https://nzvitals.org/current-account-balance</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/income-inequality-gini.html</loc>
+    <loc>https://nzvitals.org/income-inequality-gini</loc>
     <lastmod>2024-12-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/retail-sales-value.html</loc>
+    <loc>https://nzvitals.org/retail-sales-value</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/retail-sales-volume.html</loc>
+    <loc>https://nzvitals.org/retail-sales-volume</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/household-spending-share-of-gdp.html</loc>
+    <loc>https://nzvitals.org/household-spending-share-of-gdp</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/investment-share-of-gdp.html</loc>
+    <loc>https://nzvitals.org/investment-share-of-gdp</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/government-spending-share-of-gdp.html</loc>
+    <loc>https://nzvitals.org/government-spending-share-of-gdp</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/net-exports-share-of-gdp.html</loc>
+    <loc>https://nzvitals.org/net-exports-share-of-gdp</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/building-consents.html</loc>
+    <loc>https://nzvitals.org/building-consents</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/net-migration.html</loc>
+    <loc>https://nzvitals.org/net-migration</loc>
     <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/official-cash-rate.html</loc>
+    <loc>https://nzvitals.org/official-cash-rate</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/10-year-government-bond-yield.html</loc>
+    <loc>https://nzvitals.org/10-year-government-bond-yield</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/nz-dollar-twi.html</loc>
+    <loc>https://nzvitals.org/nz-dollar-twi</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/northland-economy.html</loc>
+    <loc>https://nzvitals.org/northland-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/auckland-economy.html</loc>
+    <loc>https://nzvitals.org/auckland-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/waikato-economy.html</loc>
+    <loc>https://nzvitals.org/waikato-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/bay-of-plenty-economy.html</loc>
+    <loc>https://nzvitals.org/bay-of-plenty-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/gisborne-hawke-s-bay-economy.html</loc>
+    <loc>https://nzvitals.org/gisborne-hawke-s-bay-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/taranaki-economy.html</loc>
+    <loc>https://nzvitals.org/taranaki-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/manawatu-whanganui-economy.html</loc>
+    <loc>https://nzvitals.org/manawatu-whanganui-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/wellington-economy.html</loc>
+    <loc>https://nzvitals.org/wellington-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/nelson-tasman-marlborough-west-coast-economy.html</loc>
+    <loc>https://nzvitals.org/nelson-tasman-marlborough-west-coast-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/canterbury-economy.html</loc>
+    <loc>https://nzvitals.org/canterbury-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/otago-economy.html</loc>
+    <loc>https://nzvitals.org/otago-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nzvitals.org/southland-economy.html</loc>
+    <loc>https://nzvitals.org/southland-economy</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

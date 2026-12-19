@@ -206,13 +206,13 @@ PAGE = """<!DOCTYPE html>
 
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
+      <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
-        <a href="index.html#key-indicators">Key indicators</a>
-        <a href="index.html#questions">Questions</a>
-        <a href="index.html#regions">Regions</a>
-        <a href="index.html#trends">Trends</a>
-        <a href="about.html">About</a>
+        <a href="/#key-indicators">Key indicators</a>
+        <a href="/#questions">Questions</a>
+        <a href="/#regions">Regions</a>
+        <a href="/#trends">Trends</a>
+        <a href="/about">About</a>
       </nav>
     </div>
   </header>
@@ -221,7 +221,7 @@ PAGE = """<!DOCTYPE html>
     <!-- Written by scripts/prerender.py so the page has real content without JavaScript.
          app.js replaces this with the interactive version once it loads. -->
     <div id="detail">
-      <p class="crumb"><a href="index.html">&#8592; Dashboard</a>{crumb}</p>
+      <p class="crumb"><a href="/">&#8592; Dashboard</a>{crumb}</p>
       <h1>{name}{own}</h1>
       <p class="lede">{summary}</p>
       <h2>What it measures</h2>
@@ -244,43 +244,43 @@ PAGE = """<!DOCTYPE html>
         <nav class="footcol" aria-label="Explore">
           <h2>Explore</h2>
           <ul>
-            <li><a href="index.html#key-indicators">Key indicators</a></li>
-            <li><a href="index.html#questions">Four questions</a></li>
-            <li><a href="index.html#potential">Output gap</a></li>
-            <li><a href="index.html#regions">Regions</a></li>
-            <li><a href="index.html#trends">Trends</a></li>
+            <li><a href="/#key-indicators">Key indicators</a></li>
+            <li><a href="/#questions">Four questions</a></li>
+            <li><a href="/#potential">Output gap</a></li>
+            <li><a href="/#regions">Regions</a></li>
+            <li><a href="/#trends">Trends</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="Topics">
           <h2>Topics</h2>
           <ul>
-            <li><a href="new-zealand-inflation.html">Inflation</a></li>
-            <li><a href="new-zealand-economic-growth.html">Economic growth</a></li>
-            <li><a href="new-zealand-jobs-and-wages.html">Jobs and wages</a></li>
-            <li><a href="new-zealand-interest-rates.html">Interest rates</a></li>
-            <li><a href="new-zealand-housing.html">Housing</a></li>
-            <li><a href="the-new-zealand-dollar-and-trade.html">The dollar and trade</a></li>
-            <li><a href="new-zealand-spending-and-confidence.html">Spending and confidence</a></li>
+            <li><a href="/new-zealand-inflation">Inflation</a></li>
+            <li><a href="/new-zealand-economic-growth">Economic growth</a></li>
+            <li><a href="/new-zealand-jobs-and-wages">Jobs and wages</a></li>
+            <li><a href="/new-zealand-interest-rates">Interest rates</a></li>
+            <li><a href="/new-zealand-housing">Housing</a></li>
+            <li><a href="/the-new-zealand-dollar-and-trade">The dollar and trade</a></li>
+            <li><a href="/new-zealand-spending-and-confidence">Spending and confidence</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="The data">
           <h2>The data</h2>
           <ul>
-            <li><a href="about.html#handling">How the data is handled</a></li>
-            <li><a href="about.html#sources">Sources and licensing</a></li>
-            <li><a href="about.html#indicators">What each indicator means</a></li>
-            <li><a href="about.html#data">Using the data</a></li>
-            <li><a href="about.html#limitations">Limitations</a></li>
-            <li><a href="briefing.html">Printable briefing</a></li>
-            <li><a href="updates.html">Updates and feed</a></li>
+            <li><a href="/about#handling">How the data is handled</a></li>
+            <li><a href="/about#sources">Sources and licensing</a></li>
+            <li><a href="/about#indicators">What each indicator means</a></li>
+            <li><a href="/about#data">Using the data</a></li>
+            <li><a href="/about#limitations">Limitations</a></li>
+            <li><a href="/briefing">Printable briefing</a></li>
+            <li><a href="/updates">Updates and feed</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="About">
           <h2>About</h2>
           <ul>
-            <li><a href="about.html">About and methodology</a></li>
-            <li><a href="about.html#authors">The authors</a></li>
-            <li><a href="about.html#output-gap">How the output gap is estimated</a></li>
+            <li><a href="/about">About and methodology</a></li>
+            <li><a href="/about#authors">The authors</a></li>
+            <li><a href="/about#output-gap">How the output gap is estimated</a></li>
             <li><a href="https://www.waikato.ac.nz/">University of Waikato</a></li>
           </ul>
         </nav>
@@ -299,7 +299,7 @@ PAGE = """<!DOCTYPE html>
 # The topic page shares the indicator page's header and footer: deriving it from PAGE rather than copying it
 # means a change to the footer reaches both. The assertion makes the surgery fail loudly if PAGE is reshaped.
 SECTION_MAIN = """  <main id="main" class="wrap detail">
-    <p class="crumb"><a href="index.html">&#8592; Dashboard</a></p>
+    <p class="crumb"><a href="/">&#8592; Dashboard</a></p>
     <h1>{h1}</h1>
     <p class="lede">{blurb}</p>
     {intro}
@@ -309,7 +309,7 @@ SECTION_MAIN = """  <main id="main" class="wrap detail">
     <div id="secgrid" class="grid">{table}</div>
     {extra}
     {also}
-    <p class="source">Figures from {agencies}. Updated {updated}. <a href="about.html#indicators">What each indicator means</a>.</p>
+    <p class="source">Figures from {agencies}. Updated {updated}. <a href="/about#indicators">What each indicator means</a>.</p>
   </main>
 """
 
@@ -467,7 +467,7 @@ SECTIONS = [
                  ("new-zealand-inflation", "how rents feed into inflation")],
         "extra": '<p class="hint">Regional rents, consents, new dwellings per 10,000 people and the change in '
                  'rent, mortgage and deposit affordability since 2012 are on the '
-                 '<a href="index.html#regions">regions section of the dashboard</a>, and on each region\u2019s '
+                 '<a href="/#regions">regions section of the dashboard</a>, and on each region\u2019s '
                  'own page.</p>',
     },
     {
@@ -541,7 +541,7 @@ def section_rows(ids, data_by_id, site):
             continue
         last = ind["series"][-1]
         rows.append(
-            '<tr><th scope="row"><a href="%s.html">%s</a></th><td>%s</td><td>%s</td></tr>'
+            '<tr><th scope="row"><a href="/%s">%s</a></th><td>%s</td><td>%s</td></tr>'
             % (E(slug_for(ind_id)), E(ind["name"]), E(fmt(last["value"], ind["unit"], ind_id)), E(period(last))))
     if not rows:
         return ""
@@ -560,7 +560,7 @@ def section_schema(sec, ids, data_by_id, site, url):
         ind = data_by_id.get(ind_id)
         if ind and ind.get("series"):
             parts.append({"@type": "WebPage", "name": ind["name"] + ", New Zealand",
-                          "url": site + slug_for(ind_id) + ".html"})
+                          "url": site + slug_for(ind_id)})
     return json.dumps({
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -608,9 +608,9 @@ def build_sections(data, site, updated, verbose=True):
         rows = section_rows(sec["ids"], by_id, site)
         if not rows:                      # nothing connected yet: better no page than an empty one
             continue
-        url = site + sec["slug"] + ".html"
+        url = site + sec["slug"]
         body = "".join("<p>%s</p>" % p for p in sec["intro"])
-        also = "".join('<li><a href="%s.html">%s</a> \u2014 %s.</li>' % (E(s), E(SEC_TITLE[s]), E(why))
+        also = "".join('<li><a href="/%s">%s</a> \u2014 %s.</li>' % (E(s), E(SEC_TITLE[s]), E(why))
                        for s, why in sec.get("also", []) if s in SEC_TITLE)
         page = SECTION_PAGE.format(
             title=E(sec["title"]), description=E(sec["blurb"], quote=True),
@@ -659,13 +659,13 @@ REGION_PAGE = """<!DOCTYPE html>
 
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
+      <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
-        <a href="index.html#key-indicators">Key indicators</a>
-        <a href="index.html#questions">Questions</a>
-        <a href="index.html#regions">Regions</a>
-        <a href="index.html#trends">Trends</a>
-        <a href="about.html">About</a>
+        <a href="/#key-indicators">Key indicators</a>
+        <a href="/#questions">Questions</a>
+        <a href="/#regions">Regions</a>
+        <a href="/#trends">Trends</a>
+        <a href="/about">About</a>
       </nav>
     </div>
   </header>
@@ -673,12 +673,12 @@ REGION_PAGE = """<!DOCTYPE html>
   <main id="main" class="wrap detail">
     <!-- Written by scripts/prerender.py; app.js replaces it with the full regional profile once it loads. -->
     <div id="rpage">
-      <p class="crumb"><a href="index.html#regions">&#8592; Regions</a></p>
+      <p class="crumb"><a href="/#regions">&#8592; Regions</a></p>
       <h1>{region} economy</h1>
       <p class="lede">{summary}</p>
       {stats}
       <p class="source">Sources: <a href="{src_url}">{src}</a> and Stats NZ. Updated {updated}.</p>
-      <p><a href="index.html#regions">Compare every region</a> on the dashboard.</p>
+      <p><a href="/#regions">Compare every region</a> on the dashboard.</p>
     </div>
   </main>
 
@@ -693,41 +693,41 @@ REGION_PAGE = """<!DOCTYPE html>
         <nav class="footcol" aria-label="Explore">
           <h2>Explore</h2>
           <ul>
-            <li><a href="index.html#key-indicators">Key indicators</a></li>
-            <li><a href="index.html#questions">Four questions</a></li>
-            <li><a href="index.html#potential">Output gap</a></li>
-            <li><a href="index.html#regions">Regions</a></li>
-            <li><a href="index.html#trends">Trends</a></li>
+            <li><a href="/#key-indicators">Key indicators</a></li>
+            <li><a href="/#questions">Four questions</a></li>
+            <li><a href="/#potential">Output gap</a></li>
+            <li><a href="/#regions">Regions</a></li>
+            <li><a href="/#trends">Trends</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="Topics">
           <h2>Topics</h2>
           <ul>
-            <li><a href="new-zealand-inflation.html">Inflation</a></li>
-            <li><a href="new-zealand-economic-growth.html">Economic growth</a></li>
-            <li><a href="new-zealand-jobs-and-wages.html">Jobs and wages</a></li>
-            <li><a href="new-zealand-interest-rates.html">Interest rates</a></li>
-            <li><a href="new-zealand-housing.html">Housing</a></li>
-            <li><a href="the-new-zealand-dollar-and-trade.html">The dollar and trade</a></li>
-            <li><a href="new-zealand-spending-and-confidence.html">Spending and confidence</a></li>
+            <li><a href="/new-zealand-inflation">Inflation</a></li>
+            <li><a href="/new-zealand-economic-growth">Economic growth</a></li>
+            <li><a href="/new-zealand-jobs-and-wages">Jobs and wages</a></li>
+            <li><a href="/new-zealand-interest-rates">Interest rates</a></li>
+            <li><a href="/new-zealand-housing">Housing</a></li>
+            <li><a href="/the-new-zealand-dollar-and-trade">The dollar and trade</a></li>
+            <li><a href="/new-zealand-spending-and-confidence">Spending and confidence</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="The data">
           <h2>The data</h2>
           <ul>
-            <li><a href="about.html#handling">How the data is handled</a></li>
-            <li><a href="about.html#sources">Sources and licensing</a></li>
-            <li><a href="about.html#indicators">What each indicator means</a></li>
-            <li><a href="about.html#limitations">Limitations</a></li>
-            <li><a href="briefing.html">Printable briefing</a></li>
+            <li><a href="/about#handling">How the data is handled</a></li>
+            <li><a href="/about#sources">Sources and licensing</a></li>
+            <li><a href="/about#indicators">What each indicator means</a></li>
+            <li><a href="/about#limitations">Limitations</a></li>
+            <li><a href="/briefing">Printable briefing</a></li>
           </ul>
         </nav>
         <nav class="footcol" aria-label="About">
           <h2>About</h2>
           <ul>
-            <li><a href="about.html">About and methodology</a></li>
-            <li><a href="about.html#authors">The authors</a></li>
-            <li><a href="about.html#output-gap">How the output gap is estimated</a></li>
+            <li><a href="/about">About and methodology</a></li>
+            <li><a href="/about#authors">The authors</a></li>
+            <li><a href="/about#output-gap">How the output gap is estimated</a></li>
             <li><a href="https://www.waikato.ac.nz/">University of Waikato</a></li>
           </ul>
         </nav>
@@ -791,7 +791,7 @@ def build_regions(site, updated, verbose=True):
         (ROOT / (slug + ".html")).write_text(REGION_PAGE.format(
             title=E(f"{name} economy | NZ Vitals"),
             description=E(summary[:300], quote=True),
-            region=E(name), url=E(site + slug + ".html"), site=E(site),
+            region=E(name), url=E(site + slug), site=E(site),
             summary=E(summary), stats=stats,
             src=E(prof.get("source", "")), src_url=E(prof.get("url", "")), updated=E(nice_date(updated))))
 
@@ -813,7 +813,7 @@ def build(verbose=True):
         slugs[ind["id"]] = slug
         notes = notes_all.get(ind["id"]) or []
         summary = describe(ind, notes)
-        url = site + slug + ".html"
+        url = site + slug
         page = PAGE.format(
             title=E(ind["name"] + " | NZ Vitals"),
             description=E((summary + " " + (notes[0] if notes else ""))[:300].strip(), quote=True),
@@ -828,7 +828,7 @@ def build(verbose=True):
                  if ind["id"] in ("output_gap", "potential_growth") else ""),
             # Each indicator page links up to the topic it belongs to, so a reader who arrived from a
             # search on one figure can find the rest of that part of the economy.
-            crumb=(' <span aria-hidden="true">&#183;</span> <a href="%s.html">%s</a>'
+            crumb=(' <span aria-hidden="true">&#183;</span> <a href="/%s">%s</a>'
                    % (E(SECTION_OF[ind["id"]]["slug"]), E(SECTION_OF[ind["id"]]["h1"]))
                    if ind["id"] in SECTION_OF else ""),
             summary=E(summary),

@@ -7,6 +7,9 @@
   // domain in the repo, when you move to a real domain.
   var SITE_URL = "https://nzvitals.org/";
   var SITE_HOST = SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  // indHref and rurl return root-relative paths ("/unemployment-rate") and SITE_URL ends in a slash,
+  // so the two cannot simply be concatenated without doubling it.
+  function absUrl(path) { return SITE_URL.replace(/\/$/, "") + path; }
 
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -256,7 +259,11 @@
   var OWN_WORK = { output_gap: 1, potential_growth: 1 };
   function ownTag(id) { return OWN_WORK[id] ? ' <span class="tag own">Authors\u2019 estimate</span>' : ""; }
 
-  function indHref(id) { return SLUGS[id] ? SLUGS[id] + ".html" : "indicator.html?id=" + encodeURIComponent(id); }
+  // Cloudflare Pages serves the extensionless form and 308-redirects the .html form to it, so every URL
+  // the site published was a redirect. The query-string fallback goes the same way: Pages resolves
+  // /indicator from indicator.html and the query rides along untouched. The page stays noindex, since
+  // one file serves every indicator; this is only so a link a reader follows is not a redirect.
+  function indHref(id) { return SLUGS[id] ? "/" + SLUGS[id] : "/indicator?id=" + encodeURIComponent(id); }
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -344,7 +351,7 @@
       '<div class="chart-host riskhost" data-h="300"></div>' +
       '<p class="summary">' + esc(opts.summary) + "</p>" +
       '<p class="source">Source: <a href="https://github.com/mjryan242/NZvitals">authors\u2019 calculation</a> \u00b7 ' +
-        esc(opts.when) + ' \u00b7 <a href="about.html#at-risk">How it is estimated</a></p>';
+        esc(opts.when) + ' \u00b7 <a href="/about#at-risk">How it is estimated</a></p>';
     el.querySelector(".chart-host").innerHTML = opts.svg;
     chartTools(el.querySelector(".chart-host"), { id: opts.id, name: opts.title, source: opts.source }, opts.source);
     return el;
@@ -447,7 +454,7 @@
   function citeHtml(ind, data) {
     var when = (data && data.updated || "").slice(0, 10);
     var year = when ? when.slice(0, 4) : String(new Date().getFullYear());
-    var url = SITE_URL + indHref(ind.id);
+    var url = absUrl(indHref(ind.id));
     var text = "Cameron, M., Ryan, M., & Dunseath, T. (" + year + "). " + ind.name +
       ". NZ Vitals. Retrieved " + (when ? isoToText(when) : "") + ", from " + url;
     return '<details class="datasec cite"><summary>Cite this page</summary>' +
@@ -479,7 +486,7 @@
     }).join("");
     return '<section id="revisions"><h2 class="section-title">How this figure has been revised</h2>' +
       '<p class="hint">Statistical agencies restate figures as more information arrives. Each row is a value that changed after ' +
-      'it had already been published here, newest first. <a href="about.html#revisions">How this is recorded</a>.</p>' +
+      'it had already been published here, newest first. <a href="/about#revisions">How this is recorded</a>.</p>' +
       '<div class="tablewrap"><table class="dtable revtable"><caption class="sr-only">Revisions to ' + esc(ind.name) + '</caption><thead><tr>' +
       "<th scope=\"col\">Period</th><th scope=\"col\">Was</th><th scope=\"col\">Became</th><th scope=\"col\">Change</th><th scope=\"col\">Date</th>" +
       "</tr></thead><tbody>" + rows + "</tbody></table></div></section>";
@@ -1422,7 +1429,7 @@
           .catch(function () { saveChart(host, ind, sourceText); flash("Couldn't copy - downloaded instead"); });
         return;
       }
-      var url = SLUGS[ind.id] ? SITE_URL + indHref(ind.id) : location.href.replace(/#.*$/, "");
+      var url = SLUGS[ind.id] ? absUrl(indHref(ind.id)) : location.href.replace(/#.*$/, "");
       copyText(url, function () { flash("Link copied"); }, function () { flash(url); });
     });
   }
@@ -1874,7 +1881,7 @@
       sec.id = "g-" + g.id;
       var topic = GROUP_TOPIC[g.id];
       sec.innerHTML = '<h3 class="group-title">' + esc(g.title) +
-        (topic ? ' <a class="topiclink" href="' + esc(topic[0]) + '.html">Read about ' +
+        (topic ? ' <a class="topiclink" href="/' + esc(topic[0]) + '">Read about ' +
           esc(g.title.toLowerCase()) + '<span class="sr-only"> \u2014 ' + esc(topic[1]) + '</span></a>' : "") +
         '</h3><div class="grid"></div>';
       var gg = sec.querySelector(".grid");
@@ -2031,14 +2038,14 @@
     var root = $("detail"), id = pageIndicatorId();
     var ind = data.indicators.filter(function (i) { return i.id === id; })[0];
     if (!ind) {
-      root.innerHTML = '<p class="crumb"><a href="index.html">← Dashboard</a></p><h1>Indicator not found</h1>' +
-        '<p>There is no indicator called "' + esc(id || "") + '". <a href="index.html#key-indicators">See all indicators</a>.</p>';
+      root.innerHTML = '<p class="crumb"><a href="/">← Dashboard</a></p><h1>Indicator not found</h1>' +
+        '<p>There is no indicator called "' + esc(id || "") + '". <a href="/#key-indicators">See all indicators</a>.</p>';
       return;
     }
     var c = CFG[ind.id] || { label: ind.name, tip: "" }, notes = NOTES[ind.id] || [c.tip || "", ""];
     document.title = ind.name + " | NZ Vitals";
     // Each indicator is its own page, so give it its own canonical URL.
-    if (SLUGS[ind.id]) setCanonical(SITE_URL + indHref(ind.id));
+    if (SLUGS[ind.id]) setCanonical(absUrl(indHref(ind.id)));
 
     var linked = data.indicators.filter(function (i) { return !i.placeholder; });
     var pos = linked.indexOf(ind), prev = pos > 0 ? linked[pos - 1] : null, next = pos >= 0 && pos < linked.length - 1 ? linked[pos + 1] : null;
@@ -2046,7 +2053,7 @@
       (prev ? '<a href="' + esc(indHref(prev.id)) + '">← ' + esc((CFG[prev.id] || {}).label || prev.name) + "</a>" : "<span></span>") +
       (next ? '<a href="' + esc(indHref(next.id)) + '">' + esc((CFG[next.id] || {}).label || next.name) + " →</a>" : "<span></span>") + "</nav>";
 
-    var head = '<p class="crumb"><a href="index.html">← Dashboard</a></p>' +
+    var head = '<p class="crumb"><a href="/">← Dashboard</a></p>' +
       "<h1>" + esc(ind.name) + ' <span class="tag">' + esc(ind.frequency) + "</span>" + ownTag(ind.id) + "</h1>";
     var about = '<section class="about-ind"><h2 class="section-title">What it measures</h2><p>' + esc(notes[0]) + "</p>" +
       '<h2 class="section-title">Why it matters</h2><p>' + esc(notes[1]) + "</p></section>";
@@ -2167,7 +2174,7 @@
   // ---- region page (region.html?r=Auckland) ---------------------------------------
 
   // A region's own pre-rendered page. Must match region_slug() in scripts/prerender.py.
-  function rurl(name) { return String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-economy.html"; }
+  function rurl(name) { return "/" + String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-economy"; }
   function pageRegionName() {
     var q = new URLSearchParams(location.search).get("r");
     if (q) return q;
@@ -2186,13 +2193,13 @@
     var R = data.regions, items = R && R.items ? R.items : [];
     var it = items.filter(function (i) { return i.name === name; })[0];
     if (!it || !R.history || !R.history.regions[name]) {
-      root.innerHTML = '<p class="crumb"><a href="index.html">← Dashboard</a></p><h1>Region not found</h1>' +
-        '<p>There is no region called "' + esc(name || "") + '". <a href="index.html#regions">See all regions</a>.</p>';
+      root.innerHTML = '<p class="crumb"><a href="/">← Dashboard</a></p><h1>Region not found</h1>' +
+        '<p>There is no region called "' + esc(name || "") + '". <a href="/#regions">See all regions</a>.</p>';
       return;
     }
     var nat = R.national, H = R.history, hr = H.regions[name], hn = H.regions["New Zealand"], years = H.years;
     document.title = name + " | NZ Vitals";
-    setCanonical(SITE_URL + rurl(name));
+    setCanonical(absUrl(rurl(name)));
 
     // ---- numbers -------------------------------------------------------------
     var rank = function (key, list, getter) {
@@ -2224,7 +2231,7 @@
       " the New Zealand figure (" + fmt(nat.median_hourly, "NZ$/h") + ") and " + rk + "." +
       (g5 != null && g5n != null ? " Over the past five years they rose " + g5.toFixed(1) + "%, compared with " + g5n.toFixed(1) + "% for New Zealand overall." : "");
 
-    var head = '<p class="crumb"><a href="index.html">← Dashboard</a> · <a href="index.html#regions">All regions</a></p>' +
+    var head = '<p class="crumb"><a href="/">← Dashboard</a> · <a href="/#regions">All regions</a></p>' +
       "<h1>" + esc(name) + ' <span class="tag">' + esc(R.periodLabel) + "</span></h1>";
 
     var box = function (label, big, small) {
@@ -2632,7 +2639,7 @@
         if (!items.length) {
           root.innerHTML = '<h2>Recent updates</h2><p class="status">No new figures have been published since the ' +
             'feed started. Entries appear here as each official release lands \u2014 the release dates are on the ' +
-            '<a href="index.html#coming-up">home page</a>.</p>';
+            '<a href="/#coming-up">home page</a>.</p>';
           return;
         }
         // One heading per day of publishing, so a reader can see a release morning at a glance.
@@ -2642,7 +2649,7 @@
           var v = typeof i.value === "number"
             ? String(Math.round(i.value * 100) / 100) + (i.unit === "%" ? "%" : "")
             : "a new reading";
-          html += '<div class="feeditem"><p class="feedline"><a href="' + esc((i.slug || "") + ".html") + '">' +
+          html += '<div class="feeditem"><p class="feedline"><a href="' + esc("/" + (i.slug || "")) + '">' +
             esc(i.name) + "</a> \u2014 <strong>" + esc(v) + "</strong> for " + esc(i.label) + "</p>" +
             '<p class="feedsrc">' + esc(i.source || "official statistics") + "</p></div>";
         });
