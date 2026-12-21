@@ -6,3 +6,7 @@ scripts/r/outputs/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Backup copies of generated data (e.g. data.json.bak) are local leftovers.
+# Tracked, they were served publicly from the site root, so keep them out of git.
+*.bak

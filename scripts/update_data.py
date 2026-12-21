@@ -75,6 +75,12 @@ UNEMPLOYMENT_SERIES_ID = "HLFS.Q.L06G001.ns"   # unemployment rate, % seasonally
 PARTICIPATION_SERIES_ID = "HLFS.Q.L05G001.ns"  # labour force participation rate, % seasonally adjusted
 EMPLOYED_YY_SERIES_ID = "HLFS.Q.L01G001.nay"   # employed people, y/y %
 OCR_SERIES_ID = "INM.DP1.N"      # Official Cash Rate (OCR), %pa
+# The OCR did not exist before 17 March 1999, when the Reserve Bank introduced it. Before that it ran a Monetary
+# Conditions Index, and the daily market rate of that era is a different instrument. The BIS backup splice in
+# rbnz_series() supplies those earlier days, so they must be cut here or the OCR tile shows readings that were
+# never the OCR. Every OCR point dated before this is dropped, in fetch_ocr() and again in main() where the series
+# is written, so a fallback that reuses last night's published series cannot bring them back.
+OCR_START = "1999-03-17"
 TWI_SERIES_ID = "EXRT.MS41.NZB17"  # Trade-weighted index (nominal), 17 currency basket, monthly
 BOND10_SERIES_ID = "INM.MG110.NZZCF"  # Govt bond yield, 10 year, %pa, monthly
 
@@ -265,7 +271,9 @@ INDICATORS = [
     _ind("spend_c", "Household spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 30, 90),
     _ind("spend_i", "Investment (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 50),
     _ind("spend_g", "Government consumption (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 40),
-    _ind("spend_nx", "Net exports (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, -20, 20),
+    # Net exports is a residual here (GDP less consumption, government and investment), so it carries the statistical
+    # discrepancy too. The name says so. The slug and page filename stay as they are: this is a display name only.
+    _ind("spend_nx", "Net exports and statistical discrepancy (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, -20, 20),
     _ind("consents_q", "Building consents for new homes (quarterly)", "units", "Quarterly", "Stats NZ Building Consents", "https://www.stats.govt.nz/topics/building-consents", 500, 40000),
     _ind("migration", "Net migration (annual)", "people", "Quarterly", "Stats NZ International Migration", "https://www.stats.govt.nz/topics/migration", -60000, 150000),
     _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
@@ -477,6 +485,9 @@ def fetch_ocr(max_changes=1000):
     chosen = changes[-max_changes:]
     if chosen[-1][0] != points[-1][0]:
         chosen.append(points[-1])  # latest day, so the card shows how current it is
+    # Cut after the change points are found, not before. Cutting first would keep the first day on or after OCR_START
+    # even when the rate did not move that day, which is a different series from the one the change list describes.
+    chosen = [(d, v) for d, v in chosen if d.date().isoformat() >= OCR_START]
     return [{"date": d.date().isoformat(), "value": v} for d, v in chosen]
 
 
@@ -1553,6 +1564,12 @@ def main():
                 print(f"NOTE: {meta['id']}: pace not shown ({got['label']} vs {entry['series'][-1].get('label')}).",
                       file=sys.stderr)
         out.append(entry)
+
+    # The OCR is cut at OCR_START where it is written, not only where it is fetched. Without this, the fallback above
+    # (last good data for a failed fetch) would reuse the published series and put the pre-1999 readings back.
+    for entry in out:
+        if entry["id"] == "ocr" and entry.get("series"):
+            entry["series"] = [p for p in entry["series"] if p["date"] >= OCR_START]
 
     regions = old.get("regions")
     try:

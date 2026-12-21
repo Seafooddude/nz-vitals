@@ -90,7 +90,7 @@
     },
     {
       "id": "spend_nx",
-      "name": "Net exports (share of GDP)",
+      "name": "Net exports and statistical discrepancy (share of GDP)",
       "unit": "%",
       "date": "2026-09-30",
       "label": "2026 Q3",

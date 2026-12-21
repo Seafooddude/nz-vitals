@@ -1,5 +1,5 @@
 {
-  "_help": "Fill in 'dataflow' (and the filters) for wages and nontradables once you know them. Run the 'Discover Stats NZ dataflows' action to find them; see the README. While 'dataflow' is null the indicator stays a 'Coming soon' tile.",
+  "_help": "Not read by the live update job. Wage growth and non-tradables inflation come from Stats NZ (Labour Cost Index and CPI non-tradables, via scripts/statsnz.py) with the Reserve Bank M9 and M1 tables as fallback. The only code that reads this file is fetch_statsnz in scripts/update_data.py, which nothing calls, so the dataflow fields do nothing. Both indicators are populated in data/data.json. See README.md.",
   "wages": {
     "dataflow": null,
     "version": "1.0",
