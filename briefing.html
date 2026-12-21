@@ -52,7 +52,14 @@
   </header>
 
   <main id="main" class="wrap detail">
-    <div id="briefing"><p class="status">Loading…</p></div>
+    <div id="briefing">
+      <!-- Static heading and orienting line so the page has a heading with JavaScript off or before app.js runs.
+           app.js replaces everything inside #briefing with its own copy of this heading, so nothing is duplicated.
+           Deliberately no figures or indicator names here: those are written by app.js from data/data.json. -->
+      <h1>NZ economy briefing</h1>
+      <p class="lede">A one-page, printable summary of the latest New Zealand economic indicators, with context for each reading.</p>
+      <p class="status">Loading…</p>
+    </div>
     <noscript><p class="status">This page needs JavaScript to build the briefing. Data sources: Stats NZ and the Reserve Bank of New Zealand.</p></noscript>
   </main>
 

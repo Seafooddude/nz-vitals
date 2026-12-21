@@ -360,6 +360,7 @@
   function renderAtRisk(d) {
     var grid = $("atrisk-grid");
     if (!grid || !d) return;
+    vintageLine(d);
     grid.innerHTML = "";
     var pct = function (v) { return Math.round(v) + "%"; };
 
@@ -603,6 +604,53 @@
 
   // A point shows its own label (e.g. "2026 Q2") if it has one, else its date.
   function fmtDate(p) { return p.label || isoToText(p.date); }
+
+  // Writes the footer "Last refreshed" stamps from data.json. It is called as soon as the file arrives, rather than
+  // at the end of a long render chain: a page that failed later in that chain used to keep the dash it was built with.
+  var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+  function showRefreshed(data) {
+    if (!data || !ISO_DAY.test(String(data.updated || ""))) return;
+    var text = isoToText(data.updated);
+    if ($("updated")) $("updated").textContent = text;
+    if ($("updated-top")) $("updated-top").textContent = text;
+  }
+
+  // The at-risk file's "updated" is the day the model's data runs to, not the day the file was built (see
+  // scripts/update_data.py), so it is said in words under the section heading. A file without it gets no line.
+  var MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+    "October", "November", "December"];
+  function vintageLine(d) {
+    var grid = $("atrisk-grid");
+    if (!grid || !d || !ISO_DAY.test(String(d.updated || ""))) return;
+    var m = d.updated.split("-"), month = MONTH_LONG[parseInt(m[1], 10) - 1];
+    if (!month) return;
+    var p = $("atrisk-vintage");
+    if (!p) {
+      p = document.createElement("p");
+      p.id = "atrisk-vintage";
+      p.className = "source";
+      grid.parentNode.insertBefore(p, grid);
+    }
+    p.textContent = "Model estimated on data to " + parseInt(m[2], 10) + " " + month + " " + m[0] + ".";
+  }
+
+  // How often a new reading is expected, in days. A series is only called behind once its newest reading is past
+  // twice this, because a quarterly series is normally two or three months behind the calendar.
+  var CADENCE_DAYS = { Daily: 1, Weekly: 7, Monthly: 31, Quarterly: 92, Annual: 366 };
+  // The nightly job stamps each indicator with the day its last successful fetch finished (last_fetch_ok). The note
+  // needs both signs of trouble: the fetch has not succeeded for more than two nights, and the newest reading is well
+  // past the series' cadence. A missing stamp, which is the case until the job has run with the new key, gives nothing.
+  function staleNote(ind) {
+    var cad = ind && CADENCE_DAYS[ind.frequency];
+    if (!cad || !ISO_DAY.test(String(ind.last_fetch_ok || "")) || !ind.series || !ind.series.length) return "";
+    var l = latest(ind);
+    if (!l || !ISO_DAY.test(String(l.date || ""))) return "";
+    var today = Math.floor(Date.now() / 86400000);
+    var day = function (iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; };
+    if (today - day(ind.last_fetch_ok) <= 2 || today - day(l.date) <= 2 * cad) return "";
+    return '<p class="context">The nightly update has not refreshed this series since ' + esc(isoToText(ind.last_fetch_ok)) +
+      ". The newest reading is " + esc(fmtDate(l)) + " and may be out of date.</p>";
+  }
 
   // Displayed numbers use a true minus sign (U+2212), so they match the +/− in the change lines and line up in a column.
   // Raw values are untouched: the CSV downloads write p.value, not this.
@@ -1419,10 +1467,13 @@
     if (host.getAttribute("data-h") === "150") return;   // the small cards beside the questions: too little chart to be worth taking
     var bar = document.createElement("div");
     bar.className = "chartbar";
+    // Three identical "Download PNG" buttons on one page cannot be told apart by a screen reader. Each name starts
+    // with the visible label (WCAG 2.5.3), so what a sighted user reads is what the name begins with.
+    var what = esc(ind && ind.name ? ind.name : "this chart");
     bar.innerHTML =
-      '<button type="button" class="linkbtn" data-act="png">Download PNG</button>' +
-      '<button type="button" class="linkbtn" data-act="copy">Copy chart</button>' +
-      '<button type="button" class="linkbtn" data-act="link">Copy link</button>' +
+      '<button type="button" class="linkbtn" data-act="png" aria-label="Download PNG of ' + what + '">Download PNG</button>' +
+      '<button type="button" class="linkbtn" data-act="copy" aria-label="Copy chart: ' + what + '">Copy chart</button>' +
+      '<button type="button" class="linkbtn" data-act="link" aria-label="Copy link to ' + what + '">Copy link</button>' +
       '<span class="chartsay" role="status" aria-live="polite"></span>';
     host.parentNode.appendChild(bar);
     var say = bar.querySelector(".chartsay");
@@ -2096,7 +2147,7 @@
       '<div class="hero"><div class="big">' + esc(fmtI(last.value, ind)) + (c.suffix ? " <small>" + esc(c.suffix) + "</small>" : "") + "</div>" +
         '<div class="hero-meta">' + esc(fmtDate(last)) + (dPrev ? " · " + chgHtml(dPrev) + " " + esc(prevLabel(ind)) : "") + "</div></div>" +
       '<p class="lede">' + esc(caption(ind)) + "</p>" +
-      (cx ? '<p class="context">' + esc(cx.sentence) + "</p>" : "") +
+      (cx ? '<p class="context">' + esc(cx.sentence) + "</p>" : "") + staleNote(ind) +
       (upcoming(ind.id).length ? '<p class="context">Next release: ' + esc(releaseWhen(upcoming(ind.id)[0])) +
         (inDays(upcoming(ind.id)[0]) ? " (" + esc(inDays(upcoming(ind.id)[0])) + ")" : "") + " · " + esc(upcoming(ind.id)[0].name) + ".</p>" : "") +
       '<div class="trend-bar"><p class="hint">Hover over (or tap) the chart to see the values. On charts that show a level, you can also measure the change between two dates: drag across, tap the two points, or tab to the chart and hold Shift with the arrow keys. Grey bands mark recessions (two or more quarters in a row of falling real GDP).</p>' +
@@ -2639,6 +2690,7 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json().then(retire);
       })
+      .then(function (d) { showRefreshed(d); return d; })
       // The briefing claims to list every connected indicator, so it needs the MBIE and child-poverty series
       // too. Without this it silently dropped 18 of them and the whole Crime and education group.
       .then(function (data) { return loadMetrics().then(function (M) { addMbie(data, M); return data; }); })
@@ -2657,6 +2709,8 @@
     var root = $("updates");
     var copy = $("feedcopy"), addr = $("feedurl");
     if (addr) addr.textContent = SITE_URL + "feed.xml";
+    fetch("data/data.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; }).then(showRefreshed);
     if (copy && addr) {
       copy.addEventListener("click", function () {
         var t = addr.textContent;
@@ -2712,7 +2766,7 @@
           var host = card.querySelector(".chart-host");
           if (host) mountChart(host, ind);
         });
-        if ($("updated") && data.updated) $("updated").textContent = isoToText(data.updated);
+        showRefreshed(data);
       })
       .catch(function () { /* the pre-rendered table stays, which is the point of it */ });
   }
@@ -2732,7 +2786,7 @@
     fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json().then(retire);
-    }),
+    }).then(function (d) { showRefreshed(d); return d; }),
     // The map is optional: if it fails to load, the bars still show.
     fetch("data/nz-regions.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     fetch("data/regional_profile.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
@@ -2791,12 +2845,9 @@
       // "As of" = the date of the newest real (non-placeholder) observation.
       var real = data.indicators.filter(function (i) { return !i.placeholder; })
         .map(function (i) { return latest(i).date; }).sort().pop();
-      var when = data.updated ? isoToText(data.updated) : "–";
-      $("updated").textContent = when;
       // The newest observation and the date the site was rebuilt are different things, so the header shows both.
       // One date standing for both claimed every series was as current as the most frequent one.
-      $("asof").textContent = real ? isoToText(real) : when;
-      if ($("updated-top")) $("updated-top").textContent = when;
+      $("asof").textContent = real ? isoToText(real) : (data.updated ? isoToText(data.updated) : "–");
       $("status").remove();
     })
     .catch(function (err) {

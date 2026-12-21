@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime
@@ -32,6 +33,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import statsnz   # Stats NZ public release files (scripts/statsnz.py)
 import prerender  # writes a real HTML page per indicator (scripts/prerender.py)
 DATA_FILE = ROOT / "data" / "data.json"
+# One file per indicator at data/series/<id>.json and .csv. Dataset markup points at these exact paths, so the
+# naming must not change. The nightly workflow does not yet git-add this folder (see write_series()).
+SERIES_DIR = ROOT / "data" / "series"
 SITEMAP_FILE = ROOT / "sitemap.xml"
 
 # RBNZ statistical tables. Licence: free to copy and adapt, with attribution.
@@ -1243,14 +1247,35 @@ AT_RISK_BASE = ("https://raw.githubusercontent.com/mjryan242/NZvitals/main/"
                 "at_risk_modelling/outputs/tables/")
 
 
+# The columns refresh_at_risk() reads. The source is a personal repository, so a renamed column or a moved file
+# must fail here, by name, rather than leave the site on figures that quietly stopped updating.
+AT_RISK_COLUMNS = {
+    "nz_inflation_at_risk_web.csv": ("origin", "horizon_q", "target_quarter", "p_below_1pct", "p_above_3pct"),
+    "nz_fiscal_deficit_debt_risk.csv": ("model", "forecast_year", "threshold_prob"),
+}
+
+
 def _at_risk_rows(name):
     url = AT_RISK_BASE + name
     env = os.environ.get("NZV_AT_RISK_DIR")
-    if env:                      # for testing without the network
-        text = (Path(env) / name).read_text(encoding="utf-8-sig")
-    else:
-        text = http_get(url).decode("utf-8-sig")
-    return list(csv.DictReader(io.StringIO(text)))
+    try:
+        if env:                      # for testing without the network
+            text = (Path(env) / name).read_text(encoding="utf-8-sig")
+        else:
+            text = http_get(url).decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:   # urllib's HTTPError and URLError are OSError subclasses
+        raise RuntimeError(
+            f"at-risk source unreachable: {url} ({exc.__class__.__name__}: {exc}). Check that the repository "
+            "mjryan242/NZvitals is still public and has not been renamed or moved.") from exc
+    reader = csv.DictReader(io.StringIO(text))
+    header = reader.fieldnames or []
+    rows = list(reader)
+    missing = [c for c in AT_RISK_COLUMNS[name] if c not in header]
+    if missing or not rows:
+        raise RuntimeError(
+            f"at-risk table {name} from {url} does not have the expected shape "
+            f"(missing columns: {missing or 'none'}; data rows: {len(rows)}). The table has changed in the source repository.")
+    return rows
 
 
 def _vintage_date(origin):
@@ -1271,30 +1296,37 @@ def refresh_at_risk():
     existing data/at_risk.json stands, so the site keeps the last published figures rather than emptying the
     section.
     """
-    inflation = []
-    for r in _at_risk_rows("nz_inflation_at_risk_web.csv"):
-        inflation.append({
-            "horizon": int(r["horizon_q"]),
-            "quarter": r["target_quarter"],
-            "below": round(float(r["p_below_1pct"]) * 100, 1),
-            "above": round(float(r["p_above_3pct"]) * 100, 1),
-        })
-    inflation.sort(key=lambda x: x["horizon"])
-    origin_q = next((r["origin"] for r in _at_risk_rows("nz_inflation_at_risk_web.csv")), "")
+    infl_rows = _at_risk_rows("nz_inflation_at_risk_web.csv")
+    fiscal_rows = _at_risk_rows("nz_fiscal_deficit_debt_risk.csv")
+    try:
+        inflation = []
+        for r in infl_rows:
+            inflation.append({
+                "horizon": int(r["horizon_q"]),
+                "quarter": r["target_quarter"],
+                "below": round(float(r["p_below_1pct"]) * 100, 1),
+                "above": round(float(r["p_above_3pct"]) * 100, 1),
+            })
+        inflation.sort(key=lambda x: x["horizon"])
+        origin_q = next((r["origin"] for r in infl_rows), "")
 
-    groups, origin_y = {}, ""
-    for r in _at_risk_rows("nz_fiscal_deficit_debt_risk.csv"):
-        key = r["model"]
-        origin_y = r.get("origin_year") or origin_y
-        g = groups.setdefault(key, {"model": key, "label": r.get("threshold_label") or r.get("label"),
-                                    "unit": r.get("unit", ""), "items": []})
-        g["items"].append({
-            "year": int(r["forecast_year"]),
-            "prob": round(float(r["threshold_prob"]) * 100, 1),
-            "median": round(float(r["median_level"]), 1) if r.get("median_level") else None,
-        })
-    for g in groups.values():
-        g["items"].sort(key=lambda x: x["year"])
+        groups, origin_y = {}, ""
+        for r in fiscal_rows:
+            key = r["model"]
+            origin_y = r.get("origin_year") or origin_y
+            g = groups.setdefault(key, {"model": key, "label": r.get("threshold_label") or r.get("label"),
+                                        "unit": r.get("unit", ""), "items": []})
+            g["items"].append({
+                "year": int(r["forecast_year"]),
+                "prob": round(float(r["threshold_prob"]) * 100, 1),
+                "median": round(float(r["median_level"]), 1) if r.get("median_level") else None,
+            })
+        for g in groups.values():
+            g["items"].sort(key=lambda x: x["year"])
+    except (KeyError, ValueError, TypeError) as exc:
+        raise RuntimeError(
+            f"at-risk table values do not parse ({exc.__class__.__name__}: {exc}); "
+            "the table in mjryan242/NZvitals has changed shape.") from exc
 
     if not inflation or not groups:
         raise RuntimeError("at-risk tables were empty")
@@ -1552,10 +1584,43 @@ def check_releases_landed(out, today):
 
 
 
+def _without_stamp(indicators):
+    """The indicator list minus last_fetch_ok, for the "did anything change" test.
+
+    The stamp changes on every successful run. Counting it as a change would move "updated" and the sitemap every
+    night, which is the churn the comparison below exists to prevent.
+    """
+    return [{k: v for k, v in i.items() if k != "last_fetch_ok"} for i in indicators]
+
+
+def write_series(indicators):
+    """Write data/series/<id>.json and <id>.csv for every indicator, at paths that do not change.
+
+    The workflow commits an explicit list of paths and does not yet include data/series, so these files reach the
+    repository only once that list is extended.
+    """
+    SERIES_DIR.mkdir(parents=True, exist_ok=True)
+    fields = ("id", "name", "unit", "frequency", "source", "url")
+    for ind in indicators:
+        ind_id = ind["id"]
+        if not re.fullmatch(r"[a-z0-9_]+", ind_id):   # ids become filenames; refuse anything that is not a plain name
+            raise ValueError(f"indicator id {ind_id!r} is not usable as a filename")
+        body = {k: ind.get(k) for k in fields}
+        body["series"] = ind.get("series") or []
+        (SERIES_DIR / f"{ind_id}.json").write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")   # LF endings, to match the rest of the repository
+        w.writerow(["date", "label", "value"])
+        for p in body["series"]:
+            w.writerow([p["date"], p.get("label", ""), "" if p.get("value") is None else p["value"]])
+        (SERIES_DIR / f"{ind_id}.csv").write_text(buf.getvalue(), encoding="utf-8")
+
+
 def main():
     old = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else {"indicators": []}
     old_by_id = {i["id"]: i for i in old["indicators"]}
     out, errors = [], []
+    run_day = date.today().isoformat()
 
     for meta in INDICATORS:
         entry = {k: meta[k] for k in ("id", "name", "unit", "frequency", "source", "url")}
@@ -1570,6 +1635,7 @@ def main():
                 entry["source"], entry["url"] = SOURCE_NOTES[meta["id"]]
             entry.update(EXTRAS.get(meta["id"], {}))   # a comparison line, a marked quarter
             entry["slug"] = prerender.slug_for(meta["id"])   # the pre-rendered page this indicator lives on
+            entry["last_fetch_ok"] = run_day   # this run's fetch and validation both passed
         except Exception as exc:  # keep last good data for this indicator
             if not isinstance(exc, NotImplementedError):
                 errors.append(f"{meta['id']}: {exc}")
@@ -1579,6 +1645,9 @@ def main():
             entry["series"] = prev["series"]
             if prev.get("placeholder"):
                 entry["placeholder"] = True
+            # The stamp stays at the last success, so the page can say how old the figures are.
+            if "last_fetch_ok" in prev:
+                entry["last_fetch_ok"] = prev["last_fetch_ok"]
         # Where the underlying index was downloaded, say how fast it is moving now as well as over the year.
         if meta["id"] in PACE_FROM and entry.get("series"):
             got = pace(PACE_FROM[meta["id"]])
@@ -1612,7 +1681,7 @@ def main():
     # Only treat it as an update if the numbers actually changed. This stops
     # a pointless commit and redeploy every day when nothing new was published.
     today = date.today().isoformat()
-    changed = (out != old.get("indicators") or regions != old.get("regions")
+    changed = (_without_stamp(out) != _without_stamp(old.get("indicators") or []) or regions != old.get("regions")
                or population != old.get("population"))
     result = {"updated": today if changed else old.get("updated", today),
               "placeholder": any(e.get("placeholder") for e in out),
@@ -1625,8 +1694,9 @@ def main():
     try:
         refresh_at_risk()
     except Exception as exc:
-        print(f"WARNING: at-risk figures not refreshed ({exc.__class__.__name__}: {exc}); keeping the published ones.",
-              file=sys.stderr)
+        # Recorded as an error, not only printed: the published figures stand, but the run must end red so a
+        # frozen at-risk section is seen in GitHub Actions. Nothing else is skipped on account of it.
+        errors.append(f"at-risk figures not refreshed, published figures kept: {exc}")
 
     try:
         record_feed(old_by_id, out, result["updated"][:10])
@@ -1639,6 +1709,11 @@ def main():
         print(f"WARNING: could not record revisions ({exc.__class__.__name__}: {exc}).", file=sys.stderr)
 
     DATA_FILE.write_text(json.dumps(result, indent=2) + "\n")
+
+    try:
+        write_series(result["indicators"])
+    except Exception as exc:
+        errors.append(f"series files not written: {exc}")
 
     # The yearly child poverty release. Checked every run because it costs one small download, and missing it
     # would leave the figures a year out of date.

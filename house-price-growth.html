@@ -25,7 +25,7 @@
   "@context": "https://schema.org",
   "@type": "Dataset",
   "name": "House price growth (annual), New Zealand",
-  "description": "The annual change in house prices, using the Bank for International Settlements residential property price index.",
+  "description": "The annual change in nominal house prices, which are not adjusted for inflation, using the Bank for International Settlements residential property price index.",
   "url": "https://nzvitals.org/house-price-growth",
   "inLanguage": "en-NZ",
   "isAccessibleForFree": true,
@@ -46,7 +46,19 @@
     "unitText": "%",
     "value": -0.7
   },
-  "dateModified": "2026-06-30",
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://nzvitals.org/data/series/houses.json"
+    },
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://nzvitals.org/data/series/houses.csv"
+    }
+  ],
+  "dateModified": "2026-12-18",
   "isBasedOn": {
     "@type": "Dataset",
     "name": "BIS via FRED",
@@ -63,7 +75,7 @@
       <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="/#key-indicators">Key indicators</a>
-        <a href="/#questions">Questions</a>
+        <a href="/#questions">Four questions</a>
         <a href="/#regions">Regions</a>
         <a href="/#trends">Trends</a>
         <a href="/about">About</a>
@@ -79,7 +91,7 @@
       <h1>House price growth (annual)</h1>
       <p class="lede">House price growth (annual) was -0.7% in 2026 Q2. That is down from -0.6% in 2026 Q1.</p>
       <h2>What it measures</h2>
-      <p>The annual change in house prices, using the Bank for International Settlements residential property price index.</p>
+      <p>The annual change in nominal house prices, which are not adjusted for inflation, using the Bank for International Settlements residential property price index.</p>
       <h2>Why it matters</h2>
       <p>Housing is the largest asset for most New Zealand households, so price changes affect wealth, spending and borrowing. The series is quarterly and published with a lag.</p>
       <table class="dtable"><caption>Recent readings</caption><thead><tr><th scope="col">Period</th><th scope="col">House price growth (annual)</th></tr></thead><tbody><tr><td>2026 Q2</td><td>-0.7%</td></tr><tr><td>2026 Q1</td><td>-0.6%</td></tr><tr><td>2025 Q4</td><td>-1.2%</td></tr><tr><td>2025 Q3</td><td>-0.5%</td></tr><tr><td>2025 Q2</td><td>-1.1%</td></tr><tr><td>2025 Q1</td><td>-1.9%</td></tr><tr><td>2024 Q4</td><td>-1.6%</td></tr><tr><td>2024 Q3</td><td>-1.0%</td></tr><tr><td>2024 Q2</td><td>1.2%</td></tr><tr><td>2024 Q1</td><td>2.1%</td></tr><tr><td>2023 Q4</td><td>-0.6%</td></tr><tr><td>2023 Q3</td><td>-4.1%</td></tr></tbody></table>

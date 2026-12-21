@@ -25,7 +25,7 @@
   "@context": "https://schema.org",
   "@type": "Dataset",
   "name": "Net exports and statistical discrepancy (share of GDP), New Zealand",
-  "description": "Exports of goods and services minus imports, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means imports exceeded exports in that quarter.",
+  "description": "Exports of goods and services minus imports, plus the statistical discrepancy, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means that net figure is below zero in that quarter.",
   "url": "https://nzvitals.org/net-exports-share-of-gdp",
   "inLanguage": "en-NZ",
   "isAccessibleForFree": true,
@@ -44,9 +44,27 @@
     "@type": "PropertyValue",
     "name": "Net exports and statistical discrepancy (share of GDP)",
     "unitText": "%",
-    "value": -1.81
+    "value": -1.81,
+    "additionalProperty": {
+      "@type": "PropertyValue",
+      "name": "Seasonal adjustment",
+      "value": "Seasonally adjusted"
+    }
   },
-  "dateModified": "2026-09-30",
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://nzvitals.org/data/series/spend_nx.json"
+    },
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://nzvitals.org/data/series/spend_nx.csv"
+    }
+  ],
+  "measurementTechnique": "National accounts",
+  "dateModified": "2026-12-18",
   "isBasedOn": {
     "@type": "Dataset",
     "name": "Stats NZ National Accounts (expenditure on GDP)",
@@ -63,7 +81,7 @@
       <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="/#key-indicators">Key indicators</a>
-        <a href="/#questions">Questions</a>
+        <a href="/#questions">Four questions</a>
         <a href="/#regions">Regions</a>
         <a href="/#trends">Trends</a>
         <a href="/about">About</a>
@@ -79,7 +97,7 @@
       <h1>Net exports and statistical discrepancy (share of GDP)</h1>
       <p class="lede">Net exports and statistical discrepancy (share of GDP) was -1.8% in 2026 Q3. That is down from -1.1% in 2026 Q2.</p>
       <h2>What it measures</h2>
-      <p>Exports of goods and services minus imports, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means imports exceeded exports in that quarter.</p>
+      <p>Exports of goods and services minus imports, plus the statistical discrepancy, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means that net figure is below zero in that quarter.</p>
       <h2>Why it matters</h2>
       <p>Net exports show whether the rest of the world is adding to or taking away from New Zealand&#x27;s growth. A persistent deficit has to be financed by borrowing from overseas.</p>
       <table class="dtable"><caption>Recent readings</caption><thead><tr><th scope="col">Period</th><th scope="col">Net exports and statistical discrepancy (share of GDP)</th></tr></thead><tbody><tr><td>2026 Q3</td><td>-1.8%</td></tr><tr><td>2026 Q2</td><td>-1.1%</td></tr><tr><td>2026 Q1</td><td>-0.8%</td></tr><tr><td>2025 Q4</td><td>-0.5%</td></tr><tr><td>2025 Q3</td><td>-0.4%</td></tr><tr><td>2025 Q2</td><td>-0.4%</td></tr><tr><td>2025 Q1</td><td>0.1%</td></tr><tr><td>2024 Q4</td><td>-0.7%</td></tr><tr><td>2024 Q3</td><td>-1.6%</td></tr><tr><td>2024 Q2</td><td>-2.3%</td></tr><tr><td>2024 Q1</td><td>-2.4%</td></tr><tr><td>2023 Q4</td><td>-2.4%</td></tr></tbody></table>

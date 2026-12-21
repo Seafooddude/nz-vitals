@@ -19,6 +19,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "data.json"
@@ -180,9 +181,71 @@ def page_title(name):
     return base + " | NZ Vitals"
 
 
-def dataset_schema(ind, notes, url):
+# Licence per series. Every Dataset block currently declares CC BY 4.0, but that is not yet the authors' decision
+# for every series. This table is where that decision will be recorded: add an id here with the licence URL the
+# authors choose and that series' markup changes, and nothing else does. Until an entry exists, every series
+# gets the default below, which is the value the site has always published.
+DEFAULT_LICENCE = "https://creativecommons.org/licenses/by/4.0/"
+LICENCE_BY_ID = {}
+
+
+def licence_for(ind_id):
+    return LICENCE_BY_ID.get(ind_id, DEFAULT_LICENCE)
+
+
+# The two files each series is served as, at the stable per-series endpoints. Google Dataset Search needs a
+# distribution with a contentUrl before it will index a Dataset, so both formats are declared here.
+SERIES_FILES = [("json", "application/json"), ("csv", "text/csv")]
+
+
+def distribution(ind_id, site):
+    return [{"@type": "DataDownload", "encodingFormat": mime,
+             "contentUrl": f"{site}data/series/{quote(ind_id, safe='')}.{ext}"}
+            for ext, mime in SERIES_FILES]
+
+
+# Seasonal adjustment is stated in the notes for some series and not others. It is read back out of the notes
+# text rather than kept as a separate flag, so the markup can only say what the authors already wrote down.
+# "Not seasonally adjusted" is tested first because it contains the other phrase.
+def seasonal_adjustment(notes):
+    text = " ".join(notes)
+    if re.search(r"\bnot seasonally adjusted\b", text, re.I):
+        return "Not seasonally adjusted"
+    if re.search(r"\bseasonally adjusted\b", text, re.I):
+        return "Seasonally adjusted"
+    return None
+
+
+# The measurement method, copied only when the source line or the notes name it. A method the data does not
+# name is left out, so nothing in the markup is inferred from a series' subject alone.
+TECHNIQUES = [
+    ("Household Labour Force Survey", "Household Labour Force Survey"),
+    ("Quarterly Employment Survey", "Quarterly Employment Survey"),
+    ("Retail Trade Survey", "Retail Trade Survey"),
+    ("national accounts", "National accounts"),
+    ("Beveridge-Nelson", "Beveridge-Nelson filter"),
+    ("built from household surveys", "Composite index built from household surveys"),
+    ("built from business surveys", "Composite index built from business surveys"),
+]
+
+
+def measurement_technique(ind, notes):
+    text = " ".join([ind.get("source") or ""] + list(notes[:1]))
+    for needle, label in TECHNIQUES:
+        if needle.lower() in text.lower():
+            return label
+    return None
+
+
+def dataset_schema(ind, notes, url, site, updated):
     """schema.org Dataset. Search engines understand this shape for statistical series."""
     last = ind["series"][-1]
+    variable = {"@type": "PropertyValue", "name": ind["name"],
+                "unitText": ind["unit"], "value": last["value"]}
+    adjustment = seasonal_adjustment(notes)
+    if adjustment:
+        variable["additionalProperty"] = {"@type": "PropertyValue", "name": "Seasonal adjustment",
+                                          "value": adjustment}
     block = {
         "@context": "https://schema.org",
         "@type": "Dataset",
@@ -191,14 +254,20 @@ def dataset_schema(ind, notes, url):
         "url": url,
         "inLanguage": "en-NZ",
         "isAccessibleForFree": True,
-        "license": "https://creativecommons.org/licenses/by/4.0/",
-        "creator": {"@type": "Organization", "name": "NZ Vitals", "url": site_url()},
+        "license": licence_for(ind["id"]),
+        "creator": {"@type": "Organization", "name": "NZ Vitals", "url": site},
         "spatialCoverage": {"@type": "Place", "name": "New Zealand"},
         "temporalCoverage": f"{ind['series'][0]['date']}/{last['date']}",
-        "variableMeasured": {"@type": "PropertyValue", "name": ind["name"],
-                             "unitText": ind["unit"], "value": last["value"]},
-        "dateModified": last["date"],
+        "variableMeasured": variable,
+        "distribution": distribution(ind["id"], site),
     }
+    technique = measurement_technique(ind, notes)
+    if technique:
+        block["measurementTechnique"] = technique
+    # dateModified is when the record changed, which is the nightly build's timestamp. The date of the latest
+    # reading is when the series last moved, not when the page did, so it is not used here.
+    if updated:
+        block["dateModified"] = updated
     if ind.get("source"):
         block["isBasedOn"] = {"@type": "Dataset", "name": ind["source"], "url": ind.get("url", "")}
     return json.dumps(block, indent=2)
@@ -248,7 +317,7 @@ PAGE = """<!DOCTYPE html>
       <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="/#key-indicators">Key indicators</a>
-        <a href="/#questions">Questions</a>
+        <a href="/#questions">Four questions</a>
         <a href="/#regions">Regions</a>
         <a href="/#trends">Trends</a>
         <a href="/about">About</a>
@@ -383,8 +452,10 @@ SECTIONS = [
             "keep it between 1 and 3 per cent on average over the medium term. One quarter rarely settles "
             "anything on its own: the headline number moves around with petrol, airfares and food, and the "
             "point of the other measures here is to show what is left once that noise is taken out.",
-            "Core inflation strips out the most volatile items to get at the underlying trend, and it is "
-            "what the Reserve Bank watches most closely when deciding where to set the Official Cash Rate. "
+            "Core inflation is the Reserve Bank's sectoral factor model estimate. It excludes no items; it "
+            "picks out the price movement that is common across the CPI's sectors, so a jump confined to one "
+            "sector carries little weight. It is what the Reserve Bank watches most closely when deciding where "
+            "to set the Official Cash Rate. "
             "The tradables and non-tradables split asks a different question: where the pressure is coming "
             "from. Tradables prices are set largely offshore and arrive through the exchange rate and import "
             "costs, so they are mostly outside domestic control. Non-tradables prices \u2014 rents, rates, "
@@ -432,8 +503,8 @@ SECTIONS = [
         "ids": ["unemployment", "participation", "employment", "underutilisation", "neet",
                 "wages", "wages_private", "migration"],
         "intro": [
-            "The labour market figures all come out of the same quarterly Stats NZ release, and they are "
-            "most useful read as a set. The unemployment rate counts only people who are out of work, "
+            "Most of the labour market figures come from the quarterly Household Labour Force Survey, and they "
+            "are most useful read as a set. The pay and migration series come from other Stats NZ releases. The unemployment rate counts only people who are out of work, "
             "available, and actively looking. That makes it a narrow measure: someone who gives up looking "
             "leaves the count altogether, so unemployment can fall for a bad reason.",
             "That is why participation and underutilisation are here. The participation rate shows how much "
@@ -495,8 +566,8 @@ SECTIONS = [
             "fastest-moving housing indicator and reflects what buyers are willing and able to pay today. "
             "Building consents are a forward signal on supply: a consent is permission to build, not a "
             "finished house, and the gap between the two is typically a year or more and widens when the "
-            "construction sector is under strain. Consents falling now is a statement about the housing "
-            "stock in 2028.",
+            "construction sector is under strain. A consent issued this quarter therefore says more about "
+            "completions a year or more away than about the stock of homes that exists today.",
             "Housing is also the most local market in the economy, and national figures hide most of what "
             "matters in it. Rents, new dwellings per head of population, and how affordability has shifted "
             "since 2012 are all held by region on this site rather than nationally \u2014 the regions "
@@ -529,7 +600,8 @@ SECTIONS = [
             "a great deal.",
             "Export and import volumes strip out prices entirely and count the quantity of goods and "
             "services actually crossing the border. The current account balance is the broadest measure: "
-            "trade plus investment income and transfers, usually expressed against GDP. A persistent "
+            "trade plus investment income and transfers. It is often quoted as a share of GDP, but the figure "
+            "here is in NZ$ billion per quarter. A persistent "
             "deficit means the country is consuming more than it produces and borrowing abroad to cover the "
             "difference, which is sustainable at some sizes and not at others.",
         ],
@@ -704,7 +776,7 @@ REGION_PAGE = """<!DOCTYPE html>
       <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="/#key-indicators">Key indicators</a>
-        <a href="/#questions">Questions</a>
+        <a href="/#questions">Four questions</a>
         <a href="/#regions">Regions</a>
         <a href="/#trends">Trends</a>
         <a href="/about">About</a>
@@ -884,7 +956,7 @@ def build(verbose=True):
             id=E(ind["id"]),
             url=E(url),
             site=E(site),
-            schema=dataset_schema(ind, notes, url),
+            schema=dataset_schema(ind, notes, url, site, data.get("updated")),
             name=E(ind["name"]),
             # The output gap and potential growth are the authors' own estimates, not a republished official
             # series. The badge says so in the HTML itself, not only once app.js has run.

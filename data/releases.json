@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-22",
   "calendars": [
     {
       "name": "Stats NZ release calendar",
@@ -96,6 +96,16 @@
       "confirmed": true
     },
     {
+      "date": "2027-02-22",
+      "name": "Retail trade survey, December 2026 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "retail_sales",
+        "retail_volume"
+      ],
+      "confirmed": true
+    },
+    {
       "date": "2027-03-17",
       "name": "Balance of payments, December 2026 quarter",
       "body": "Stats NZ",
@@ -141,11 +151,78 @@
       "confirmed": true
     },
     {
+      "date": "2027-04-22",
+      "name": "Productivity statistics, 1978-2026",
+      "body": "Stats NZ",
+      "ids": [
+        "productivity"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-04-23",
+      "name": "Consumers price index, March 2027 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "cpi",
+        "core_cpi",
+        "food_cpi",
+        "nontradables",
+        "tradables"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-05-05",
+      "name": "Labour market statistics, March 2027 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "unemployment",
+        "employment",
+        "participation",
+        "underutilisation",
+        "neet",
+        "wages",
+        "wages_private"
+      ],
+      "confirmed": true
+    },
+    {
       "date": "2027-05-05",
       "name": "OCR decision and Monetary Policy Review",
       "body": "Reserve Bank of New Zealand",
       "ids": [
         "ocr"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-05-24",
+      "name": "Retail trade survey, March 2027 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "retail_sales",
+        "retail_volume"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-06-17",
+      "name": "Gross domestic product, March 2027 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "gdp",
+        "gdp_annual",
+        "gdp_per_capita",
+        "spend_c",
+        "spend_g",
+        "spend_i",
+        "spend_nx",
+        "exports_vol",
+        "imports_vol",
+        "gne",
+        "output_gap",
+        "potential_growth"
       ],
       "confirmed": true
     }

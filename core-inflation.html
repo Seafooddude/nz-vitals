@@ -25,7 +25,7 @@
   "@context": "https://schema.org",
   "@type": "Dataset",
   "name": "Core inflation (sectoral factor model), New Zealand",
-  "description": "The Reserve Bank's sectoral factor model estimate of core inflation: the common movement across the CPI basket, with one-off price changes filtered out. Quarterly, annual % change, from the Reserve Bank's table M1.",
+  "description": "The Reserve Bank's sectoral factor model estimate of core inflation: the common movement across the CPI basket, using every price component of the basket rather than dropping any. Quarterly, annual per cent change, from the Reserve Bank's table M1.",
   "url": "https://nzvitals.org/core-inflation",
   "inLanguage": "en-NZ",
   "isAccessibleForFree": true,
@@ -46,7 +46,19 @@
     "unitText": "%",
     "value": 2.8
   },
-  "dateModified": "2026-09-30",
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://nzvitals.org/data/series/core_cpi.json"
+    },
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://nzvitals.org/data/series/core_cpi.csv"
+    }
+  ],
+  "dateModified": "2026-12-18",
   "isBasedOn": {
     "@type": "Dataset",
     "name": "Reserve Bank of New Zealand",
@@ -63,7 +75,7 @@
       <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="/#key-indicators">Key indicators</a>
-        <a href="/#questions">Questions</a>
+        <a href="/#questions">Four questions</a>
         <a href="/#regions">Regions</a>
         <a href="/#trends">Trends</a>
         <a href="/about">About</a>
@@ -79,7 +91,7 @@
       <h1>Core inflation (sectoral factor model)</h1>
       <p class="lede">Core inflation (sectoral factor model) was 2.8% in 2026 Q3. That is unchanged from 2.8% in 2026 Q2.</p>
       <h2>What it measures</h2>
-      <p>The Reserve Bank&#x27;s sectoral factor model estimate of core inflation: the common movement across the CPI basket, with one-off price changes filtered out. Quarterly, annual % change, from the Reserve Bank&#x27;s table M1.</p>
+      <p>The Reserve Bank&#x27;s sectoral factor model estimate of core inflation: the common movement across the CPI basket, using every price component of the basket rather than dropping any. Quarterly, annual per cent change, from the Reserve Bank&#x27;s table M1.</p>
       <h2>Why it matters</h2>
       <p>Headline CPI bounces around on petrol and food. Core inflation is what the Monetary Policy Committee watches when deciding the OCR, because it is a better guide to where inflation is heading.</p>
       <table class="dtable"><caption>Recent readings</caption><thead><tr><th scope="col">Period</th><th scope="col">Core inflation (sectoral factor model)</th></tr></thead><tbody><tr><td>2026 Q3</td><td>2.8%</td></tr><tr><td>2026 Q2</td><td>2.8%</td></tr><tr><td>2026 Q1</td><td>2.7%</td></tr><tr><td>2025 Q4</td><td>2.7%</td></tr><tr><td>2025 Q3</td><td>2.7%</td></tr><tr><td>2025 Q2</td><td>2.7%</td></tr><tr><td>2025 Q1</td><td>2.8%</td></tr><tr><td>2024 Q4</td><td>3.0%</td></tr><tr><td>2024 Q3</td><td>3.2%</td></tr><tr><td>2024 Q2</td><td>3.5%</td></tr><tr><td>2024 Q1</td><td>4.2%</td></tr><tr><td>2023 Q4</td><td>4.7%</td></tr></tbody></table>

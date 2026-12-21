@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>New Zealand Economy Dashboard | NZ Vitals</title>
-  <meta name="description" content="Dashboard of New Zealand's economy: inflation, unemployment, the Official Cash Rate and the NZ dollar, updated automatically from Stats NZ and the RBNZ.">
+  <meta name="description" content="Inflation, jobs, interest rates and the NZ dollar. Data: Stats NZ, the RBNZ, OECD, BIS, MBIE. Some regional, crime and education figures are updated by hand.">
   <meta name="theme-color" content="#005a9c">
   <link rel="canonical" href="https://nzvitals.org/">
   <meta property="og:type" content="website">
@@ -38,9 +38,16 @@
       <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="#key-indicators">Key indicators</a>
-        <a href="#questions">Questions</a>
+        <a href="#questions">Four questions</a>
         <a href="#regions">Regions</a>
         <a href="#trends">Trends</a>
+        <a href="/new-zealand-inflation">Inflation</a>
+        <a href="/new-zealand-economic-growth">Economic growth</a>
+        <a href="/new-zealand-jobs-and-wages">Jobs and wages</a>
+        <a href="/new-zealand-interest-rates">Interest rates</a>
+        <a href="/new-zealand-housing">Housing</a>
+        <a href="/the-new-zealand-dollar-and-trade">The dollar and trade</a>
+        <a href="/new-zealand-spending-and-confidence">Spending and confidence</a>
         <a href="/about">About</a>
       </nav>
     </div>
@@ -50,7 +57,7 @@
   <div class="masthead">
     <div class="wrap">
       <h1 class="mast-title">NZ Vitals</h1>
-      <p class="mast-line">The New Zealand economy in official figures, updated as each release is published.</p>
+      <p class="mast-line">The New Zealand economy in official figures, plus the authors&#8217; own estimates, updated as each release is published.</p>
       <p class="mast-by">Michael Cameron, Michael Ryan and Tyler Dunseath, University of Waikato</p>
       <p class="mast-when">Newest figure <span id="asof">–</span>, refreshed <span id="updated-top">–</span></p>
     </div>
@@ -86,11 +93,11 @@
       <h2 class="section-title">Risks to the policy targets</h2>
       <p class="band-lede">How likely is inflation to sit outside the Reserve Bank&#8217;s target band, and how likely are the government&#8217;s fiscal goals to be met? These are the authors&#8217; own estimates.</p>
 
-      <p>Inflation-at-Risk asks how likely annual CPI inflation is to fall outside the Reserve Bank&#8217;s 1&#8211;3% target band: either running too hot (above 3%) or too cold (below 1%). Fiscal-at-Risk does the same for the government&#8217;s books, estimating the chance that the operating balance (OBEGAL) returns to surplus, one to four years ahead.</p>
+      <p>Inflation-at-Risk asks how likely annual CPI inflation is to fall outside the Reserve Bank&#8217;s 1&#8211;3% target band: either running too hot (above 3%) or too cold (below 1%). Fiscal-at-Risk does the same for the government&#8217;s books, estimating the chance that the operating balance before gains and losses (OBEGAL, the government&#8217;s headline balance) returns to surplus, one to four years ahead.</p>
       <div id="atrisk-grid" class="grid"></div>
       <details class="datasec"><summary>The figures behind these charts</summary><div id="inflation-risk-table"></div><div id="fiscal-risk-table"></div></details>
 
-      <p><strong>How they are estimated.</strong> Both follow the &#8220;growth-at-risk&#8221; approach introduced by Adrian, Boyarchenko and Giannone (2019). The idea is that the key determinants of an outcome can have a different relationship with that outcome at different points in its distribution. Certain variables often matter more when outcomes turn out badly (or better) than on average. The models capture this using quantile regression, then summarise the result as a single probability curve (a flexible &#8220;skew-t&#8221; shape). To get enough history, the relationships are estimated across a panel of comparable advanced economies rather than New Zealand alone, and then applied to New Zealand&#8217;s latest data to assess current risks. Because the regressions are pooled across countries, they say less about the role government or Reserve Bank policy plays in achieving these outcomes, and more about what prevailing macroeconomic and financial conditions imply for the outcomes of interest.</p>
+      <p><strong>How they are estimated.</strong> Both follow the &#8220;growth-at-risk&#8221; approach introduced by Adrian, Boyarchenko and Giannone (2019). The idea is that the key determinants of an outcome can have a different relationship with that outcome at different points in its distribution. Certain variables often matter more when outcomes turn out badly (or better) than on average. The models capture this using quantile regression (which estimates the relationship separately at the low, middle and high ends of an outcome, not just on average), then summarise the result as a single probability curve (a flexible &#8220;skew-t&#8221; shape, meaning one that can be lopsided, so it can give more weight to one side). To get enough history, the relationships are estimated across a panel of comparable advanced economies rather than New Zealand alone, and then applied to New Zealand&#8217;s latest data to assess current risks. Because the regressions are pooled across countries, they say less about the role government or Reserve Bank policy plays in achieving these outcomes, and more about what prevailing macroeconomic and financial conditions imply for the outcomes of interest.</p>
       <p class="band-by">Adrian, T., Boyarchenko, N. &amp; Giannone, D. (2019), &#8220;Vulnerable Growth,&#8221; <em>American Economic Review</em>. Estimated by Michael Ryan, University of Waikato; <a href="https://github.com/mjryan242/NZvitals">the code is on GitHub</a>. The nightly job reads the probabilities from that repository, so these figures follow whenever the models are re-estimated.</p>
     </section>
     </div>
@@ -144,7 +151,7 @@
       <div class="footgrid">
         <div class="footbrand">
           <p class="foot-name">NZ Vitals</p>
-          <p>The New Zealand economy in official figures, updated as each release is published.</p>
+          <p>The New Zealand economy in official figures, plus the authors&#8217; own estimates, updated as each release is published.</p>
           <p>Michael Cameron, Michael Ryan and Tyler Dunseath<br>University of Waikato</p>
         </div>
         <nav class="footcol" aria-label="Explore">

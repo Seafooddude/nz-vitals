@@ -24,6 +24,18 @@ scripts/discover_statsnz.py  lists Stats NZ dataflows so you can fill in statsnz
 .github/workflows/update.yml  daily cron that runs the script and commits
 ```
 
+## How the site is built (for maintainers)
+
+Source code: https://github.com/Seafooddude/nz-vitals
+
+- **Nightly data job.** `.github/workflows/update.yml` runs every day at 19:00 UTC (cron `0 19 * * *`). It can also be started from the Actions tab. The job installs `requirements.txt`, runs `scripts/update_data.py`, then commits and pushes any changes as `data-bot`.
+- **A failed run still commits.** The commit step has `if: always()`, so it runs even when the fetch step fails, and it commits whatever `update_data.py` wrote before it stopped. Check the Actions log after any red run.
+- **Pre-rendered pages.** `scripts/prerender.py` is not a separate step in `update.yml`. `update_data.py` calls `prerender.build()` near the end of each run, so the nightly job already rebuilds the per-indicator, section and region HTML pages. After you change page text or an indicator name by hand, run `python3 scripts/prerender.py` and commit the result. Do not wait for the next nightly run.
+- **Deterministic output.** `prerender.py` builds from `data/data.json` and `data/notes.json`. It takes its date from the data's own `updated` field and uses today's date only if that field is missing. A rebuild from an unchanged tree should therefore produce no diff.
+- **What the workflow commits.** It runs `git add -A` on these paths: `data/data.json`, `data/revisions.json`, `data/feed_items.json`, `data/child_poverty.json`, `data/at_risk.json`, `data/raw/child_poverty_national.csv`, `data/raw/child_poverty_regional.csv`, `data/raw/statsnz_series.csv`, `sitemap.xml`, `feed.xml`, and every `*.html` file. `-A` lets it remove pages for retired indicators. `data/notes.json` and `data/releases.json` are not on the list, so hand edits to them need a manual commit.
+- **API keys.** Two keys are GitHub repository secrets, passed to the job as environment variables: `STATSNZ_API_KEY` (Stats NZ Aotearoa Data Explorer, earnings by region) and `FRED_API_KEY` (FRED backup series). If a key is missing or its request fails, the job falls back to the copies in `data/raw/`. Never commit either key.
+- **Line endings.** Almost all text files in the repo are stored with LF. Seven CSVs in `data/raw/` are stored with CRLF. There is no `.gitattributes` file, so a Windows checkout shows CRLF when Git's `core.autocrlf` setting is on.
+
 ## Preview locally
 
 `fetch()` needs a server, so run `python3 -m http.server` in this folder and open http://localhost:8000.

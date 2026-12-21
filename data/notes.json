@@ -36,11 +36,11 @@
     "Retail sales are a timely read on household spending, which is the largest part of GDP. Compare it with the volume measure to see how much of the growth is only higher prices."
   ],
   "retail_volume": [
-    "Annual growth in the quantity of goods sold in shops, adjusted for price changes and seasonally adjusted, from Stats NZ's Retail Trade Survey. The series starts in 2003.",
+    "Annual growth in the quantity of goods sold in shops, adjusted for price changes and seasonally adjusted, from Stats NZ's Retail Trade Survey. The series starts in 1996.",
     "Volumes show whether households are really buying more, which is what matters for retailers' employment and for the economy's growth."
   ],
   "spend_c": [
-    "Nominal private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ. The four spending shares on this page (household spending, investment, government consumption, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
+    "Nominal private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ. The four spending shares on this page (household spending, investment, government consumption, net exports) add to 100 per cent, give or take rounding, because the statistical discrepancy is included in net exports.",
     "Household spending is more than half of the economy, so a change in how much people spend matters more than almost anything else. A falling share can mean households are saving or that other parts of the economy are growing faster."
   ],
   "spend_i": [
@@ -52,7 +52,7 @@
     "Changes in this share give a partial signal of the government's direct contribution to demand."
   ],
   "spend_nx": [
-    "Exports of goods and services minus imports, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means imports exceeded exports in that quarter.",
+    "Exports of goods and services minus imports, plus the statistical discrepancy, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP. Negative means that net figure is below zero in that quarter.",
     "Net exports show whether the rest of the world is adding to or taking away from New Zealand's growth. A persistent deficit has to be financed by borrowing from overseas."
   ],
   "consents_q": [
@@ -81,14 +81,14 @@
   ],
   "cpi": [
     "The annual change in the Consumers Price Index, the main measure of inflation in New Zealand. Compiled by Stats NZ and taken here from the OECD, which republishes it.",
-    "The Reserve Bank aims to keep annual inflation between 1% and 3%, focusing on 2% over the medium term. Inflation above the band tends to keep interest rates higher for longer and erodes what wages and savings can buy."
+    "The Reserve Bank aims to keep annual inflation between 1 and 3 per cent, focusing on 2 per cent over the medium term. Inflation above the band tends to keep interest rates higher for longer and erodes what wages and savings can buy."
   ],
   "nontradables": [
     "Annual inflation in goods and services that are not traded internationally, such as rents, rates, insurance and local services. From Stats NZ's Consumers Price Index.",
     "It reflects domestic demand and domestic demand is a key channel through which the Reserve Bank can use monetary policy to achieve its inflation goals."
   ],
   "houses": [
-    "The annual change in house prices, using the Bank for International Settlements residential property price index.",
+    "The annual change in nominal house prices, which are not adjusted for inflation, using the Bank for International Settlements residential property price index.",
     "Housing is the largest asset for most New Zealand households, so price changes affect wealth, spending and borrowing. The series is quarterly and published with a lag."
   ],
   "consumer_conf": [
@@ -116,7 +116,7 @@
     "It gives a fuller picture than any single exchange rate, because it reflects the partners New Zealand actually trades with. The exchange rate sets what imports cost here and what exporters receive, so it feeds into both inflation and export incomes."
   ],
   "core_cpi": [
-    "The Reserve Bank's sectoral factor model estimate of core inflation: the common movement across the CPI basket, with one-off price changes filtered out. Quarterly, annual % change, from the Reserve Bank's table M1.",
+    "The Reserve Bank's sectoral factor model estimate of core inflation: the common movement across the CPI basket, using every price component of the basket rather than dropping any. Quarterly, annual per cent change, from the Reserve Bank's table M1.",
     "Headline CPI bounces around on petrol and food. Core inflation is what the Monetary Policy Committee watches when deciding the OCR, because it is a better guide to where inflation is heading."
   ],
   "food_cpi": [
@@ -124,7 +124,7 @@
     "Food is roughly a fifth of household spending and moves faster than the rest of the basket, so it drives how inflation feels even when the headline rate is steady. It weighs most on lower-income households."
   ],
   "gdp_per_capita": [
-    "Real GDP divided by the resident population, as an annual % change. Production GDP from Stats NZ over the end-of-quarter population from the Reserve Bank's table M12.",
+    "Real GDP divided by the resident population, as an annual per cent change. Production GDP from Stats NZ over the end-of-quarter population from the Reserve Bank's table M12.",
     "A growing population can lift total output even while each person produces less. New Zealand has had exactly that at times: the headline economy has grown in some quarters while output per person fell. Stats NZ's own per-capita series uses an average rather than end-of-quarter population, so its growth rates differ slightly."
   ],
   "wages_private": [
@@ -148,7 +148,7 @@
     "For an economy that sells food and logs and buys fuel, machinery and cars, this moves national income directly: when it rises the country can afford more without producing more, and when it falls the opposite. It is the clearest single measure of whether the world is paying New Zealand well."
   ],
   "productivity": [
-    "The annual percentage change in labour productivity — output per hour worked — in Stats NZ's measured sector, for years ended March. The measured sector covers the parts of the economy where output can be measured independently of the inputs used to produce it, so it leaves out much of government, and it is about 80% of GDP. The latest year is provisional.",
+    "The annual percentage change in labour productivity — output per hour worked — in Stats NZ's measured sector, for years ended March. The measured sector covers the parts of the economy where output can be measured independently of the inputs used to produce it, so it leaves out much of government, and it is about 80 per cent of GDP. The latest year is provisional.",
     "Productivity growth is what allows wages to rise without inflation, and over decades it is the only thing that raises living standards. New Zealand's weak productivity growth is the central puzzle of its economic policy debate: the country works long hours for middling output."
   ],
   "mortgage": [
