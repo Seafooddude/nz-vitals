@@ -40,7 +40,7 @@
     "Volumes show whether households are really buying more, which is what matters for retailers' employment and for the economy's growth."
   ],
   "spend_c": [
-    "Nominal private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ. The four spending shares on this page (household spending, investment, government spending, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
+    "Nominal private consumption, what households and non-profits spend, as a share of nominal GDP, seasonally adjusted. From the expenditure measure of GDP, Stats NZ. The four spending shares on this page (household spending, investment, government consumption, net exports) add to about 100%, with a small gap for the statistical discrepancy.",
     "Household spending is more than half of the economy, so a change in how much people spend matters more than almost anything else. A falling share can mean households are saving or that other parts of the economy are growing faster."
   ],
   "spend_i": [
@@ -48,7 +48,7 @@
     "Investment builds future capacity and is the most volatile part of GDP. It falls sharply in downturns and recovers when interest rates fall and confidence returns."
   ],
   "spend_g": [
-    "The share of the economy accounted for by government spending on final goods and services (excluding transfers and investment), seasonally adjusted. From the expenditure measure of GDP, Stats NZ.",
+    "Government consumption: the share of the economy accounted for by government spending on final goods and services (excluding transfers and investment), seasonally adjusted. This is not total government expenditure — core Crown expenses are roughly a third of GDP. From the expenditure measure of GDP, Stats NZ.",
     "Changes in this share give a partial signal of the government's direct contribution to demand."
   ],
   "spend_nx": [

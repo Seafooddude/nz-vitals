@@ -264,7 +264,7 @@ INDICATORS = [
     _ind("retail_volume", "Retail sales, volume (annual)", "%", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", -30, 40),
     _ind("spend_c", "Household spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 30, 90),
     _ind("spend_i", "Investment (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 50),
-    _ind("spend_g", "Government spending (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 40),
+    _ind("spend_g", "Government consumption (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, 5, 40),
     _ind("spend_nx", "Net exports (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, -20, 20),
     _ind("consents_q", "Building consents for new homes (quarterly)", "units", "Quarterly", "Stats NZ Building Consents", "https://www.stats.govt.nz/topics/building-consents", 500, 40000),
     _ind("migration", "Net migration (annual)", "people", "Quarterly", "Stats NZ International Migration", "https://www.stats.govt.nz/topics/migration", -60000, 150000),

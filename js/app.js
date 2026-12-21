@@ -60,7 +60,7 @@
            tip: "What households spend, as a share of GDP. It is the largest part of the economy." },
     spend_i: { label: "Investment", change: "year", changeNote: "vs a year ago",
            tip: "Spending on housing, buildings, machinery and stock, as a share of GDP." },
-    spend_g: { label: "Government spending", change: "year", changeNote: "vs a year ago",
+    spend_g: { label: "Government consumption", change: "year", changeNote: "vs a year ago",
            tip: "Government's own spending on goods and services (not transfers like benefits), as a share of GDP." },
     spend_nx: { label: "Net exports", change: "year", changeNote: "vs a year ago",
            tip: "Exports minus imports, as a share of GDP. Negative means New Zealand bought more from the world than it sold." },
@@ -841,9 +841,25 @@
   // "Mar 2019", or the point's own label ("2022 Q3").
   function monthYear(p) { return p.label ? (/^Year to /.test(p.label) ? "the y" + p.label.slice(1) : p.label) : (MON[parseInt(p.date.slice(5, 7), 10) - 1] + " " + p.date.slice(0, 4)); }
 
+  // How far back the last reading that beat this one has to be before the badge is worth printing.
+  // A year used to be enough, which on a quarterly series is four observations — so the site printed
+  // "Building consents 9,996 | +490 vs a year ago | Lowest since 2025 Q3" and three others like it, each
+  // badge contradicting the change figure sitting beside it and reading as an algorithm manufacturing
+  // significance. Monthly series are noisier per observation, so they need a longer span to mean anything.
+  var MIN_LOOKBACK_YEARS = { Quarterly: 3, Monthly: 5, Weekly: 5, Daily: 5, Annual: 5 };
+  var DEFAULT_LOOKBACK_YEARS = 3;
+
+  // Two series where no look-back makes the badge honest. potential_growth is a Beveridge-Nelson trend
+  // rather than a capacity estimate, so "Lowest since 2009" on it is the most quotable wrong number on the
+  // site. The output gap's latest quarter is the previous quarter's unemployment-implied figure carried
+  // forward, so a badge about it describes a value that was never estimated from that quarter's data.
+  // Both can be narrowed once the labelling and the carry-forward are fixed at source.
+  var NO_BADGE = { potential_growth: 1, output_gap: 1 };
+
   // Finds the last time the series was above (or below) its latest value and reports the longer look-back.
-  // Returns null when that is less than a year ago, since a short look-back says little.
+  // Returns null when that is too recent to say anything, by the thresholds above.
   function context(ind) {
+    if (NO_BADGE[ind.id]) return null;
     var s = (ind.series || []).filter(function (p) { return !p.synthetic; });
     if (s.length < 8) return null;
     var last = s[s.length - 1], best = null, dayMs = 864e5;
@@ -855,7 +871,8 @@
       var from = hit ? hit.date : s[0].date;
       if (!best || from < best.from) best = { kind: kind, hit: hit, from: from };
     });
-    if (Date.parse(last.date) - Date.parse(best.from) < 365 * dayMs) return null;
+    var minYears = MIN_LOOKBACK_YEARS[ind.frequency] || DEFAULT_LOOKBACK_YEARS;
+    if (Date.parse(last.date) - Date.parse(best.from) < minYears * 365.25 * dayMs) return null;
     var low = best.kind.toLowerCase();
     if (best.hit) {
       return { text: best.kind + " since " + monthYear(best.hit),

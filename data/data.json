@@ -31627,7 +31627,7 @@
     },
     {
       "id": "spend_g",
-      "name": "Government spending (share of GDP)",
+      "name": "Government consumption (share of GDP)",
       "unit": "%",
       "frequency": "Quarterly",
       "source": "Stats NZ National Accounts (expenditure on GDP)",
