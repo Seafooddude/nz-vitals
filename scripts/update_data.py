@@ -12,6 +12,7 @@ Design rules:
 Testing without the network: set NZV_B2_FILE / NZV_B1_FILE to downloaded copies
 of hb2-daily-close.xlsx / hb1-monthly.xlsx (NZV_B2M_FILE for hb2-monthly-close.xlsx).
 """
+import calendar
 import csv
 import io
 import json
@@ -1252,6 +1253,15 @@ def _at_risk_rows(name):
     return list(csv.DictReader(io.StringIO(text)))
 
 
+def _vintage_date(origin):
+    """The last day of the quarter the model was run on: "2026Q3" -> "2026-09-30"."""
+    m = re.fullmatch(r"(\d{4})Q([1-4])", origin or "")
+    if not m:
+        return None
+    year, month = int(m.group(1)), int(m.group(2)) * 3
+    return date(year, month, calendar.monthrange(year, month)[1]).isoformat()
+
+
 def refresh_at_risk():
     """Pull the authors' at-risk probabilities from Michael Ryan's repository.
 
@@ -1289,8 +1299,15 @@ def refresh_at_risk():
     if not inflation or not groups:
         raise RuntimeError("at-risk tables were empty")
 
+    # "updated" is the model vintage, not the day this ran. The authors re-estimate a few times a year, so the
+    # date moves only when the model's data does. Stamping the run date made the file change every night, and a
+    # reader was told the model had been updated when only the stamp had. Without a vintage the run is refused,
+    # and the published file stands.
+    vintage = _vintage_date(origin_q)
+    if vintage is None:
+        raise RuntimeError(f"no model vintage in the at-risk inflation table (origin {origin_q!r})")
     out = {
-        "updated": date.today().isoformat(),
+        "updated": vintage,
         "inflation": {"origin": origin_q, "items": inflation},
         # Michael Ryan's call, 19 December 2026: publish the deficit model only. The debt model is still
         # estimated and still in the CSV this reads, so restoring it is a matter of adding "debt" back here.
@@ -1338,6 +1355,12 @@ def _xml(t):
             .replace('"', "&quot;").replace("'", "&apos;"))
 
 
+def _rate_moved(series, p):
+    """True if point p differs from the point before it in the same series (or is the first point)."""
+    i = next(k for k, q in enumerate(series) if q["date"] == p["date"])
+    return i == 0 or series[i - 1].get("value") != p.get("value")
+
+
 def record_feed(old_by_id, out, today):
     """Append an entry for every indicator that gained a new reading, and rewrite feed.xml.
 
@@ -1346,10 +1369,9 @@ def record_feed(old_by_id, out, today):
     what newsroom tooling still reads. Only genuinely new observations go in; a revision to an old figure is
     recorded elsewhere, and a run that finds nothing new adds nothing.
     """
-    try:
-        log = json.loads(FEED_LOG.read_text()).get("items", []) if FEED_LOG.exists() else []
-    except Exception:
-        log = []
+    # A log that fails to parse is not treated as empty. Starting again from nothing would rewrite feed.xml without
+    # its history, and every subscriber would see the older items vanish. Raising leaves the last good feed in place.
+    log = json.loads(FEED_LOG.read_text()).get("items", []) if FEED_LOG.exists() else []
     known = {(i.get("id"), i.get("date")) for i in log}
 
     for entry in out:
@@ -1359,6 +1381,10 @@ def record_feed(old_by_id, out, today):
         prev = old_by_id.get(entry["id"]) or {}
         had = {p["date"] for p in (prev.get("series") or [])}
         fresh = [p for p in series if p["date"] not in had and (entry["id"], p["date"]) not in known]
+        if entry["id"] == "ocr":
+            # fetch_ocr() ends the series with the latest day as well as the change points, so a day on which the rate
+            # simply held is a new point but not a new reading. Only a move in the rate is news for the feed.
+            fresh = [p for p in fresh if _rate_moved(series, p)]
         if not fresh or not had:        # nothing new, or this is the first run for the indicator
             continue
         p = fresh[-1]                   # one entry per indicator per run: the newest reading

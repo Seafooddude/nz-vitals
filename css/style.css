@@ -116,7 +116,6 @@ code { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .mast-title { font-size: 1.7rem; } .mast-line { font-size: 1.05rem; } }
 
 .status { color: var(--grey); margin: 24px 0; }
-.notice { border: 1px solid var(--blue); color: var(--blue); border-radius: 8px; padding: 10px 14px; margin: 24px 0 0; font-size: 0.9rem; }
 
 .tag { display: inline-block; font-family: var(--sans); font-size: 0.75rem; border: 1px solid var(--line); color: var(--grey); padding: 1px 7px; border-radius: 10px; margin-left: 8px; vertical-align: middle; font-weight: 500; }
 
@@ -243,7 +242,6 @@ code { overflow-wrap: anywhere; }
 .tile.soon { background: #fafafa; }
 .tile.soon .label, .tile.soon .tile-value { color: var(--grey); }
 .soon-text { color: var(--grey); font-size: 0.9rem; margin: 16px 0; }
-.notice.warn { border-color: var(--black); color: var(--black); }
 .chart:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .prose h3 { font-size: 0.95rem; margin: 24px 0 4px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--grey); }
 
@@ -346,7 +344,6 @@ code { overflow-wrap: anywhere; }
      js/menu.js adds the button; the links open as a dropdown. Without JavaScript the nav simply wraps onto a second row. */
   .topbar-inner { justify-content: space-between; gap: 4px 10px; padding-top: 8px; padding-bottom: 8px; }
   .brand { order: 1; gap: 8px; margin-right: auto; }
-  .logo { width: 28px; height: 28px; font-size: 0.8rem; }
   .brand-name { font-size: 1.15rem; line-height: 1.1; }
   .asof { order: 2; width: auto; margin: 0; font-size: 0.8rem; line-height: 1.2; text-align: right; white-space: nowrap; }
   .menu-btn { order: 3; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -8px; padding: 0; background: none; border: 0; border-radius: 6px; color: var(--black); cursor: pointer; }
@@ -548,7 +545,7 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 /* ---- Easier to use: bigger touch targets, find box, back to top ---- */
 @media (pointer: coarse), (max-width: 600px) {
   .seg button, .btn, .jumpseg button { min-height: 44px; min-width: 44px; }
-  .crumb a, .pager a, .site-footer a, .source a, .qlink { display: inline-block; padding: 11px 0; min-height: 44px; }
+  .crumb a, .site-footer a, .source a, .qlink { display: inline-block; padding: 11px 0; min-height: 44px; }
   .nav a { min-height: 44px; }
   /* The region list and the chart links are the things most often tapped on a phone, and both were
      well under the 44px that a finger can reliably hit. */

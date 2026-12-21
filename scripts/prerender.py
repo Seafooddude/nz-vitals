@@ -145,6 +145,41 @@ def describe(ind, notes):
     return text
 
 
+# Search engines show roughly the first 155 to 160 characters of a meta description and cut the rest, so a longer
+# one spends its words on text nobody sees. Whole sentences are kept where they fit: a sentence cut off in the middle
+# reads as broken, and the meaning of a reading sits in its first sentence.
+META_LIMIT = 160
+
+
+def meta_description(text, limit=META_LIMIT):
+    """Whole sentences up to the limit. If even the first sentence is too long, cut on a word boundary and end with
+    an ellipsis. Never cuts mid-word, which the old fixed 300-character slice did on most pages."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    out = ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        cand = f"{out} {sentence}".strip()
+        if len(cand) > limit:
+            break
+        out = cand
+    if out:
+        return out
+    cut = text[: limit - 1]
+    if " " in cut:
+        cut = cut[: cut.rfind(" ")]
+    return cut.rstrip(" ,;:") + "\u2026"
+
+
+def page_title(name):
+    """'<indicator> in New Zealand | NZ Vitals'. The same shape as the topic-page titles, and it puts the place in
+    the title, which is what a reader types ("New Zealand OCR"). A name that already says New Zealand is left alone."""
+    base = re.sub(r"^NZ\b", "New Zealand", name)
+    if "new zealand" not in base.lower():
+        base = f"{base} in New Zealand"
+    return base + " | NZ Vitals"
+
+
 def dataset_schema(ind, notes, url):
     """schema.org Dataset. Search engines understand this shape for statistical series."""
     last = ind["series"][-1]
@@ -340,7 +375,7 @@ SECTIONS = [
         "h1": "Inflation in New Zealand",
         "title": "Inflation in New Zealand | NZ Vitals",
         "blurb": "Consumer price inflation, core inflation, and the tradables and non-tradables split, "
-                 "with the latest figures from Stats NZ.",
+                 "with the headline series taken from the OECD, which republishes Stats NZ's figures.",
         "ids": ["cpi", "core_cpi", "nontradables", "tradables", "food_cpi", "houses"],
         "intro": [
             "Inflation is the rate at which prices in general are rising. The headline measure is the "
@@ -657,6 +692,9 @@ REGION_PAGE = """<!DOCTYPE html>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="NZ Vitals" href="feed.xml">
   <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">
+{schema}
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -747,6 +785,26 @@ REGION_PAGE = """<!DOCTYPE html>
 """
 
 
+def region_schema(name, summary, url, site, updated, source, source_url):
+    """schema.org WebPage about a Place. A region is not a series, so a Dataset would describe the wrong thing; the
+    page is about a place, and its figures come from the Stats NZ regional profile, which is named as the source."""
+    block = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": f"{name} economy",
+        "description": meta_description(summary),
+        "url": url,
+        "inLanguage": "en-NZ",
+        "dateModified": updated[:10],
+        "isPartOf": {"@type": "WebSite", "name": "NZ Vitals", "url": site},
+        "about": {"@type": "Place", "name": name,
+                  "containedInPlace": {"@type": "Country", "name": "New Zealand"}},
+    }
+    if source:
+        block["isBasedOn"] = {"@type": "Dataset", "name": source, "url": source_url}
+    return json.dumps(block, indent=2)
+
+
 def ordinal(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
@@ -794,9 +852,11 @@ def build_regions(site, updated, verbose=True):
         slugs[name] = slug
         (ROOT / (slug + ".html")).write_text(REGION_PAGE.format(
             title=E(f"{name} economy | NZ Vitals"),
-            description=E(summary[:300], quote=True),
+            description=E(meta_description(summary), quote=True),
             region=E(name), url=E(site + slug), site=E(site),
             summary=E(summary), stats=stats,
+            schema=region_schema(name, summary, site + slug, site, updated,
+                                 prof.get("source", ""), prof.get("url", "")),
             src=E(prof.get("source", "")), src_url=E(prof.get("url", "")), updated=E(nice_date(updated))))
 
     if verbose:
@@ -819,8 +879,8 @@ def build(verbose=True):
         summary = describe(ind, notes)
         url = site + slug
         page = PAGE.format(
-            title=E(ind["name"] + " | NZ Vitals"),
-            description=E((summary + " " + (notes[0] if notes else ""))[:300].strip(), quote=True),
+            title=E(page_title(ind["name"])),
+            description=E(meta_description(summary + " " + (notes[0] if notes else "")), quote=True),
             id=E(ind["id"]),
             url=E(url),
             site=E(site),
@@ -843,7 +903,7 @@ def build(verbose=True):
             src_url=E(ind.get("url", "")),
             updated=E(nice_date(data.get("updated", date.today().isoformat()))),
         )
-        (ROOT / (slug + ".html")).write_text(page)
+        (ROOT / (slug + ".html")).write_text(page, encoding="utf-8")
         written.append(slug)
 
     if verbose:

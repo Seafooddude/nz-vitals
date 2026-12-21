@@ -1272,19 +1272,25 @@
       xs.forEach(function (x, j) { var dist = Math.abs(x - mx); if (dist < best) { best = dist; k = j; } });
       show(k);
     }
+    // The readout is this chart's only live region (role="status"), and a screen reader announces every change to
+    // it. Pointer movement fires many times per data point, so the text is written only when it actually changes:
+    // a reader hears each new value once, not a stream of repeats while the pointer moves within one point.
+    // hide() clears the cache so that bringing the readout back is announced again.
+    var lastTip = null;
+    function setTip(html) { if (html === lastTip) return; lastTip = html; tip.innerHTML = html; }
     function show(k) {
       cur = k;
       hl.setAttribute("x1", xs[k]); hl.setAttribute("x2", xs[k]); hl.setAttribute("visibility", "visible");
       hd.setAttribute("cx", xs[k]); hd.setAttribute("cy", ys[k]); hd.setAttribute("visibility", "visible");
-      tip.innerHTML = "<span>" + esc(fmtDate(s[k])) + "</span><strong>" + esc(fmtI(s[k].value, ind)) + "</strong>" +
-        (cmap && cmap[s[k].date] != null ? "<span>" + esc(ind.compare.name) + " " + esc(fmtI(cmap[s[k].date], ind)) + "</span>" : "");
+      setTip("<span>" + esc(fmtDate(s[k])) + "</span><strong>" + esc(fmtI(s[k].value, ind)) + "</strong>" +
+        (cmap && cmap[s[k].date] != null ? "<span>" + esc(ind.compare.name) + " " + esc(fmtI(cmap[s[k].date], ind)) + "</span>" : ""));
       var below = ys[k] < 56;
       tip.style.left = Math.min(Math.max(xs[k], 56), W - 56) + "px";
       tip.style.top = (below ? ys[k] + 12 : ys[k] - 12) + "px";
       tip.className = "tip on" + (below ? " below" : "");
     }
     function hide() {
-      hl.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden"); tip.className = "tip";
+      hl.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden"); tip.className = "tip"; lastTip = null;
     }
     // Press and drag across the chart to measure the change between two dates.
     var sel = svg.querySelector(".sel"), dragA = null;
@@ -1297,7 +1303,7 @@
       var lo2 = Math.min(a, b), hi2 = Math.max(a, b);
       sel.setAttribute("x", xs[lo2]); sel.setAttribute("width", xs[hi2] - xs[lo2]); sel.setAttribute("visibility", "visible");
       hl.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden");
-      tip.innerHTML = (cfg.growth ? "" : "<strong>" + esc(spanChange(ind, s[lo2], s[hi2])) + "</strong>") + "<span>" + esc(fmtI(s[lo2].value, ind)) + " → " + esc(fmtI(s[hi2].value, ind)) + "</span><span>" + esc(fmtDate(s[lo2])) + " to " + esc(fmtDate(s[hi2])) + "</span>";
+      setTip((cfg.growth ? "" : "<strong>" + esc(spanChange(ind, s[lo2], s[hi2])) + "</strong>") + "<span>" + esc(fmtI(s[lo2].value, ind)) + " → " + esc(fmtI(s[hi2].value, ind)) + "</span><span>" + esc(fmtDate(s[lo2])) + " to " + esc(fmtDate(s[hi2])) + "</span>");
       tip.style.left = Math.min(Math.max((xs[lo2] + xs[hi2]) / 2, 70), W - 70) + "px";
       tip.style.top = (T + 6) + "px";
       tip.className = "tip on below";
@@ -2248,8 +2254,10 @@
       " the New Zealand figure (" + fmt(nat.median_hourly, "NZ$/h") + ") and " + rk + "." +
       (g5 != null && g5n != null ? " Over the past five years they rose " + g5.toFixed(1) + "%, compared with " + g5n.toFixed(1) + "% for New Zealand overall." : "");
 
+    // The h1 keeps the word "economy" that the pre-rendered page ships with (e.g. "Auckland economy"), so a search
+    // for a region's economy still finds the top heading after this script replaces the static markup.
     var head = '<p class="crumb"><a href="/">← Dashboard</a> · <a href="/#regions">All regions</a></p>' +
-      "<h1>" + esc(name) + ' <span class="tag">' + esc(R.periodLabel) + "</span></h1>";
+      "<h1>" + esc(name) + " economy" + ' <span class="tag">' + esc(R.periodLabel) + "</span></h1>";
 
     var box = function (label, big, small) {
       return '<div class="stat"><span class="label">' + esc(label) + "</span><b>" + big + "</b><small>" + small + "</small></div>";
@@ -2519,7 +2527,10 @@
       }), profile, loadMetrics()])
       .then(function (res) { renderRegion(res[0], res[1], res[2]); setupRange(); })
       .catch(function (err) {
-        $("rpage").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
+        // A pre-rendered region page keeps its static h1 and key figures when the data fails to load; only region.html's
+        // "Loading…" placeholder (which has no h1) is replaced outright.
+        var root = $("rpage"), msg = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
+        if (root.querySelector("h1")) root.insertAdjacentHTML("beforeend", msg); else root.innerHTML = msg;
       });
   }
 
@@ -2565,6 +2576,10 @@
       return '<li class="rel"><span class="rel-date">' + esc(releaseWhen(r)) + (inDays(r) ? ' <small>' + esc(inDays(r)) + "</small>" : "") +
         '</span><span class="rel-name">' + esc(r.name) + ' <small>' + esc(r.body || "") + "</small></span></li>";
     }).join("");
+    // The caveat is about estimated dates, so it is shown only when one of the dates listed is estimated. Shown
+    // unconditionally, it would tell readers to doubt dates that releases.json has already confirmed.
+    var hasExpected = list.some(function (r) { return r.confirmed === false; });
+    if (!hasExpected) return '<ul class="rels">' + rows + "</ul>";
     var links = (releases.calendars || []).map(function (c) { return '<a href="' + esc(c.url) + '">' + esc(c.name) + "</a>"; }).join(" · ");
     return '<ul class="rels">' + rows + "</ul>" +
       '<p class="hint">Dates marked "expected" are estimates from past release patterns, so check the official calendars: ' + links + ".</p>";
