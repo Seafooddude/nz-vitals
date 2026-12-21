@@ -63,6 +63,10 @@ SLUGS = {
     "gini": "income-inequality-gini",
     "spend_c": "household-spending-share-of-gdp",
     "spend_i": "investment-share-of-gdp",
+    # The series was renamed to "Government consumption (share of GDP)" because that is what it is, but the
+    # slug deliberately still says spending: the whole site moved to extensionless URLs on 19 December and
+    # Google is part-way through re-consolidating them, so retiring an indexed URL now would cost more than
+    # the mismatch does. Worth revisiting once Search Console has settled, with a redirect for the old one.
     "spend_g": "government-spending-share-of-gdp",
     "spend_nx": "net-exports-share-of-gdp",
 }
@@ -512,7 +516,7 @@ SECTIONS = [
             "what was spent, volume is what was actually bought. When prices are rising quickly, spending "
             "can climb while the quantity of goods going out the door falls.",
             "The expenditure shares show how the economy divides between household consumption, investment, "
-            "government spending and net exports. They move slowly and are best read over years rather than "
+            "government consumption and net exports. They move slowly and are best read over years rather than "
             "quarters, but they say something the growth rate cannot: whether activity is being driven by "
             "consumption now or by investment that pays off later.",
             "Consumer and business confidence are surveys rather than measurements \u2014 they record what "

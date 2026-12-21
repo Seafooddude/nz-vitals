@@ -79,7 +79,7 @@
     },
     {
       "id": "spend_g",
-      "name": "Government spending (share of GDP)",
+      "name": "Government consumption (share of GDP)",
       "unit": "%",
       "date": "2026-09-30",
       "label": "2026 Q3",
