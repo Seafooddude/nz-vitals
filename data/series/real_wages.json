@@ -3,10 +3,10 @@
   "name": "Real wage growth (annual)",
   "unit": "%",
   "frequency": "Quarterly",
-  "source": "NZ Vitals calculation from the Stats NZ Labour Cost Index and the Consumers Price Index (via the OECD)",
+  "source": "NZ Vitals calculation from the Stats NZ Labour Cost Index and Consumers Price Index",
   "url": "https://www.stats.govt.nz/topics/labour-market",
-  "licence": "CC BY 4.0 (Stats NZ) and OECD terms",
-  "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "1993-12-31",
