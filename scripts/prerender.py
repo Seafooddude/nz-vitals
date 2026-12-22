@@ -103,7 +103,13 @@ DP = {"ocr": 2, "bond10": 2}
 
 
 def fmt(v, unit, ind_id=None):
-    """The same wording the page itself uses, so the pre-rendered text matches what a reader sees."""
+    """The same wording the page itself uses, so the pre-rendered text matches what a reader sees. The sign goes in
+    front of the currency, and is a minus rather than a hyphen, as in js/app.js."""
+    text = _fmt_size(abs(v), unit, ind_id)
+    return "\u2212" + text if v < 0 and re.search("[1-9]", text) else text
+
+
+def _fmt_size(v, unit, ind_id):
     if unit == "%":
         return f"{v:.{DP.get(ind_id, 1)}f}%"
     if unit == "NZ$bn":

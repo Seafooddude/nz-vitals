@@ -266,6 +266,11 @@ class Guard(InProcess):
         expected = self.u.real_wage_series(data["wages"]["series"], data["cpi"]["series"])
         self.assertEqual(data["real_wages"]["series"], expected)
 
+    def test_negative_figures_read_properly(self):
+        fmt = self.u.prerender.fmt
+        self.assertEqual([fmt(-4.5, "NZ$bn"), fmt(-1.55, "%"), fmt(-0.04, "%"), fmt(-12345, "people"), fmt(3.7, "%")],
+                         ["\u2212NZ$4.50bn", "\u22121.6%" if f"{1.55:.1f}" == "1.6" else "\u22121.5%", "0.0%", "\u221212,345", "3.7%"])
+
     def test_terms_follow_the_source_in_use(self):
         terms = self.u.prerender.terms_for
         for source, name in (("Stats NZ Building Consents", "CC BY 4.0"), ("Reserve Bank of New Zealand", "Reserve Bank"),
