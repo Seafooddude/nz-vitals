@@ -6,7 +6,14 @@
     <atom:link href="https://nzvitals.org/feed.xml" rel="self" type="application/rss+xml"/>
     <description>New Zealand economic indicators, updated as each official release is published.</description>
     <language>en-nz</language>
-    <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Output gap (% of potential): -0.99% (2026 Q3)</title>
+      <link>https://nzvitals.org/output-gap</link>
+      <guid isPermaLink="false">output_gap-2026-09-30</guid>
+      <description>Output gap (% of potential) was -0.99% in 2026 Q3. Source: Authors&apos; calculation using GDP and the unemployment rate from Stats NZ.</description>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
     <item>
       <title>Income inequality (Gini coefficient): 0.32 (2024)</title>
       <link>https://nzvitals.org/income-inequality-gini</link>

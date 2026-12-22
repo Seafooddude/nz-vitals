@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "output_gap",
+      "name": "Output gap (% of potential)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": -0.99,
+      "slug": "output-gap",
+      "source": "Authors' calculation using GDP and the unemployment rate from Stats NZ",
+      "published": "2026-12-22"
+    },
+    {
       "id": "gini",
       "name": "Income inequality (Gini coefficient)",
       "unit": "Gini",
