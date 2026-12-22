@@ -797,6 +797,7 @@
         }
       ],
       "slug": "real-gdp-growth",
+      "last_fetch_ok": "2026-12-22",
       "pace": {
         "quarter": 1.3,
         "two": 0.8,
@@ -1583,7 +1584,8 @@
           "value": 1.7
         }
       ],
-      "slug": "annual-gdp-growth"
+      "slug": "annual-gdp-growth",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "gdp_per_capita",
@@ -2289,7 +2291,8 @@
           "value": 0.89
         }
       ],
-      "slug": "real-gdp-per-person"
+      "slug": "real-gdp-per-person",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "wages",
@@ -2961,6 +2964,7 @@
         }
       ],
       "slug": "wage-growth",
+      "last_fetch_ok": "2026-12-22",
       "pace": {
         "quarter": 2.2,
         "two": 2.4,
@@ -3792,7 +3796,8 @@
           "value": 70.4
         }
       ],
-      "slug": "labour-force-participation-rate"
+      "slug": "labour-force-participation-rate",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "employment",
@@ -4598,7 +4603,8 @@
           "value": 0.66
         }
       ],
-      "slug": "employment-growth"
+      "slug": "employment-growth",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "unemployment",
@@ -5424,7 +5430,8 @@
           "value": 5.7
         }
       ],
-      "slug": "unemployment-rate"
+      "slug": "unemployment-rate",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "wages_private",
@@ -6750,7 +6757,8 @@
           }
         ]
       },
-      "slug": "average-hourly-earnings"
+      "slug": "average-hourly-earnings",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "exports_vol",
@@ -7526,7 +7534,8 @@
           "value": 9.49
         }
       ],
-      "slug": "export-volumes"
+      "slug": "export-volumes",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "imports_vol",
@@ -8302,7 +8311,8 @@
           "value": 5.61
         }
       ],
-      "slug": "import-volumes"
+      "slug": "import-volumes",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "gne",
@@ -9078,7 +9088,8 @@
           "value": 1.86
         }
       ],
-      "slug": "real-domestic-demand"
+      "slug": "real-domestic-demand",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "productivity",
@@ -9234,7 +9245,8 @@
           "value": 0.8
         }
       ],
-      "slug": "labour-productivity"
+      "slug": "labour-productivity",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "mortgage",
@@ -11890,7 +11902,8 @@
           }
         ]
       },
-      "slug": "mortgage"
+      "slug": "mortgage",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "terms_of_trade",
@@ -13297,6 +13310,7 @@
         }
       ],
       "slug": "terms-of-trade",
+      "last_fetch_ok": "2026-12-22",
       "pace": {
         "quarter": 0.8,
         "two": -16.3,
@@ -13768,7 +13782,8 @@
           "value": 13.5
         }
       ],
-      "slug": "underutilisation-rate"
+      "slug": "underutilisation-rate",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "neet",
@@ -14234,7 +14249,8 @@
           "value": 13.2
         }
       ],
-      "slug": "neet-rate"
+      "slug": "neet-rate",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "output_gap",
@@ -15274,7 +15290,8 @@
         "date": "2024-06-30",
         "label": "Blend starts"
       },
-      "slug": "output-gap"
+      "slug": "output-gap",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "potential_growth",
@@ -15470,7 +15487,8 @@
           "value": -0.63
         }
       ],
-      "slug": "potential-gdp-growth"
+      "slug": "potential-gdp-growth",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "cpi",
@@ -17481,7 +17499,8 @@
           "value": 3.7
         }
       ],
-      "slug": "cpi-inflation"
+      "slug": "cpi-inflation",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "nontradables",
@@ -18023,6 +18042,7 @@
         }
       ],
       "slug": "non-tradables-inflation",
+      "last_fetch_ok": "2026-12-22",
       "pace": {
         "quarter": 4.2,
         "two": 3.2,
@@ -18570,6 +18590,7 @@
         }
       ],
       "slug": "tradables-inflation",
+      "last_fetch_ok": "2026-12-22",
       "pace": {
         "quarter": 1.0,
         "two": 6.0,
@@ -19251,7 +19272,8 @@
           "value": 2.8
         }
       ],
-      "slug": "core-inflation"
+      "slug": "core-inflation",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "food_cpi",
@@ -20037,7 +20059,8 @@
           "value": 2.1
         }
       ],
-      "slug": "food-price-inflation"
+      "slug": "food-price-inflation",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "houses",
@@ -21313,7 +21336,8 @@
           "value": -0.7
         }
       ],
-      "slug": "house-price-growth"
+      "slug": "house-price-growth",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "consumer_conf",
@@ -23624,7 +23648,8 @@
           "value": 97.9
         }
       ],
-      "slug": "consumer-confidence"
+      "slug": "consumer-confidence",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "business_conf",
@@ -27555,7 +27580,8 @@
           "value": 102.8
         }
       ],
-      "slug": "business-confidence"
+      "slug": "business-confidence",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "current_account",
@@ -28671,7 +28697,8 @@
           "value": -3.77
         }
       ],
-      "slug": "current-account-balance"
+      "slug": "current-account-balance",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "gini",
@@ -28777,7 +28804,8 @@
           "value": 0.319
         }
       ],
-      "slug": "income-inequality-gini"
+      "slug": "income-inequality-gini",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "retail_sales",
@@ -29394,6 +29422,7 @@
         }
       ],
       "slug": "retail-sales-value",
+      "last_fetch_ok": "2026-12-22",
       "pace": {
         "quarter": 10.1,
         "two": 7.1,
@@ -30016,6 +30045,7 @@
         }
       ],
       "slug": "retail-sales-volume",
+      "last_fetch_ok": "2026-12-22",
       "pace": {
         "quarter": 8.9,
         "two": 3.5,
@@ -30822,7 +30852,8 @@
           "value": 57.67
         }
       ],
-      "slug": "household-spending-share-of-gdp"
+      "slug": "household-spending-share-of-gdp",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "spend_i",
@@ -31623,7 +31654,8 @@
           "value": 23.07
         }
       ],
-      "slug": "investment-share-of-gdp"
+      "slug": "investment-share-of-gdp",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "spend_g",
@@ -32424,7 +32456,8 @@
           "value": 21.06
         }
       ],
-      "slug": "government-spending-share-of-gdp"
+      "slug": "government-spending-share-of-gdp",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "spend_nx",
@@ -33225,7 +33258,8 @@
           "value": -1.81
         }
       ],
-      "slug": "net-exports-share-of-gdp"
+      "slug": "net-exports-share-of-gdp",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "consents_q",
@@ -33871,7 +33905,8 @@
           "value": 9996.0
         }
       ],
-      "slug": "building-consents"
+      "slug": "building-consents",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "migration",
@@ -34382,7 +34417,8 @@
           "value": 20766.0
         }
       ],
-      "slug": "net-migration"
+      "slug": "net-migration",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "ocr",
@@ -34713,7 +34749,8 @@
           "value": 3.0
         }
       ],
-      "slug": "official-cash-rate"
+      "slug": "official-cash-rate",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "bond10",
@@ -38134,7 +38171,8 @@
           "value": 4.78
         }
       ],
-      "slug": "10-year-government-bond-yield"
+      "slug": "10-year-government-bond-yield",
+      "last_fetch_ok": "2026-12-22"
     },
     {
       "id": "twi",
@@ -41495,7 +41533,8 @@
           }
         ]
       },
-      "slug": "nz-dollar-twi"
+      "slug": "nz-dollar-twi",
+      "last_fetch_ok": "2026-12-22"
     }
   ],
   "regions": {
