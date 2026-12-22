@@ -381,27 +381,6 @@ code { overflow-wrap: anywhere; }
 }
 @keyframes nav-late { to { max-height: 20em; visibility: visible; } }
 
-/* The home page's plain list, which scripts/prerender.py writes and app.js removes once the tiles are drawn. */
-/* With scripting on it is not drawn: showing it and then taking it away moves the whole page under the reader.
-   If the figures never arrive it appears after a few seconds. */
-@media (scripting: enabled) {
-  #home-static { max-height: 0; overflow: hidden; visibility: hidden; animation: home-late 0s 8s forwards !important; }
-}
-@keyframes home-late { to { max-height: none; visibility: visible; } }
-#home-static .section-title { font-size: 1.15rem; margin: 24px 0 10px; }
-#home-static .alsolist { max-width: none; margin-top: 0; columns: 18em; column-gap: 32px; font-size: 0.9rem; }
-#home-static .alsolist li { margin: 0 0 4px; break-inside: avoid; }
-#home-static .alsolist a { font-weight: 500; }
-
-/* Footer column of region pages: twelve long names, so it takes a row of its own. */
-.footregions { grid-column: 1 / -1; }
-.footregions ul { columns: 4 9rem; column-gap: 24px; overflow-wrap: anywhere; }
-.footregions li { break-inside: avoid; }
-/* On a phone two equal columns cut the longest name mid-word, so let that one take a line to itself. */
-@media (max-width: 520px) {
-  .footregions ul { display: flex; flex-wrap: wrap; column-gap: 24px; overflow-wrap: break-word; }
-  .footregions li { flex: 1 1 9rem; max-width: 100%; }
-}
 /* A shell page's date stamp is empty until a script fills it. */
 .refreshed:has(#updated:empty) { display: none; }
 

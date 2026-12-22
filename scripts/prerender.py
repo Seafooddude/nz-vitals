@@ -15,6 +15,7 @@ Run by scripts/update_data.py at the end of each nightly run. Also runnable on i
     python scripts/prerender.py
 """
 import html
+import hashlib
 import json
 import re
 from datetime import date
@@ -563,7 +564,6 @@ PAGE = """<!DOCTYPE html>
             <li><a href="https://www.waikato.ac.nz/">University of Waikato</a></li>
           </ul>
         </nav>
-        {regionnav}
       </div>
       <p class="footnote">Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. Last refreshed {updated}. This site summarises official data and is not endorsed by any of these organisations. It is general information, not financial advice.</p>
     </div>
@@ -900,7 +900,6 @@ def build_sections(data, site, updated, verbose=True):
             ids=E(",".join(i for i in sec["ids"] if i in by_id), quote=True),
             agencies=E(agencies_for(sec["ids"], by_id)),
             extra=sec.get("extra", ""),
-            regionnav=region_nav(region_names()),
             also=('<h2>Related</h2><ul class="alsolist">' + also + "</ul>") if also else "",
             updated=E(nice_date(updated)))
         (ROOT / (sec["slug"] + ".html")).write_text(page, encoding="utf-8")
@@ -1017,7 +1016,6 @@ REGION_PAGE = """<!DOCTYPE html>
             <li><a href="https://www.waikato.ac.nz/">University of Waikato</a></li>
           </ul>
         </nav>
-        {regionnav}
       </div>
       <p class="footnote">Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. Last refreshed {updated}. This site summarises official data and is not endorsed by any of these organisations. It is general information, not financial advice.</p>
     </div>
@@ -1060,64 +1058,6 @@ def region_slug(name):
     return (s or "region") + "-economy"
 
 
-def region_links(names):
-    return "".join('<li><a href="/%s">%s</a></li>' % (E(region_slug(n)), E(n)) for n in names)
-
-
-def region_nav(names):
-    """The footer's list of region pages, so they are linked from somewhere without JavaScript."""
-    if not names:
-        return ""
-    return ('<nav class="footcol footregions" aria-label="Regions">\n          <h2>Regions</h2>\n          <ul>\n'
-            + "".join(f"            {li}</li>\n" for li in region_links(names).split("</li>") if li)
-            + "          </ul>\n        </nav>")
-
-
-def region_names():
-    """The regions that build_regions() writes a page for, in the profile's order."""
-    prof_file = ROOT / "data" / "regional_profile.json"
-    if not prof_file.exists():
-        return []
-    return list(json.loads(prof_file.read_text()).get("regions", {}))
-
-
-# What the home page lists without JavaScript. Must match KEY_TILES in js/app.js, the tiles it stands in for.
-KEY_INDICATORS = ["gdp", "unemployment", "wages", "cpi", "nontradables", "houses",
-                  "ocr", "migration", "consents_q", "current_account", "consumer_conf", "business_conf"]
-_HOME_RE = re.compile(r"(<!-- prerender:home -->).*?([ \t]*<!-- /prerender:home -->)", re.S)
-
-
-def build_home(page, data):
-    """index.html with the block between the prerender:home markers filled with the latest key figures and links
-    to the regions. Returned unchanged if the markers are not there. Nothing here depends on the clock, so a run on
-    the same data gives the same bytes."""
-    if not _HOME_RE.search(page):
-        return page
-    by_id = {i["id"]: i for i in data.get("indicators", []) if not i.get("placeholder") and i.get("series")}
-    rows = []
-    for ind_id in KEY_INDICATORS:
-        ind = by_id.get(ind_id)
-        if not ind:
-            continue
-        if ind_id == "ocr":
-            start, before = rate_in_force(ind["series"])
-            point, dated = start, f"in effect from {period(start)}" if before else when(ind["series"][-1])
-        else:
-            point = ind["series"][-1]
-            dated = period(point)
-        rows.append('  <li><a href="/%s">%s</a>: %s (%s)</li>'
-                    % (E(slug_for(ind_id)), E(ind["name"]), E(fmt(point["value"], ind["unit"], ind_id)), E(dated)))
-    block = ['<div id="home-static">']
-    if rows:
-        block += ['<h2 class="section-title">Latest figures</h2>', '<ul class="alsolist">'] + rows + ["</ul>"]
-    names = region_names()
-    if names:
-        block += ['<h2 class="section-title">Regional economies</h2>',
-                  '<ul class="alsolist">' + region_links(names) + "</ul>"]
-    block.append("</div>")
-    return _HOME_RE.sub(lambda m: m.group(1) + "\n" + "\n".join(block) + "\n" + m.group(2), page)
-
-
 def build_regions(site, updated, verbose=True):
     """A page per region, so "<region> economy" has something to find. The numbers are the headline ones;
     the full profile, maps and charts are drawn by app.js on top."""
@@ -1157,7 +1097,7 @@ def build_regions(site, updated, verbose=True):
             title=E(f"{name} economy | NZ Vitals"),
             description=E(meta_description(summary), quote=True),
             region=E(name), url=E(site + slug), site=E(site),
-            summary=E(summary), stats=stats, regionnav=region_nav(list(prof["regions"])),
+            summary=E(summary), stats=stats,
             schema=region_schema(name, summary, site + slug, site, updated,
                                  prof.get("source", ""), prof.get("url", "")),
             src=E(prof.get("source", "")), src_url=E(prof.get("url", "")), updated=E(nice_date(updated))))
@@ -1167,12 +1107,35 @@ def build_regions(site, updated, verbose=True):
     return slugs
 
 
+_ASSET_RE = re.compile(r'((?:href|src)="/?)((?:css|js)/[\w-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"')
+
+
+def stamp_assets():
+    """Put a short fingerprint of each script and stylesheet into its address on every page. Browsers keep these
+    files for hours but always ask for the page, so without this a returning reader gets a new page drawn by old
+    code after every release."""
+    prints = {}
+
+    def stamped(m):
+        path = m.group(2)
+        if path not in prints:
+            body = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")   # the same on Windows and Linux
+            prints[path] = hashlib.sha256(body).hexdigest()[:8]
+        return f'{m.group(1)}{path}?v={prints[path]}"'
+
+    for file in ROOT.glob("*.html"):
+        page = file.read_text(encoding="utf-8")
+        new = _ASSET_RE.sub(stamped, page)
+        if new != page:
+            file.write_text(new, encoding="utf-8")
+
+
 def build(verbose=True):
     data = json.loads(DATA_FILE.read_text())
     notes_all = json.loads(NOTES_FILE.read_text()) if NOTES_FILE.exists() else {}
     site = site_url()
     written, slugs = [], {}
-    releases, regionnav = load_releases(), region_nav(region_names())
+    releases = load_releases()
 
     for ind in data.get("indicators", []):
         if ind.get("placeholder") or not ind.get("series"):
@@ -1204,7 +1167,6 @@ def build(verbose=True):
             matters=E(notes[1] if len(notes) > 1 else ""),
             table=table(ind),
             next_release=next_release(ind["id"], releases, data.get("updated", date.today().isoformat())),
-            regionnav=regionnav,
             src=E(ind.get("source", "")),
             terms=terms_link(ind),
             src_url=E(ind.get("url", "")),
@@ -1219,12 +1181,6 @@ def build(verbose=True):
     updated = data.get("updated", date.today().isoformat())
     region_slugs = build_regions(site, updated, verbose)
     section_slugs = build_sections(data, site, updated, verbose)
-
-    home_file = ROOT / "index.html"
-    home = home_file.read_text(encoding="utf-8")
-    filled = build_home(home, data)
-    if filled != home:
-        home_file.write_text(filled, encoding="utf-8")
 
     # Remove pages for indicators, regions or topics that have gone, so nothing stale is left to be indexed.
     by_id = {i["id"] for i in data.get("indicators", [])}
@@ -1246,6 +1202,7 @@ def build(verbose=True):
         if old.name not in keep and old.stem not in RESERVED and stale:
             old.unlink()
 
+    stamp_assets()
     return slugs, region_slugs, section_slugs
 
 

@@ -2990,9 +2990,6 @@
       var shown = 0;
       KEY_TILES.forEach(function (id) { if (by[id]) { $("tiles").appendChild(tile(by[id])); shown++; } });
       if (!shown) throw new Error("no indicators");
-      // The build may write a plain copy of the figures into the page. It goes only now the tiles are in place,
-      // in the same task, so there is never a frame with neither (or both) and the page does not jump.
-      if ($("home-static")) $("home-static").remove();
       // The grid has a fixed column count so every tile is the same width. When the tiles do not divide into it
       // exactly, blanks finish the last row, otherwise the bordered block ends with a notch cut out of it.
       // The widest layout is six across; a blank is enough to close a row at any of the narrower counts too.
@@ -3061,10 +3058,10 @@
     })
     .catch(function (err) {
       $("status").textContent = "Could not load data (" + err.message + ").";
-      // Headings with nothing under them look broken. Figures written into the page by the build are kept.
+      // Headings with nothing under them look broken.
       ["key-indicators", "questions", "potential", "regions", "trends", "releases"].forEach(function (id) {
         var sec = $(id);
-        if (sec && !sec.querySelector("#home-static") && !sec.querySelector(".tile")) sec.hidden = true;
+        if (sec && !sec.querySelector(".tile")) sec.hidden = true;
       });
     });
 })();
