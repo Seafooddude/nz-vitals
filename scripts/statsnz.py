@@ -15,7 +15,7 @@ Fallbacks, in order:
 To look up a series code (read-only, writes nothing):  python scripts/statsnz.py --find --help
 Test or work offline by pointing an environment variable at a downloaded file:
   NZV_STATSNZ_GDP_FILE, NZV_STATSNZ_LABOUR_FILE, NZV_STATSNZ_RETAIL_FILE, NZV_STATSNZ_CPI_FILE,
-  NZV_STATSNZ_BOP_FILE
+  NZV_STATSNZ_BOP_FILE, NZV_STATSNZ_CPI_INDEX_FILE
 """
 import csv
 import html
@@ -65,6 +65,10 @@ DATASETS = {
     "bop": dict(
         pattern=r"/assets/[^\"']*Balance-of-payments[^\"']*/Download-data/[^\"']*balance-of-payments[^\"']*\.zip",
         exclude=("year-ended",), members=None, env="NZV_STATSNZ_BOP_FILE"),
+    # The headline and the food group are in a different file from the tradables split below.
+    "cpi_index": dict(
+        pattern=r"/assets/[^\"']*Consumers-price-index[^\"']*index-numbers\.csv",
+        exclude=(), members=None, env="NZV_STATSNZ_CPI_INDEX_FILE"),
     "cpi": dict(
         pattern=r"/assets/[^\"']*Consumers-price-index[^\"']*tradeables-and-non-tradeables\.csv",
         exclude=(), members=None, env="NZV_STATSNZ_CPI_FILE"),
@@ -85,16 +89,24 @@ REFS = {
     "spend_c": ("gdp", "SNEQ.SG02NSC30P30G"),      # private consumption (households and non-profits)
     "spend_g": ("gdp", "SNEQ.SG02NSC30P30C"),      # general government consumption
     "spend_i": ("gdp", "SNEQ.SG02NSC00P50"),       # gross capital formation (fixed assets plus inventories)
+    "exports_vol": ("gdp", "SNEQ.SG06RSC00P60"),   # exports of goods and services, chain volume, SA, $m
+    "imports_vol": ("gdp", "SNEQ.SG06RSC00P70"),   # imports of goods and services, chain volume, SA, $m
+    "gne": ("gdp", "SNEQ.SG02RSC00B21"),           # gross national expenditure, chain volume, SA, $m
+    "gdp_per_person": ("gdp", "SNEQ.SG09RSC00B01NZ"),  # production GDP per person, chain volume, SA, $
     "unemployment": ("labour", "HLFQ.S1F3S"),      # unemployment rate, SA, %
     "participation": ("labour", "HLFQ.S1E3S"),     # participation rate, SA, %
     "employed": ("labour", "HLFQ.S1A3S"),          # employed people, SA, 000s
-    "underutilisation": ("labour", "HLFQ.S2I3QZ"),  # underutilisation rate, all of NZ, %
-    "neet": ("labour", "HLFQ.S8CJQZ9"),            # NEET rate, ages 15-24, all of NZ, %
+    "underutilisation": ("labour", "HLFQ.SXJ3UZS"),  # underutilisation rate, SA, %
+    "neet": ("labour", "HLFQ.S9J93S"),             # NEET rate, ages 15-24, SA, %
     "lci": ("labour", "LCIQ.SD53Z9"),              # Labour Cost Index, all sectors, salary and wage rates, index
+    "earnings_private": ("labour", "QEMQ.SASH9Z"),  # average hourly earnings, private sector, ordinary time plus overtime, $
+    "earnings_public": ("labour", "QEMQ.SASG9Z"),  # the same, public sector
     "retail_value": ("retail", "RTTQ.SF91CS"),     # retail sales value, SA, $m   (ids as in the authors' R script)
     "retail_volume": ("retail", "RTTQ.SF91KS"),    # retail sales volume, SA, $m
     "consents": ("consents", "BLDQ.SFTZ1100A1S"),   # new dwellings consented, NZ, number, seasonally adjusted
     "current_account": ("bop", "BOPQ.S06SC300000000D"),  # current account balance, SA, $m
+    "cpi_all": ("cpi_index", "CPIQ.SE9A"),         # CPI, all groups, index
+    "cpi_food": ("cpi_index", "CPIQ.SE901"),       # CPI, food group, index
     "nontradables": ("cpi", "CPIQ.SE9NS6500"),     # CPI non-tradables, index
     "tradables": ("cpi", "CPIQ.SE9NS6000"),        # CPI tradables, index
 }
@@ -260,9 +272,12 @@ def annual_level(name, nd=1):
 
 
 def change(name, lag, nd=2):
-    """% change over `lag` quarters (1 = quarter on quarter, 4 = on a year earlier)."""
+    """% change over `lag` quarters (1 = quarter on quarter, 4 = on a year earlier).
+
+    The food index is filled with zeros for the quarters before it was compiled regularly; those are not prices."""
     p = points(name)
-    return _pack([(p[i][0], (p[i][1] / p[i - lag][1] - 1) * 100) for i in range(lag, len(p))], nd)
+    return _pack([(p[i][0], (p[i][1] / p[i - lag][1] - 1) * 100) for i in range(lag, len(p))
+                  if p[i][1] and p[i - lag][1]], nd)
 
 
 def share_of_gdp(name, nd=2):

@@ -272,11 +272,8 @@ BIS_TERMS = ("BIS terms of permitted use", "https://data.bis.org/help/legal")
 def terms_for(ind):
     """(name, url) of the terms for one indicator, or None when the source line names nobody we know: no label is
     better than a wrong one."""
-    if ind["id"] in ("output_gap", "potential_growth"):
-        return CC_BY      # the authors' own estimates, made from Stats NZ data
-    if ind["id"] == "real_wages":
-        # Made from Stats NZ wages (CC BY 4.0) and prices read from the OECD, whose terms ask to be passed on.
-        return ("CC BY 4.0 (Stats NZ) and OECD terms", OECD_TERMS[1])
+    if ind["id"] in OWN_ESTIMATES:
+        return CC_BY      # worked out here from Stats NZ data
     source = (ind.get("source") or "").lower()
     # The start of the line first: "Bank for International Settlements (Reserve Bank download unavailable)" is BIS data.
     if re.match(r"(bis|bank for international settlements)\b", source):
@@ -343,9 +340,9 @@ SOURCE_AGENCIES = [
     (("bis", "bank for international settlements"), "Bank for International Settlements", "https://www.bis.org/"),
     (("mbie",), "Ministry of Business, Innovation and Employment", "https://www.mbie.govt.nz/"),
 ]
-# Where the source line names only the body the figures were fetched from: the CPI is a
-# Stats NZ statistic taken from the OECD, and the OCR is the Reserve Bank's even when the BIS copy is used.
-CREATOR_BY_ID = {"cpi": "stats nz", "ocr": "reserve bank"}
+# Where the source line names only the body the figures were fetched from: the OCR is the Reserve Bank's even when the
+# BIS copy is used.
+CREATOR_BY_ID = {"ocr": "reserve bank"}
 # The authors' own estimates, and real wages, which this site calculates from two published series.
 OWN_ESTIMATES = ("output_gap", "potential_growth", "real_wages")
 
@@ -616,7 +613,7 @@ SECTIONS = [
         "h1": "Inflation in New Zealand",
         "title": "Inflation in New Zealand | NZ Vitals",
         "blurb": "Consumer price inflation, core inflation, and the tradables and non-tradables split, "
-                 "with the headline series taken from the OECD, which republishes Stats NZ's figures.",
+                 "from Stats NZ and the Reserve Bank.",
         "ids": ["cpi", "core_cpi", "nontradables", "tradables", "food_cpi", "houses"],
         "intro": [
             "Inflation is the rate at which prices in general are rising. The headline measure is the "

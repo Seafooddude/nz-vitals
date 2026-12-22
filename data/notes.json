@@ -20,7 +20,7 @@
     "It captures spare labour capacity that the unemployment rate misses, such as part-timers who want more hours."
   ],
   "neet": [
-    "The share of 15 to 24 year olds who are not in employment, education or training, quarterly, from Stats NZ's Household Labour Force Survey (not seasonally adjusted, so it differs from Stats NZ's headline rate; compare the same quarter across years).",
+    "The share of 15 to 24 year olds who are not in employment, education or training, quarterly, from Stats NZ's Household Labour Force Survey (seasonally adjusted).",
     "A high rate points to young people missing out on the work and study that build their later earnings. The survey is small for this age group, so quarterly figures move around."
   ],
   "tradables": [
@@ -80,7 +80,7 @@
     "It lags the economy: it tends to rise after growth has already slowed and fall after it has recovered. The Reserve Bank reads it as a gauge of spare capacity in the labour market."
   ],
   "cpi": [
-    "The annual change in the Consumers Price Index, the main measure of inflation in New Zealand. Compiled by Stats NZ and taken here from the OECD, which republishes it.",
+    "The annual change in the Consumers Price Index, the main measure of inflation in New Zealand. Compiled by Stats NZ.",
     "The Reserve Bank aims to keep annual inflation between 1 and 3 per cent, focusing on 2 per cent over the medium term. Inflation above the band tends to keep interest rates higher for longer and erodes what wages and savings can buy."
   ],
   "nontradables": [
@@ -120,27 +120,27 @@
     "Headline CPI bounces around on petrol and food. Core inflation is what the Monetary Policy Committee watches when deciding the OCR, because it is a better guide to where inflation is heading."
   ],
   "food_cpi": [
-    "Annual inflation in the food group of the Consumers Price Index, from Stats NZ via the Reserve Bank's table M1.",
+    "Annual inflation in the food group of the Consumers Price Index, from Stats NZ.",
     "Food is roughly a fifth of household spending and moves faster than the rest of the basket, so it drives how inflation feels even when the headline rate is steady. It weighs most on lower-income households."
   ],
   "gdp_per_capita": [
-    "Real GDP divided by the resident population, as an annual per cent change. Production GDP from Stats NZ over the end-of-quarter population from the Reserve Bank's table M12.",
-    "A growing population can lift total output even while each person produces less. New Zealand has had exactly that at times: the headline economy has grown in some quarters while output per person fell. Stats NZ's own per-capita series uses an average rather than end-of-quarter population, so its growth rates differ slightly."
+    "Real GDP divided by the resident population, as an annual per cent change. This is Stats NZ's own per-person measure of production GDP, seasonally adjusted.",
+    "A growing population can lift total output even while each person produces less. New Zealand has had exactly that at times: the headline economy has grown in some quarters while output per person fell."
   ],
   "wages_private": [
-    "Annual growth in average hourly earnings from Stats NZ's Quarterly Employment Survey, private sector, with the public sector shown as a second line. From the Reserve Bank's table M9.",
+    "Annual growth in average hourly earnings from Stats NZ's Quarterly Employment Survey, private sector, with the public sector shown as a second line.",
     "This is what people are actually paid, so it moves when the mix of jobs changes as well as when pay rates do. The labour cost index shown alongside it holds the quantity and quality of labour input fixed, so the two answer different questions and can diverge."
   ],
   "exports_vol": [
-    "Annual change in the volume of exports of goods and services, adjusted for prices. From the Stats NZ national accounts, via the Reserve Bank's table M5.",
+    "Annual change in the volume of exports of goods and services, adjusted for prices. From the Stats NZ national accounts.",
     "The net exports share of GDP can move because exports rose or because imports fell, which mean very different things. Showing the two volumes separately tells you which happened."
   ],
   "imports_vol": [
-    "Annual change in the volume of imports of goods and services, adjusted for prices. From the Stats NZ national accounts, via the Reserve Bank's table M5.",
+    "Annual change in the volume of imports of goods and services, adjusted for prices. From the Stats NZ national accounts.",
     "Imports rise when domestic demand is strong and fall when households and firms pull back, so import volumes are a useful read on demand as well as on trade."
   ],
   "gne": [
-    "Annual growth in real gross national expenditure: consumption and investment by households, firms and government, before trade with the rest of the world. From the national accounts, via the Reserve Bank's table M5.",
+    "Annual growth in real gross national expenditure: consumption and investment by households, firms and government, before trade with the rest of the world. From the Stats NZ national accounts.",
     "Domestic demand is the part of the economy monetary policy acts on most directly."
   ],
   "terms_of_trade": [

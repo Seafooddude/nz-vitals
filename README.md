@@ -117,7 +117,10 @@ rows for the series ids it needs (`Series_reference`). It is the Python version 
 |---|---|---|
 | Real GDP growth q/q, annual average | `SNEQ.SG01RSC00B01` (production GDP, chain volume, seasonally adjusted) | GDP csv |
 | Unemployment, participation, employment growth | `HLFQ.S1F3S`, `HLFQ.S1E3S`, `HLFQ.S1A3S` | labour market zip |
-| Underutilisation, NEET (national) | `HLFQ.S2I3QZ`, `HLFQ.S8CJQZ9` | labour market zip |
+| Underutilisation, NEET (national) | `HLFQ.SXJ3UZS`, `HLFQ.S9J93S` (seasonally adjusted) | labour market zip |
+| Average hourly earnings, private and public | `QEMQ.SASH9Z`, `QEMQ.SASG9Z` | labour market zip |
+| Export and import volumes, domestic demand, GDP per person | `SNEQ.SG06RSC00P60`, `SNEQ.SG06RSC00P70`, `SNEQ.SG02RSC00B21`, `SNEQ.SG09RSC00B01NZ` | GDP csv |
+| Headline CPI, food prices | `CPIQ.SE9A`, `CPIQ.SE901` | CPI index numbers csv |
 | Wage growth (Labour Cost Index) | `LCIQ.SD53Z9` | labour market zip |
 | Retail sales value, volume | `RTTQ.SF91CS`, `RTTQ.SF91KS` | retail trade zip |
 | Non-tradables, tradables inflation | `CPIQ.SE9NS6500`, `CPIQ.SE9NS6000` | CPI tradeables/non-tradeables csv |
@@ -173,9 +176,8 @@ Labour Cost Index, CPI or labour force survey. It is still used for the earnings
 ## Indicators that come free with files already downloaded
 
 Several series live in spreadsheets the nightly job already fetches, so they cost one line in `INDICATORS` and one in `FETCHERS` and
-add no new source, no new manual refresh and no new licence question. Already added this way: core inflation and food prices (M1),
-export and import volumes and real domestic demand (M5), private and public average hourly earnings (M9), the resident population used
-for real GDP per person (M12), and the real TWI (B1).
+add no new source, no new manual refresh and no new licence question. Already added this way: core inflation (M1)
+and the real TWI (B1).
 
 Others worth considering from the same files, not yet added: the GDP deflator (`GDE.Q.DY.rsy`, M5), producer price inputs and outputs
 (`PPI06.Q.T0I1` / `T0I2`, M1), and the working-age population (`HLFS.Q.L07G001.ns`, M9) which with employment gives the employment rate.
@@ -276,10 +278,10 @@ GDP growth comes from Stats NZ. The backup is the OECD's series on FRED (St. Lou
 Without it the script uses `data/raw/NAEXKP01NZQ657S.csv` (and `data/raw/LRUNTTTTNZQ156S.csv` if the unemployment fallback is needed).
 FRED's NZ CPI series ended in 2023, so CPI is not connected from there.
 
-## CPI inflation (OECD API, automatic)
+## CPI inflation (Stats NZ, automatic)
 
-CPI is fetched from the OECD's public SDMX API (no key needed) and needs no manual work.
-If the download fails the script uses `data/raw/OECD_CPI_NZL.csv` and prints a WARNING.
+Annual change in the all-groups index, read from the CPI release on the Stats NZ CSV page. If the download fails the copy in
+`data/raw/statsnz_series.csv` is used. `data/raw/OECD_CPI_NZL.csv` and `data/raw/hm12.xlsx` are no longer read.
 
 ## Consumer and business confidence (OECD API, automatic)
 
@@ -383,9 +385,9 @@ The affordability indices are published by the Ministry of Housing and Urban Dev
 say higher means more affordable, but that has never been checked against their published definition, so the charts may be the wrong way
 round. This is a correctness risk on data already on the site and is worth settling before adding anything new.
 
-### Reserve Bank tables M2, M3, M5 and M12
+### Reserve Bank tables M2, M3 and M5
 
-`update_data.py` also reads RBNZ tables M2 (retail sales), M3 (building consents), M5 (GDP, expenditure side) and M12 (population). Like M1 and M9 the download URLs are best guesses and the Reserve Bank blocks bots, so keep fresh copies of `hm2.xlsx`, `hm3.xlsx`, `hm5.xlsx` and `hm12.xlsx` in `data/raw/` and replace them each quarter. M5 gives the spending shares of GDP (private consumption, government consumption, investment as residential plus other fixed assets plus inventories, and exports minus imports, each divided by nominal GDP).
+`update_data.py` also reads RBNZ tables M2 (retail sales), M3 (building consents) and M5 (GDP, expenditure side). Like M1 and M9 the download URLs are best guesses and the Reserve Bank blocks bots, so the job reads the copies of `hm2.xlsx`, `hm3.xlsx` and `hm5.xlsx` in `data/raw/`. They are only fallbacks for Stats NZ series, so they do not need replacing each quarter. M5 gives the spending shares of GDP (private consumption, government consumption, investment as residential plus other fixed assets plus inventories, and exports minus imports, each divided by nominal GDP).
 
 ### Child poverty (`data/child_poverty.json`)
 

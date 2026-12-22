@@ -54,7 +54,6 @@ M9_URL = M_BASE + "m9/hm9.xlsx"
 M2_URL = M_BASE + "m2/hm2.xlsx"     # consumption: retail sales
 M3_URL = M_BASE + "m3/hm3.xlsx"     # investment: residential building consents
 M5_URL = M_BASE + "m5/hm5.xlsx"     # GDP, production and expenditure
-M12_URL = M_BASE + "m12/hm12.xlsx"  # population and migration
 RETAIL_VALUE_ID = "RTS06.Q.S1G.ns"          # retail trade sales, $m seasonally adjusted
 RETAIL_VOLUME_ID = "RTS06.Q.S1G.rs"         # retail trade volumes, real $m seasonally adjusted
 CONSENTS_ID = "QBLD.Q.B11N1BZR1.ns"         # residential dwelling consents, number seasonally adjusted
@@ -66,13 +65,6 @@ GDE_G = ["GDE.Q.EG13.NS"]                                        # government co
 GDE_I = ["GDE.Q.EI24.NS", "GDE.Q.EI25.NS", "GDE.Q.EI23.NS"]      # investment: residential, other fixed assets, inventories
 GDE_X, GDE_M = "GDE.Q.EX.NS", "GDE.Q.EM.NS"
 CORE_CPI_SERIES_ID = "CPI.Q.ZC43.iay"       # RBNZ sectoral factor model core inflation, y/y %
-FOOD_CPI_SERIES_ID = "CPI.Q.C01.iay"        # CPI food subgroup, y/y %
-EXPORTS_VOL_ID = "GDE.Q.EX.RS"              # real exports of goods and services, $m
-IMPORTS_VOL_ID = "GDE.Q.EM.RS"              # real imports of goods and services, $m
-GNE_ID = "GDE.Q.EY1.RS"                     # real gross national expenditure (domestic demand), $m
-QES_PRIVATE_ID = "QESS21.Q.E03S2.nay"       # QES average hourly earnings, private sector, y/y %
-QES_PUBLIC_ID = "QESS21.Q.E03S1.nay"        # QES average hourly earnings, public sector, y/y %
-POPULATION_ID = "POP.Q.P.na"                # resident population, end of quarter
 MORTGAGE_2YR_ID = "MTGE.MBI.T10"                 # two-year fixed, the term most New Zealanders are on
 MORTGAGE_FLOAT_ID = "MTGE.MBI.F"
 REAL_TWI_SERIES_ID = "EXRT.MR41.NZB17"      # real trade-weighted exchange rate index
@@ -257,8 +249,8 @@ def _figures(series):
 
 def refusal(ind_id, prev, series, kind, mixed=False):
     """Why the fetched series must not replace the published entry `prev`, or None. `mixed` means part of it was
-    downloaded: GDP per person divides live GDP by a hand-uploaded population, so a revision to GDP changes it although
-    the uploaded file has not moved."""
+    downloaded: a series worked out from a live figure and an uploaded one changes when the live figure is revised,
+    although the uploaded file has not moved."""
     if accepted(ind_id) or not prev or prev.get("placeholder"):
         return None
     if ind_id == "real_wages":
@@ -390,21 +382,21 @@ def _ind(id, name, unit, freq, source, url, lo, hi):
 
 
 # Order here = order of the tiles on the page. Only the series is fetched.
-REAL_WAGES_SRC = "NZ Vitals calculation from the Stats NZ Labour Cost Index and the Consumers Price Index (via the OECD)"
+REAL_WAGES_SRC = "NZ Vitals calculation from the Stats NZ Labour Cost Index and Consumers Price Index"
 INDICATORS = [
     _ind("gdp", "Real GDP growth (q/q)", "%", "Quarterly", STATS_GDP, STATS_GDP_URL, -15, 15),
     _ind("gdp_annual", "Real GDP growth (annual average)", "%", "Quarterly", STATS_GDP, STATS_GDP_URL, -15, 15),
-    _ind("gdp_per_capita", "Real GDP per person (annual)", "%", "Quarterly", "Stats NZ national accounts and population, via the Reserve Bank (table M12)", STATS_GDP_URL, -20, 25),
+    _ind("gdp_per_capita", "Real GDP per person (annual)", "%", "Quarterly", "Stats NZ National Accounts", STATS_GDP_URL, -20, 25),
     _ind("wages", "Wage growth (annual)", "%", "Quarterly", "Stats NZ Labour Cost Index", STATS_LABOUR_URL, -2, 12),
     _ind("participation", "Labour force participation rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 50, 80),
     _ind("employment", "Employment growth (annual)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, -10, 12),
     _ind("unemployment", "Unemployment rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 20),
-    _ind("wages_private", "Average hourly earnings (annual)", "%", "Quarterly", "Stats NZ Quarterly Employment Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", -5, 20),
+    _ind("wages_private", "Average hourly earnings (annual)", "%", "Quarterly", "Stats NZ Quarterly Employment Survey", STATS_LABOUR_URL, -5, 20),
     # Not downloaded: worked out below from the wage and CPI figures this run publishes, so the three always agree.
     _ind("real_wages", "Real wage growth (annual)", "%", "Quarterly", REAL_WAGES_SRC, STATS_LABOUR_URL, -15, 15),
-    _ind("exports_vol", "Export volumes (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -30, 30),
-    _ind("imports_vol", "Import volumes (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -30, 30),
-    _ind("gne", "Real domestic demand (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -25, 30),
+    _ind("exports_vol", "Export volumes (annual)", "%", "Quarterly", "Stats NZ National Accounts", STATS_GDP_URL, -30, 30),
+    _ind("imports_vol", "Import volumes (annual)", "%", "Quarterly", "Stats NZ National Accounts", STATS_GDP_URL, -30, 30),
+    _ind("gne", "Real domestic demand (annual)", "%", "Quarterly", "Stats NZ National Accounts", STATS_GDP_URL, -25, 30),
     # What a country earns for what it sells against what it pays for what it buys. For an exporter of food and
     # logs this moves national income more than most things the site tracks, and it is nobody's quarterly growth
     # rate: the level is the story, so it is shown as the index Stats NZ publishes.
@@ -419,11 +411,11 @@ INDICATORS = [
     _ind("neet", "Young people not in work or study (NEET rate)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 40),
     _ind("output_gap", "Output gap (% of potential)", "%", "Quarterly", AUTHORS_GAP_SRC, AUTHORS_URL, -15, 15),
     _ind("potential_growth", "Potential GDP growth (annual average)", "%", "Annual", AUTHORS_POT_SRC, AUTHORS_URL, -5, 10),
-    _ind("cpi", "Annual CPI inflation", "%", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -15, 40),
+    _ind("cpi", "Annual CPI inflation", "%", "Quarterly", "Stats NZ Consumers Price Index", STATS_CPI_URL, -15, 40),
     _ind("nontradables", "Non-tradables inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index", STATS_CPI_URL, -5, 15),
     _ind("tradables", "Tradables inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index", STATS_CPI_URL, -10, 20),
     _ind("core_cpi", "Core inflation (sectoral factor model)", "%", "Quarterly", "Reserve Bank of New Zealand", "https://www.rbnz.govt.nz/statistics/m1", -2, 15),
-    _ind("food_cpi", "Food price inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index, via the Reserve Bank (table M1)", "https://www.rbnz.govt.nz/statistics/m1", -10, 30),
+    _ind("food_cpi", "Food price inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index", STATS_CPI_URL, -25, 40),
     _ind("houses", "House price growth (annual)", "%", "Quarterly", "BIS via FRED", "https://fred.stlouisfed.org/series/QNZN628BIS", -40, 70),
     _ind("consumer_conf", "Consumer confidence (OECD)", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("business_conf", "Business confidence (OECD)", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
@@ -443,20 +435,6 @@ INDICATORS = [
     _ind("bond10", "10-year government bond yield", "%", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
     _ind("twi", "NZ dollar (TWI)", "index", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
 ]
-
-
-OECD_CPI_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/"
-                "NZL.Q.N.CPI.PA._T.N.GY?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
-
-
-def _oecd_csv(text):
-    """OECD SDMX CSV -> {'2026-Q3': 3.71, ...} (quarterly rows only)."""
-    out = {}
-    for row in csv.DictReader(io.StringIO(text)):
-        q, v = row.get("TIME_PERIOD", ""), row.get("OBS_VALUE", "")
-        if re.fullmatch(r"\d{4}-Q[1-4]", q) and v not in ("", "NaN"):
-            out[q] = float(v)
-    return out
 
 
 # Income inequality: the Gini coefficient of household disposable income (0 = everyone has the same, 1 = one household has everything),
@@ -490,27 +468,12 @@ def fetch_gini():
     return trimmed("gini", [{"date": f"{y}-12-31", "label": str(y), "value": round(data[y], 3)} for y in sorted(data)])
 
 
-def fetch_cpi(quarters=HIST_Q):
-    """Annual CPI inflation (growth over 1 year) for New Zealand from the OECD's SDMX API (no key).
+def fetch_cpi():
+    """Annual CPI inflation, worked out from Stats NZ's index and rounded to one decimal, as Stats NZ reports it.
 
-    Falls back to data/raw/OECD_CPI_NZL.csv if the download fails or looks wrong.
-    """
-    data = {}
-    try:
-        data = _oecd_csv(http_get(OECD_CPI_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))
-        if len(data) < 20:
-            raise ValueError("too few rows")
-        used("live")
-    except Exception as exc:
-        print(f"WARNING: OECD CPI download failed ({type(exc).__name__} {getattr(exc, 'code', '')}); "
-              "using data/raw/OECD_CPI_NZL.csv.", file=sys.stderr)
-        data = _oecd_csv((RAW_DIR / "OECD_CPI_NZL.csv").read_text(encoding="utf-8-sig"))
-        used("repo_copy", "data/raw/OECD_CPI_NZL.csv")
-    out = []
-    for q in sorted(data)[-quarters:]:
-        n = int(q[-1])
-        out.append({"date": f"{q[:4]}-{QUARTER_END[n]}", "label": f"{q[:4]} Q{n}", "value": round(data[q], 1)})
-    return out
+    The OECD republishes the same figures, but the site was still showing the June 2026 quarter from there weeks after
+    Stats NZ had published September."""
+    return statsnz.change("cpi_all", 4, 1)[-HIST_Q:]
 
 
 # ---- Backup sources for the Reserve Bank series ----
@@ -763,7 +726,6 @@ def fetch_bond10():
 
 # ---- GDP growth and unemployment: OECD series distributed by FRED (St. Louis Fed) ----
 # Needs a free key from https://fred.stlouisfed.org (set as FRED_API_KEY).
-# Note: FRED's NZ CPI series stopped in 2023, so CPI comes straight from the OECD API instead.
 FRED_API = "https://api.stlouisfed.org/fred/series/observations"
 QUARTER_END = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}
 
@@ -1091,8 +1053,8 @@ def _compare(ind_id, name, maker):
 def fetch_wages_private():
     """Average hourly earnings in the private sector, with the public sector as a second line. This is what people
     are actually paid, as opposed to the Labour Cost Index, which holds the job and its quality fixed."""
-    _compare("wages_private", "Public sector", lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", QES_PUBLIC_ID))
-    return rbnz_quarterly(M9_URL, "NZV_M9_FILE", QES_PRIVATE_ID)
+    _compare("wages_private", "Public sector", lambda: statsnz.change("earnings_public", 4, 1))
+    return statsnz.change("earnings_private", 4, 1)
 
 
 def real_wage_series(wages, cpi):
@@ -1151,23 +1113,6 @@ def yoy(points, lag=4, nd=2):
             for i in range(lag, len(points)) if points[i - lag]["value"]]
 
 
-def fetch_gdp_per_capita():
-    """Real GDP per person, annual % change. New Zealand's per-capita recession of 2023-25 is invisible on the
-    headline GDP chart, because population growth carried the total while output per person fell.
-
-    Production GDP (Stats NZ, chain volume, seasonally adjusted) over the resident population from the Reserve
-    Bank's table M12. The population series is an end-of-quarter stock and is not seasonally adjusted, while
-    Stats NZ's own per-capita measure uses a quarterly average, so growth rates differ slightly from theirs."""
-    pop = {p["date"]: p["value"] for p in rbnz_quarterly(M12_URL, "NZV_M12_FILE", POPULATION_ID)}
-    out = []
-    for p in statsnz.level("gdp", 2):
-        if pop.get(p["date"]):
-            out.append({"date": p["date"], "label": p["label"], "value": p["value"] / pop[p["date"]] * 1e6})
-    if len(out) < 20:
-        raise ValueError("too few quarters where GDP and population overlap")
-    return yoy(out)
-
-
 def _newest(*makers):
     """Run each maker in turn (a function returning stored points) and keep the one whose latest quarter is newest.
     A maker that fails is skipped; if all fail the first error is raised. Earlier makers win ties.
@@ -1205,11 +1150,15 @@ def _newest(*makers):
 
 FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_growth,
             "core_cpi": lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", CORE_CPI_SERIES_ID),
-            "food_cpi": lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", FOOD_CPI_SERIES_ID),
-            "gdp_per_capita": fetch_gdp_per_capita,
-            "exports_vol": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", EXPORTS_VOL_ID)),
-            "imports_vol": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", IMPORTS_VOL_ID)),
-            "gne": lambda: yoy(rbnz_quarterly(M5_URL, "NZV_M5_FILE", GNE_ID)),
+            # These five were read from hand-uploaded Reserve Bank spreadsheets. Stats NZ publishes the same series, so the
+            # uploads are no longer needed for them; if a download fails, statsnz.py uses its own saved copy.
+            "food_cpi": lambda: statsnz.change("cpi_food", 4, 1)[-HIST_Q:],
+            # Stats NZ's own per-person measure. New Zealand's per-capita recession of 2023-25 is invisible on the headline
+            # GDP chart, because population growth carried the total while output per person fell.
+            "gdp_per_capita": lambda: statsnz.change("gdp_per_person", 4),
+            "exports_vol": lambda: statsnz.change("exports_vol", 4),
+            "imports_vol": lambda: statsnz.change("imports_vol", 4),
+            "gne": lambda: statsnz.change("gne", 4),
             "terms_of_trade": lambda: statsnz.level("terms_of_trade", 1),
             "mortgage": fetch_mortgage,
             "productivity": lambda: statsnz.annual_level("productivity", 1),
@@ -1478,8 +1427,7 @@ REVISIONS_RESHAPE = 0.4       # above this share of the series moving, it is a r
 # data makes this a three-column read - the latest quarter at an annual rate, the last two quarters at an annual
 # rate, and the year - which is the New Zealand analogue of the 1-, 3- and 6-month annualised columns an American
 # dashboard would print.
-# Only where the site downloads the index itself. Headline CPI comes from the OECD as a ready-made annual rate,
-# so there is no index here to take a quarterly pace from, and inventing one would be wrong.
+# Only where the site downloads the index itself.
 AT_RISK_FILE = ROOT / "data" / "at_risk.json"
 AT_RISK_BASE = ("https://raw.githubusercontent.com/mjryan242/NZvitals/main/"
                 "at_risk_modelling/outputs/tables/")

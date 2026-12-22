@@ -461,6 +461,12 @@ class StatsNzProvenance(InProcess):
             series = self.u.fetch_current_account()
         self.assertEqual([(p["label"], p["value"]) for p in series], [("2026 Q2", -4.22), ("2026 Q3", -4.5)])
 
+    def test_growth_skips_quarters_with_no_index(self):
+        # Stats NZ fills the food index with zeros for the years before it was compiled every quarter.
+        points = [(date(2000 + i // 4, 3 * (i % 4) + 1, 1), v) for i, v in enumerate([0, 0, 100, 100, 110, 120, 0, 105, 121])]
+        with mock.patch.object(self.u.statsnz, "points", return_value=points):
+            self.assertEqual([p["value"] for p in self.u.statsnz.change("cpi_food", 4, 1)], [5.0, 10.0])
+
     def test_annual_growth_raises_no_alarm_when_it_downloads(self):
         # A second source that always started late was reported every night, and stopped the saved copy being updated.
         published = next(e for e in json.loads((self.root / "data" / "data.json").read_text())["indicators"]
