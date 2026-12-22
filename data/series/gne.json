@@ -3,10 +3,10 @@
   "name": "Real domestic demand (annual)",
   "unit": "%",
   "frequency": "Quarterly",
-  "source": "Stats NZ national accounts, via the Reserve Bank (table M5)",
-  "url": "https://www.rbnz.govt.nz/statistics/m5",
-  "licence": "Reserve Bank of New Zealand terms of use",
-  "licence_url": "https://www.rbnz.govt.nz/about-our-site/terms-of-use",
+  "source": "Stats NZ National Accounts",
+  "url": "https://www.stats.govt.nz/topics/gross-domestic-product",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "1988-06-30",

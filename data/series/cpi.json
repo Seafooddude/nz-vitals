@@ -3,10 +3,10 @@
   "name": "Annual CPI inflation",
   "unit": "%",
   "frequency": "Quarterly",
-  "source": "OECD",
-  "url": "https://data-explorer.oecd.org/",
-  "licence": "OECD terms and conditions",
-  "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
+  "source": "Stats NZ Consumers Price Index",
+  "url": "https://www.stats.govt.nz/topics/consumers-price-index",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "1926-12-31",
