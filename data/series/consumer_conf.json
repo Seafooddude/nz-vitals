@@ -1,10 +1,12 @@
 {
   "id": "consumer_conf",
-  "name": "Consumer confidence",
+  "name": "Consumer confidence (OECD)",
   "unit": "index",
   "frequency": "Monthly",
   "source": "OECD",
   "url": "https://data-explorer.oecd.org/",
+  "licence": "OECD terms and conditions",
+  "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
   "series": [
     {
       "date": "1988-06-30",

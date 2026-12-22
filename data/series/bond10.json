@@ -5,6 +5,8 @@
   "frequency": "Monthly",
   "source": "Reserve Bank of New Zealand",
   "url": "https://www.rbnz.govt.nz/statistics/b2",
+  "licence": "Reserve Bank of New Zealand terms of use",
+  "licence_url": "https://www.rbnz.govt.nz/about-our-site/terms-of-use",
   "series": [
     {
       "date": "1970-01-31",

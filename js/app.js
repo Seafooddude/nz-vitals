@@ -37,13 +37,15 @@
     neet: { label: "Young people not in work or study", change: "year", changeNote: "vs a year ago",
            tip: "The share of 15 to 24 year olds not in employment, education or training (the NEET rate), from the Household Labour Force Survey." },
     core_cpi: { label: "Core inflation", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true, band: [1, 3], bandLabel: "Reserve Bank target 1–3%",
-           tip: "The Reserve Bank's sectoral factor model estimate of underlying inflation: the common trend across the CPI basket, stripped of one-off price moves. It is the core measure the Monetary Policy Committee follows." },
+           tip: "The Reserve Bank's sectoral factor model estimate of underlying inflation: the common trend across the CPI basket, using every price component. It is one of the measures the Reserve Bank watches." },
     food_cpi: { label: "Food prices", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
            tip: "Annual inflation in the CPI food group. Food is about a fifth of household spending and moves faster than the rest of the basket, so it shapes how inflation feels." },
     gdp_per_capita: { label: "Real GDP per person", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
            tip: "Annual growth in real GDP divided by the resident population. Total output can keep rising on population growth alone while output per person falls." },
     wages_private: { label: "Average hourly earnings", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true, legend: "Private sector",
            tip: "Annual growth in average hourly earnings from the Quarterly Employment Survey: what people are actually paid, including changes in the mix of jobs. The labour cost index shown alongside it instead holds the quantity and quality of labour input fixed." },
+    real_wages: { label: "Real wage growth", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
+           tip: "Annual growth in pay rates (the labour cost index) after CPI inflation, worked out by NZ Vitals. Below zero means prices rose faster than pay rates." },
     exports_vol: { label: "Export volumes", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
            tip: "Annual change in the volume of goods and services exported, adjusted for prices." },
     imports_vol: { label: "Import volumes", suffix: "y/y", change: "year", changeNote: "vs a year ago", growth: true,
@@ -82,10 +84,10 @@
            tip: "Annual change in house prices. Housing is a big part of household wealth and spending in New Zealand." },
     current_account: { label: "Current account", suffix: "NZ$bn", change: "year", changeNote: "vs a year ago",
            tip: "Quarterly balance of New Zealand's trade, investment income and transfers with the world, in NZ$ billion. A deficit means the country is borrowing from abroad to fund spending." },
-    consumer_conf: { label: "Consumer confidence", suffix: "100 = neutral", change: "year", changeNote: "vs a year ago", ref: 100, refLabel: "Long-run average",
+    consumer_conf: { label: "Consumer confidence (OECD)", suffix: "100 = neutral", change: "year", changeNote: "vs a year ago", ref: 100, refLabel: "Long-run average",
            tip: "OECD composite index of how households feel about the economy and their finances. 100 is the long-run average; above 100 is more upbeat than usual." },
     region_rel: { ref: 100, refLabel: "New Zealand = 100" },
-    business_conf: { label: "Business confidence", suffix: "100 = neutral", change: "year", changeNote: "vs a year ago", ref: 100, refLabel: "Long-run average",
+    business_conf: { label: "Business confidence (OECD)", suffix: "100 = neutral", change: "year", changeNote: "vs a year ago", ref: 100, refLabel: "Long-run average",
            tip: "OECD composite index of firms' views on output, orders and the outlook. 100 is the long-run average; above 100 is more upbeat than usual." },
     bond10: { label: "10-year govt bond", dp: 2, bp: true, change: "year", changeNote: "vs a year ago",
            tip: "The interest rate the government pays to borrow for 10 years. It anchors long-term fixed mortgage rates." },
@@ -118,10 +120,10 @@
       answer: function (by) {
         var ind = by.cpi;
         if (!ind || ind.placeholder) return null;
-        var v = latest(ind).value, when = fmtDate(latest(ind));
-        if (v >= 1 && v <= 3) return { verdict: "Yes", detail: "Inflation was " + fmt(v, "%") + " in " + when + ", inside the 1–3% band." };
+        var v = latest(ind).value, when = whenText(latest(ind));
+        if (v >= 1 && v <= 3) return { verdict: "Yes", detail: "Inflation was " + fmt(v, "%") + " " + when + ", inside the 1–3% band." };
         var above = v > 3;
-        return { verdict: "No", detail: "Inflation was " + fmt(v, "%") + " in " + when + ", " + pp(above ? v - 3 : 1 - v) +
+        return { verdict: "No", detail: "Inflation was " + fmt(v, "%") + " " + when + ", " + pp(above ? v - 3 : 1 - v) +
           (above ? " above the top" : " below the bottom") + " of the band." };
       },
       note: "The Reserve Bank aims to keep annual CPI inflation between 1% and 3%, close to 2% over the medium term." },
@@ -135,7 +137,7 @@
         var now = latest(ind), diff = now.value - prev.value;
         var jobs = by.employment && !by.employment.placeholder
           ? " Employment was " + (latest(by.employment).value >= 0 ? "up " : "down ") + fmtI(Math.abs(latest(by.employment).value), by.employment) + " on a year earlier." : "";
-        var head = "Unemployment was " + fmt(now.value, "%") + " in " + fmtDate(now) + ", ";
+        var head = "Unemployment was " + fmt(now.value, "%") + " " + whenText(now) + ", ";
         if (diff >= 0.3) return { verdict: "Yes", detail: head + "up " + pp(diff) + " on a year ago." + jobs };
         if (diff <= -0.3) return { verdict: "No", detail: head + "down " + pp(diff) + " on a year ago." + jobs };
         return { verdict: "Broadly steady", detail: head + "little changed on a year ago." + jobs };
@@ -149,10 +151,11 @@
         var prev = yearAgoOf(ind);
         if (!prev) return null;
         var now = latest(ind), bp = Math.round((now.value - prev.value) * 100);
-        var head = "The OCR is " + fmt(now.value, "%") + ", ";
-        if (bp > 0) return { verdict: "Tightening", detail: head + "up " + bp + " basis points over the past year." };
-        if (bp < 0) return { verdict: "Easing", detail: head + "down " + Math.abs(bp) + " basis points over the past year." };
-        return { verdict: "On hold", detail: head + "unchanged over the past year." };
+        var move = rateMove(ind);
+        var head = "The OCR is " + (move ? moveText(ind, move) : fmtI(now.value, ind)) + ". ";
+        if (bp > 0) return { verdict: "Tightening", detail: head + "It is " + bp + " basis points higher than a year ago." };
+        if (bp < 0) return { verdict: "Easing", detail: head + "It is " + Math.abs(bp) + " basis points lower than a year ago." };
+        return { verdict: "On hold", detail: head + "It is at the same level as a year ago." };
       },
       note: "Raising the OCR makes borrowing dearer and cools spending and inflation. Cutting it does the opposite. This card compares the OCR with its level a year ago." },
     { title: "What is the NZ dollar doing?", link: "twi",
@@ -179,7 +182,7 @@
   function loadNotes() {
     return fetch("data/notes.json", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j) Object.keys(j).forEach(function (k) { if (!NOTES[k]) NOTES[k] = j[k]; }); })
+      .then(function (j) { if (j) Object.keys(j).forEach(function (k) { if (!NOTES[k] && Array.isArray(j[k])) NOTES[k] = j[k]; }); })
       .catch(function () { });
   }
 
@@ -200,7 +203,7 @@
   };
 
   var GROUPS = [
-    { id: "growth", title: "Growth and jobs", ids: ["gdp", "gdp_annual", "gdp_per_capita", "productivity", "unemployment", "participation", "employment", "wages", "wages_private", "underutilisation", "neet", "migration"] },
+    { id: "growth", title: "Growth and jobs", ids: ["gdp", "gdp_annual", "gdp_per_capita", "productivity", "unemployment", "participation", "employment", "wages", "real_wages", "wages_private", "underutilisation", "neet", "migration"] },
     { id: "spending", title: "Spending and trade", ids: ["retail_sales", "retail_volume", "gne", "exports_vol", "imports_vol", "spend_c", "spend_i", "spend_g", "spend_nx"] },
     { id: "prices", title: "Prices", ids: ["cpi", "core_cpi", "nontradables", "tradables", "food_cpi", "houses"] },
     { id: "housing", title: "Housing", ids: ["consents_q", "m_rent", "m_consents", "m_dwellings", "m_rent_aff", "m_mort_aff", "m_dep_aff"] },
@@ -257,6 +260,10 @@
   // potential growth are the authors' own estimates. Saying so plainly is both honest and the strongest claim
   // this site has - nobody else publishes them for New Zealand.
   var OWN_WORK = { output_gap: 1, potential_growth: 1 };
+  // Each source sets its own terms; scripts/prerender.py works out which apply and writes them into data.json.
+  function termsHtml(ind) {
+    return ind.licence && ind.licence_url ? ' · Terms: <a href="' + esc(ind.licence_url) + '">' + esc(ind.licence) + "</a>" : "";
+  }
   function ownTag(id) { return OWN_WORK[id] ? ' <span class="tag own">Authors\u2019 estimate</span>' : ""; }
 
   // Cloudflare Pages serves the extensionless form and 308-redirects the .html form to it, so every URL
@@ -287,13 +294,25 @@
   // on top of whatever fill the stylesheet gives the bar, so it stays correct if the palette changes.
   var riskSeq = 0;
 
-  function riskPanel(groups, series, opts) {
-    var hatchId = "rhatch" + (++riskSeq);
-    var W = 680, H = 300, L = 44, R = 10, T = 30, B = 52;
+  // A probability that is above zero is not "0%".
+  function riskPct(v) { return v > 0 && Math.round(v) === 0 ? "under 1%" : Math.round(v) + "%"; }
+
+  // The quarter a horizon lands on, counted from the model's origin ("2026Q3" plus 4 is "2027 Q3").
+  function quarterAfter(origin, horizon) {
+    var m = /^(\d{4})Q([1-4])$/.exec(String(origin || ""));
+    if (!m) return null;
+    var n = m[1] * 4 + (m[2] - 1) + horizon;
+    return Math.floor(n / 4) + " Q" + (n % 4 + 1);
+  }
+
+  // Drawn at the width of its card, as the other charts are, so the text stays 12px on a phone or a projector
+  // instead of shrinking with the drawing.
+  function riskPanel(groups, series, opts, width, hatchId) {
+    var W = Math.max(width, 240), H = 300, L = 40, R = 6, T = 30, B = 34;
     var plotW = W - L - R, plotH = H - T - B;
     var max = opts.max || 100;
     var gw = plotW / groups.length;
-    var bw = Math.min(58, (gw - 14) / series.length);
+    var bw = Math.min(58, (gw - 8) / series.length);
     var svg = [], g, i, k;
 
     for (k = 0; k <= 4; k++) {           // gridlines every quarter of the scale
@@ -314,8 +333,13 @@
           (bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '"/>');
         if (k === 1) svg.push('<rect class="rbh" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' +
           (bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="url(#' + hatchId + ')"/>');
-        svg.push('<text class="rbv" x="' + (x + (bw - 4) / 2).toFixed(1) + '" y="' + (y - 7).toFixed(1) +
-          '" text-anchor="middle">' + Math.round(v) + '%</text>');
+        // "under 1%" is wider than a narrow bar and would run into its neighbour, so there it takes two lines.
+        var mid = (x + (bw - 4) / 2).toFixed(1), label = riskPct(v).split(" ");
+        if (label.length > 1 && bw >= 64) label = [label.join(" ")];
+        label.forEach(function (part, n) {
+          svg.push('<text class="rbv" style="font-size:12px" x="' + mid + '" y="' + (y - 7 - (label.length - 1 - n) * 13).toFixed(1) +
+            '" text-anchor="middle">' + part + "</text>");
+        });
       }
       svg.push('<text class="ax" x="' + cx.toFixed(1) + '" y="' + (T + plotH + 20) + '" text-anchor="middle">' + esc(g.label) + "</text>");
     }
@@ -331,16 +355,29 @@
       "</pattern></defs>" : "";
 
     return '<figure class="riskfig' + (opts.panelClass ? " risk-" + opts.panelClass : "") + '"><svg class="riskchart" viewBox="0 0 ' + W + " " + H +
-      '" role="img" aria-label="' + esc(opts.alt) + '" preserveAspectRatio="xMidYMid meet">' + defs +
-      (opts.title ? '<text class="rtitle" x="' + L + '" y="18">' + esc(opts.title) + "</text>" : "") +
+      '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(opts.alt) + '" preserveAspectRatio="xMidYMid meet">' + defs +
       svg.join("") + "</svg>" + key +
       (opts.caption ? "<figcaption>" + esc(opts.caption) + "</figcaption>" : "") + "</figure>";
+  }
+
+  // Redrawn whenever the card changes width, like mountChart.
+  function mountRisk(host, groups, series, opts) {
+    var hatchId = "rhatch" + (++riskSeq), lastW = 0;
+    function render() {
+      var w = host.clientWidth;
+      if (!w || w === lastW) return;
+      lastW = w;
+      host.innerHTML = riskPanel(groups, series, opts, w, hatchId);
+    }
+    if (window.ResizeObserver) new ResizeObserver(render).observe(host);
+    else window.addEventListener("resize", render);
+    render();
   }
 
   // Each at-risk figure is presented exactly as the output gap beside it: a card with a title, the authors'
   // badge, a sentence saying what the latest reading is, a source line, and the same save and copy buttons.
   // It is the same kind of claim by the same people, so it should not look like a different kind of thing.
-  function riskCard(opts) {
+  function riskCard(grid, opts) {
     var el = document.createElement("article");
     var lvl = opts.level || 2;
     el.className = "card";
@@ -352,9 +389,16 @@
       '<p class="summary">' + esc(opts.summary) + "</p>" +
       '<p class="source">Source: <a href="https://github.com/mjryan242/NZvitals">authors\u2019 calculation</a> \u00b7 ' +
         esc(opts.when) + ' \u00b7 <a href="/about#at-risk">How it is estimated</a></p>';
-    el.querySelector(".chart-host").innerHTML = opts.svg;
-    chartTools(el.querySelector(".chart-host"), { id: opts.id, name: opts.title, source: opts.source }, opts.source);
-    return el;
+    chartTools(el.querySelector(".chart-host"), { id: opts.id, name: opts.title, source: opts.source,
+      summary: opts.summary, key: opts.series, vintage: opts.vintage }, opts.source);
+    grid.appendChild(el);   // on the page first: the chart is drawn at the width it finds
+    mountRisk(el.querySelector(".chart-host"), opts.groups, opts.series, opts.chart);
+  }
+
+  // A saved picture travels without the page, so it says which run of the model it shows.
+  function riskVintage(d, origin) {
+    return "Forecast origin " + (origin || "") + "." +
+      (ISO_DAY.test(String(d.updated || "")) ? " Model estimated on data to " + isoToText(d.updated) + "." : "");
   }
 
   function renderAtRisk(d) {
@@ -362,35 +406,35 @@
     if (!grid || !d) return;
     vintageLine(d);
     grid.innerHTML = "";
-    var pct = function (v) { return Math.round(v) + "%"; };
+    var pct = riskPct;
 
     if (d.inflation && d.inflation.items && d.inflation.items.length) {
-      var names = { 1: "next quarter", 4: "a year out", 8: "two years out" };
-      var gs = d.inflation.items.map(function (it) {
-        return { label: (names[it.horizon] || it.horizon + "q").replace(/^./, function (c) { return c.toUpperCase(); }),
-                 values: [it.below, it.above] };
-      });
+      // "Next quarter" goes stale as the months pass, so each group is named for the quarter it forecasts.
+      var when = function (it) { return quarterAfter(d.inflation.origin, it.horizon) || String(it.quarter).replace("Q", " Q"); };
+      var gs = d.inflation.items.map(function (it) { return { label: when(it), values: [it.below, it.above] }; });
       var first = d.inflation.items[0], last = d.inflation.items[d.inflation.items.length - 1];
-      grid.appendChild(riskCard({
+      riskCard(grid, {
         id: "inflation",
         level: 3,
         title: "Inflation-at-Risk",
-        summary: "The chance annual CPI inflation sits above 3% is " + pct(first.above) + " " +
-          (names[first.horizon] || "") + ", and " + pct(last.above) + " " + (names[last.horizon] || "") +
-          ". The chance it falls below 1% " + (names[last.horizon] || "") + " is " + pct(last.below) + ".",
+        summary: "The chance annual CPI inflation sits above 3% is " + pct(first.above) + " in " +
+          when(first) + ", and " + pct(last.above) + " in " + when(last) +
+          ". The chance it falls below 1% in " + when(last) + " is " + pct(last.below) + ".",
         when: "Forecast origin " + (d.inflation.origin || ""),
+        vintage: riskVintage(d, d.inflation.origin),
         source: "Authors' calculation, after Adrian, Boyarchenko and Giannone (2019)",
-        svg: riskPanel(gs, ["Below 1% (too cold)", "Above 3% (too hot)"], {
-          max: 100, alt: "Probability that annual CPI inflation falls outside the 1 to 3 percent band, by horizon."
-        })
-      }));
+        groups: gs,
+        series: ["Below 1% (too cold)", "Above 3% (too hot)"],
+        chart: { max: 100, alt: "Probability that annual CPI inflation falls outside the 1 to 3 percent band. " +
+          d.inflation.items.map(function (r) { return when(r) + ": below 1% " + pct(r.below) + ", above 3% " + pct(r.above); }).join("; ") + "." }
+      });
     }
 
     (d.fiscal && d.fiscal.groups ? d.fiscal.groups : []).forEach(function (grp, gi) {
       var gs = grp.items.map(function (it) { return { label: String(it.year), values: [it.prob] }; });
       var a = grp.items[0], b = grp.items[grp.items.length - 1];
       var short = grp.model === "debt" ? "net debt stays below 40% of GDP" : "the operating balance is back in surplus";
-      grid.appendChild(riskCard({
+      riskCard(grid, {
         id: grp.model,
         level: 3,
         title: grp.model === "debt" ? "Debt-at-Risk" : "Deficit-at-Risk",
@@ -400,17 +444,18 @@
           (typeof b.median === "number" ? " The median path has it at " + (b.median < 0 ? "\u2212" : "") +
             Math.abs(b.median).toFixed(1) + "% of GDP in " + b.year + "." : ""),
         when: "Forecast origin " + (d.fiscal.origin || ""),
+        vintage: riskVintage(d, d.fiscal.origin),
         source: "Authors' calculation, after Adrian, Boyarchenko and Giannone (2019)",
-        svg: riskPanel(gs, [grp.label], {
-          max: 100, panelClass: grp.model,
-          alt: grp.label + " by forecast year."
-        })
-      }));
+        groups: gs,
+        series: [grp.label],
+        chart: { max: 100, panelClass: grp.model,
+          alt: grp.label + " by forecast year: " + grp.items.map(function (r) { return r.year + " " + pct(r.prob); }).join("; ") + "." }
+      });
     });
 
     var it = $("inflation-risk-table");
     if (it && d.inflation && d.inflation.items) {
-      var n2 = { 1: "Next quarter", 4: "4 quarters ahead", 8: "8 quarters ahead" };
+      var n2 = { 1: "1 quarter ahead", 4: "4 quarters ahead", 8: "8 quarters ahead" };
       it.innerHTML = '<div class="tablewrap"><table class="dtable"><caption class="sr-only">Probability annual CPI inflation is outside the 1 to 3 percent band</caption>' +
         '<thead><tr><th scope="col">Horizon</th><th scope="col">Quarter</th><th scope="col">Below 1%</th><th scope="col">Above 3%</th></tr></thead><tbody>' +
         d.inflation.items.map(function (r) {
@@ -515,7 +560,7 @@
         a.groups = a.groups.concat(b.groups);
       }
       return a;
-    });
+    }).catch(function () { return null; });   // a file of the wrong shape loses the regional measures, not the page
   }
   function mSource(M, g) { return { source: (g && g.source) || M.source, url: (g && g.url) || M.url, licence: (g && g.licence) || M.licence }; }
   function mPeriod(m, y) { return m.yearEnd === "census year" ? "census " + y : "year to " + m.yearEnd + " " + y; }
@@ -568,6 +613,9 @@
       }
     }
   }
+
+  // A table inside a closed <details> has no width to measure, so look again when one opens.
+  document.addEventListener("toggle", function (e) { if (e.target && e.target.open) markScrollers(e.target); }, true);
 
   var scrollSweep;
   window.addEventListener("resize", function () {
@@ -634,20 +682,29 @@
     p.textContent = "Model estimated on data to " + parseInt(m[2], 10) + " " + month + " " + m[0] + ".";
   }
 
-  // How often a new reading is expected, in days. A series is only called behind once its newest reading is past
-  // twice this, because a quarterly series is normally two or three months behind the calendar.
+  // How often a new reading is expected, in days. A downloaded series is only called behind once its newest reading
+  // is past twice this, because a quarterly series is normally two or three months behind the calendar.
   var CADENCE_DAYS = { Daily: 1, Weekly: 7, Monthly: 31, Quarterly: 92, Annual: 366 };
-  // The nightly job stamps each indicator with the day its last successful fetch finished (last_fetch_ok). The note
-  // needs both signs of trouble: the fetch has not succeeded for more than two nights, and the newest reading is well
-  // past the series' cadence. A missing stamp, which is the case until the job has run with the new key, gives nothing.
+  // Series fed by a file uploaded by hand ("repo_copy") have no recent download by design, so only the age of the
+  // newest reading can say anything, and it has to be well past what a slow publisher would explain.
+  var COPY_OVERDUE_DAYS = { Daily: 14, Weekly: 35, Monthly: 124, Quarterly: 276, Annual: 1100 };
+  // For a downloaded series the note needs both signs of trouble: the nightly job's last successful fetch
+  // (last_fetch_ok) is more than two nights old, and the newest reading is well past the series' cadence.
   function staleNote(ind) {
     var cad = ind && CADENCE_DAYS[ind.frequency];
-    if (!cad || !ISO_DAY.test(String(ind.last_fetch_ok || "")) || !ind.series || !ind.series.length) return "";
+    if (!cad || !ind.series || !ind.series.length) return "";
     var l = latest(ind);
     if (!l || !ISO_DAY.test(String(l.date || ""))) return "";
     var today = Math.floor(Date.now() / 86400000);
     var day = function (iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; };
-    if (today - day(ind.last_fetch_ok) <= 2 || today - day(l.date) <= 2 * cad) return "";
+    var age = today - day(l.date);
+    if (ind.fetched_from === "repo_copy") {
+      if (age <= COPY_OVERDUE_DAYS[ind.frequency]) return "";
+      return '<p class="context">The newest reading is ' + esc(fmtDate(l)) + ", about " + Math.round(age / 30.44) +
+        " months old, and may be out of date.</p>";
+    }
+    if (!ISO_DAY.test(String(ind.last_fetch_ok || ""))) return "";
+    if (today - day(ind.last_fetch_ok) <= 2 || age <= 2 * cad) return "";
     return '<p class="context">The nightly update has not refreshed this series since ' + esc(isoToText(ind.last_fetch_ok)) +
       ". The newest reading is " + esc(fmtDate(l)) + " and may be out of date.</p>";
   }
@@ -776,24 +833,50 @@
     return "–";
   }
 
+  // A policy rate holds between decisions, and the series ends with the latest day, so "the reading before" is
+  // usually the same rate and says "unchanged" the morning after a rise. What a reader wants is the previous
+  // different rate and the day this one took effect. Null for other series, and when no change is in the data held.
+  function rateMove(ind) {
+    if (!(CFG[ind.id] || {}).step) return null;
+    var s = ind.series || [];
+    for (var i = s.length - 1; i > 0; i--) {
+      if (s[i].value !== s[i - 1].value) {
+        return { from: s[i - 1].value, since: s[i], way: s[i].value > s[i - 1].value ? "up" : "down",
+                 change: deltaVs(ind, s[i - 1], "ytd") };
+      }
+    }
+    return null;
+  }
+  function moveText(ind, m) {
+    return fmtI(latest(ind).value, ind) + ", " + m.way + " from " + fmtI(m.from, ind) + "; in effect from " + fmtDate(m.since);
+  }
+
+  // A period takes "in" ("in 2026 Q3"); a single day takes "on".
+  function whenText(p) {
+    if (!p.label) return "on " + isoToText(p.date);
+    return /^Year to /.test(p.label) ? "in the year to " + p.label.slice(8) : "in " + p.label;
+  }
+
   // Auto-written caption: updates itself whenever the data changes.
   // "was" for a singular indicator name, "were" for a plural one.
   function wasWere(name) {
+    if (/\binflation\b/i.test(name)) return "was";   // "Tradables inflation" is one rate, whatever its first word
     var head = String(name).split(/[ (]/)[0];
     return /s$/i.test(head) && !/ss$/i.test(head) ? "were" : "was";
   }
 
   function caption(ind) {
-    var s = ind.series;
+    var s = ind.series || [];   // the at-risk cards pass chartPng a title and source but no series
     if (s.length < 2) return "";
+    var move = rateMove(ind);
+    if (move) return ind.name + " is " + moveText(ind, move) + ".";
     var last = s[s.length - 1], prev = s[s.length - 2], diff = last.value - prev.value;
-    var when = function (p) { return p.label ? (/^Year to /.test(p.label) ? "in the year to " + p.label.slice(8) : "in " + p.label) : "on " + isoToText(p.date); };
-    var base = ind.name + " " + wasWere(ind.name) + " " + fmtI(last.value, ind) + " " + when(last);
+    var base = ind.name + " " + wasWere(ind.name) + " " + fmtI(last.value, ind) + " " + whenText(last);
     // Two readings that round to the same displayed figure are not "up from" one another, however the raw
     // values compare: the Assault card read "was 56 ... up from 56".
     var shown = fmtI(last.value, ind) === fmtI(prev.value, ind);
     if (diff === 0 || shown) return base + ", " + (shown && diff !== 0 ? "little changed since " : "unchanged since ") + fmtDate(prev) + ".";
-    return base + ", " + (diff > 0 ? "up" : "down") + " from " + fmtI(prev.value, ind) + " " + when(prev) + ".";
+    return base + ", " + (diff > 0 ? "up" : "down") + " from " + fmtI(prev.value, ind) + " " + whenText(prev) + ".";
   }
 
   // ---- "new reading since your last visit" ----------------------------------------
@@ -830,15 +913,21 @@
         '<div class="tile-value">–</div><span class="tag">Coming soon</span><span class="sr-only">' + esc(c.tip) + "</span>";
       return el;
     }
-    var chg = c.change ? delta(ind, c.change) : null, cx = context(ind);
+    var chg = c.change ? delta(ind, c.change) : null, cx = context(ind), note = c.changeNote || "";
+    var move = rateMove(ind), period = fmtDate(latest(ind));
+    if (move) {
+      period = "In effect from " + fmtDate(move.since);
+      chg = { text: move.way + " from " + fmtI(move.from, ind), dir: move.change.dir };
+      note = "";
+    }
     el.innerHTML =
       '<div class="tile-top"><span class="label" title="' + esc(c.tip) + '">' + esc(c.label) + "</span>" +
       (isNew(ind) ? '<span class="newdot" title="New reading since your last visit" role="img" aria-label="New reading since your last visit"></span>' : "") + "</div>" +
       '<div class="tile-value">' + esc(fmtI(latest(ind).value, ind)) +
         (c.suffix ? " <small>" + esc(c.suffix) + "</small>" : "") + "</div>" +
-      '<div class="tile-meta"><span>' + esc(fmtDate(latest(ind))) + "</span>" +
+      '<div class="tile-meta"><span>' + esc(period) + "</span>" +
         (chg ? '<span class="chg chgm ' + chg.dir + '"><span class="chgv">' + esc(chg.text) + "</span> " +
-          esc(c.changeNote || "") + "</span>" : "") + "</div>" +
+          esc(note) + "</span>" : "") + "</div>" +
       (cx ? '<div class="tile-note">' + esc(cx.text) + "</div>" : "") +
       '<span class="sr-only">' + esc(c.tip) + "</span>";
     return el;
@@ -992,31 +1081,58 @@
     drop.forEach(function (n) { n.remove(); });
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     clone.removeAttribute("tabindex");
-    var w = parseInt(svg.getAttribute("width"), 10), h = parseInt(svg.getAttribute("height"), 10);
+    var box = svg.viewBox.baseVal;   // a drawing sized by CSS has a viewBox but no width or height
+    var w = parseInt(svg.getAttribute("width"), 10) || box.width, h = parseInt(svg.getAttribute("height"), 10) || box.height;
+    clone.setAttribute("width", w); clone.setAttribute("height", h);
     var ci = CFG[ind.id] || {}, thin = ci.palette === "authors";   // the authors' second line is a thin solid one, not a dashed one
-    var sub = ind.compare
+    var sub = ind.summary ? ind.summary : ind.compare
       ? (thin ? "Bold line: " : "Solid line: ") + (ci.legend || ind.name) +
         (thin ? ". Thin line: " : ". Dashed line: ") + (ci.legendB || ind.compare.name) + "."
       : caption(ind);
     var src = sourceText || ind.source || "";
     var foot = [(src ? "Source: " + src + ". " : "") + "NZ Vitals, " + SITE_HOST];
+    if (ind.vintage) foot.unshift(ind.vintage);
+    // The risk charts keep their key in HTML beside the drawing, so it has to be drawn again on the picture.
+    var keys = (ind.key || []).map(function (name, n) {
+      var bar = svg.querySelector(".rb" + n);
+      return { name: name, fill: bar ? getComputedStyle(bar).fill : "#111", hatch: n === 1 };
+    });
     if (svg.querySelector(".rec")) foot.push("Grey bands mark recessions (two or more quarters in a row of falling real GDP).");
     var img = new Image();
     img.onload = function () {
       var S = 2, pad = 16, W = w + pad * 2, cv = document.createElement("canvas"), g = cv.getContext("2d");
+      // Everything written on the picture is measured and wrapped first, because a narrow chart (a phone) would
+      // otherwise cut off the end of a line, which for the footer is the credit.
+      g.font = "700 17px Helvetica, Arial, sans-serif";
+      var titleLines = wrapLines(g, ind.name, W - pad * 2, 3);
       g.font = "12px Helvetica, Arial, sans-serif";
-      var subLines = wrapLines(g, sub, W - pad * 2, 2), headH = 48 + subLines.length * 17, footH = 14 + foot.length * 16;
+      var subLines = wrapLines(g, sub, W - pad * 2, ind.summary ? 8 : 3);
+      g.font = "11px Helvetica, Arial, sans-serif";
+      var footLines = [];
+      foot.forEach(function (ln) { footLines = footLines.concat(wrapLines(g, ln, W - pad * 2, 6)); });
+      var subY = 20 + titleLines.length * 20, keyY = subY + subLines.length * 17 + 2;
+      var headH = keyY + keys.length * 18 + 6, footH = 14 + footLines.length * 16;
       cv.width = W * S; cv.height = (headH + h + footH) * S;
       g = cv.getContext("2d");
       g.scale(S, S);
       g.fillStyle = "#fff"; g.fillRect(0, 0, W, headH + h + footH);
       g.textBaseline = "top"; g.fillStyle = "#111"; g.font = "700 17px Helvetica, Arial, sans-serif";
-      g.fillText(wrapLines(g, ind.name, W - pad * 2, 1)[0], pad, 14);
-      g.fillStyle = "#6b6b6b"; g.font = "12px Helvetica, Arial, sans-serif";
-      subLines.forEach(function (ln, n) { g.fillText(ln, pad, 40 + n * 17); });
+      titleLines.forEach(function (ln, n) { g.fillText(ln, pad, 14 + n * 20); });
+      g.font = "12px Helvetica, Arial, sans-serif";
+      keys.forEach(function (k, n) {
+        var y = keyY + n * 18;
+        g.fillStyle = k.fill; g.fillRect(pad, y + 1, 14, 10);
+        if (k.hatch) {   // the same stripes as the bars, so the two stay apart in greyscale
+          g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 2;
+          g.beginPath(); g.moveTo(pad + 2, y + 11); g.lineTo(pad + 9, y + 1); g.moveTo(pad + 7, y + 11); g.lineTo(pad + 14, y + 1); g.stroke();
+        }
+        g.fillStyle = "#6b6b6b"; g.fillText(k.name, pad + 20, y);
+      });
+      g.fillStyle = "#6b6b6b";
+      subLines.forEach(function (ln, n) { g.fillText(ln, pad, subY + n * 17); });
       g.drawImage(img, pad, headH, w, h);
       g.font = "11px Helvetica, Arial, sans-serif";
-      foot.forEach(function (ln, n) { g.fillText(ln, pad, headH + h + 8 + n * 16); });
+      footLines.forEach(function (ln, n) { g.fillText(ln, pad, headH + h + 8 + n * 16); });
       cv.toBlob(function (blob) { if (blob) cb(blob); }, "image/png");
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
@@ -1772,6 +1888,8 @@
     return then ? pctText((now / then - 1) * 100) : null;
   }
   // How a region compares with New Zealand: as a gap in points for rates, otherwise as a percentage.
+  // A combined region's "median" is worked out from its councils' medians, so it is not itself a median. Say so by name.
+  function mLabel(id, m, name) { return id === "income_median" && /\//.test(name) ? m.label + " (average of council medians)" : m.label; }
   function mVsNz(m, v, nat) {
     if (v == null || nat == null) return null;
     return m.unit === "%" || m.unit === "ratio" || m.unit === "dec1" ? mChange(m, v, nat) : pctText((v / nat - 1) * 100);
@@ -1800,14 +1918,16 @@
           if (!isSum) { var vs = mVsNz(m, v, nat); if (vs) parts.push(vs + " vs New Zealand"); }
           var c = back > 0 ? mChange(m, v, m.regions[n][i - back]) : null;
           if (c) parts.push(c + " since " + then);
-          return { name: n, v: v, val: mTxt(m, v), aria: n + ": " + m.label + " " + mTxt(m, v),
+          if (mLabel(id, m, n) !== m.label) parts.push("average of council medians");
+          return { name: n, v: v, val: mTxt(m, v), aria: n + ": " + mLabel(id, m, n) + " " + mTxt(m, v),
             tip: "<span>" + esc(n + " · " + mPeriod(m, yr)) + "</span><strong>" + esc(mTxt(m, v)) + "</strong><span>" + esc(parts.join(" · ")) + "</span>" };
         });
         return { fmt: function (v) { return mTxt(m, v); }, nat: isSum ? null : nat, rows: rows,
           note: esc(m.note) + " Latest: " + esc(mPeriod(m, yr)) + "." + (isSum || nat == null ? "" : " Dashed line: New Zealand overall (" + esc(mTxt(m, nat)) + ").") +
             (isSum && nat != null && id !== "intl_visits" ? " New Zealand: " + esc(mTxt(m, nat)) + "." : "") +
             (missing.length ? " No figure is published for " + esc(missing.join(", ")) + " (shown in grey)." : "") +
-            (m.agg === "wavg" ? " Regions made up of more than one council are population-weighted averages." : "") + src };
+            (m.agg === "wavg" ? (id === "income_median" ? " For the two regions that combine several councils, the figure is an average of the councils\u2019 medians weighted by population, not a true median."
+              : " Regions made up of more than one council are averages of the council figures, weighted by population.") : "") + src };
       }
     });
     return true;
@@ -2095,15 +2215,24 @@
   // Which indicator this page is for: the ?id= on indicator.html, or the meta tag the nightly job writes into a
   // pre-rendered page such as /unemployment-rate.html (scripts/prerender.py).
   // indicator.html and region.html ship without a canonical (one file serves many pages), so make one when needed.
+  // A pre-built page was given its title by the build, worded for search results, so it is left alone. The
+  // shells (indicator.html, region.html) serve any name and still need one written.
+  function setTitle(metaName, key, title) {
+    var m = document.querySelector('meta[name="' + metaName + '"]');
+    if (!m || m.getAttribute("content") !== key) document.title = title;
+  }
+
   function setCanonical(href) {
     var l = document.querySelector('link[rel="canonical"]');
     if (!l) { l = document.createElement("link"); l.rel = "canonical"; document.head.appendChild(l); }
     l.href = href;
   }
 
+  // Ids that have been replaced, so links shared before still arrive somewhere.
+  var OLD_IDS = { m_neet: "neet", m_underutilisation: "underutilisation" };
   function pageIndicatorId() {
     var q = new URLSearchParams(location.search).get("id");
-    if (q) return q;
+    if (q) return OLD_IDS.hasOwnProperty(q) ? OLD_IDS[q] : q;
     var m = document.querySelector('meta[name="nzv-id"]');
     return m ? m.getAttribute("content") : null;
   }
@@ -2117,7 +2246,7 @@
       return;
     }
     var c = CFG[ind.id] || { label: ind.name, tip: "" }, notes = NOTES[ind.id] || [c.tip || "", ""];
-    document.title = ind.name + " | NZ Vitals";
+    setTitle("nzv-id", ind.id, ind.name + " | NZ Vitals");
     // Each indicator is its own page, so give it its own canonical URL.
     if (SLUGS[ind.id]) setCanonical(absUrl(indHref(ind.id)));
 
@@ -2127,11 +2256,13 @@
       (prev ? '<a href="' + esc(indHref(prev.id)) + '">← ' + esc((CFG[prev.id] || {}).label || prev.name) + "</a>" : "<span></span>") +
       (next ? '<a href="' + esc(indHref(next.id)) + '">' + esc((CFG[next.id] || {}).label || next.name) + " →</a>" : "<span></span>") + "</nav>";
 
-    var head = '<p class="crumb"><a href="/">← Dashboard</a></p>' +
+    // The pre-built breadcrumb also links up to the topic page, so it is carried over.
+    var built = root.querySelector(".crumb");
+    var head = (built ? built.outerHTML : '<p class="crumb"><a href="/">← Dashboard</a></p>') +
       "<h1>" + esc(ind.name) + ' <span class="tag">' + esc(ind.frequency) + "</span>" + ownTag(ind.id) + "</h1>";
     var about = '<section class="about-ind"><h2 class="section-title">What it measures</h2><p>' + esc(notes[0]) + "</p>" +
       '<h2 class="section-title">Why it matters</h2><p>' + esc(notes[1]) + "</p></section>";
-    var src = '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a> · " + esc(ind.frequency) + "</p>";
+    var src = '<p class="source">' + (ind.placeholder ? "Planned source: " : "Source: ") + '<a href="' + esc(ind.url) + '">' + esc(ind.source) + "</a> · " + esc(ind.frequency) + termsHtml(ind) + "</p>";
 
     if (ind.placeholder) {
       root.innerHTML = head + '<p class="soon-text">Not connected to official data yet.</p>' + about + src + pn;
@@ -2140,12 +2271,16 @@
 
     var s = ind.series, last = latest(ind), step = c.step;
     var dPrev = deltaVs(ind, s[s.length - 2], "prev"), ya = yearAgo(s), dYear = ya ? deltaVs(ind, ya, "prev") : null, cx = context(ind);
+    var move = rateMove(ind);
+    var heroMeta = move
+      ? "In effect from " + esc(fmtDate(move.since)) + " · " + chgHtml(move.change) + " from " + esc(fmtI(move.from, ind))
+      : esc(fmtDate(last)) + (dPrev ? " · " + chgHtml(dPrev) + " " + esc(prevLabel(ind)) : "");
     // On an annual series the previous reading is a year ago, so the two change cards would be identical.
     var annual = /^(annual|year)/i.test(String(ind.frequency || ""));
     src = src.replace(/<\/p>$/, " · Latest reading: " + esc(fmtDate(last)) + (data.updated ? " · Site data refreshed " + esc(isoToText(data.updated)) : "") + "</p>");
     root.innerHTML = head +
       '<div class="hero"><div class="big">' + esc(fmtI(last.value, ind)) + (c.suffix ? " <small>" + esc(c.suffix) + "</small>" : "") + "</div>" +
-        '<div class="hero-meta">' + esc(fmtDate(last)) + (dPrev ? " · " + chgHtml(dPrev) + " " + esc(prevLabel(ind)) : "") + "</div></div>" +
+        '<div class="hero-meta">' + heroMeta + "</div></div>" +
       '<p class="lede">' + esc(caption(ind)) + "</p>" +
       (cx ? '<p class="context">' + esc(cx.sentence) + "</p>" : "") + staleNote(ind) +
       (upcoming(ind.id).length ? '<p class="context">Next release: ' + esc(releaseWhen(upcoming(ind.id)[0])) +
@@ -2164,6 +2299,8 @@
       revisionsHtml(ind) +
       citeHtml(ind, data) +
       '<details class="datasec"><summary>Data table and downloads</summary><div class="data-actions"><button type="button" class="btn" id="csv">Download CSV</button>' +
+        // The build writes a JSON file for each series in data.json; the MBIE ones are put together in the browser and have none.
+        (/^m_/.test(ind.id) ? "" : '<a class="linkbtn" href="data/series/' + encodeURIComponent(ind.id) + '.json" aria-label="JSON file for ' + esc(ind.name) + '">JSON</a>') +
         '<button type="button" class="btn" id="more"></button></div><div id="dtable"></div></details>' + pn;
 
     mountChart(root.querySelector(".chart-host"), ind);
@@ -2183,12 +2320,14 @@
       };
       $("stats").innerHTML =
         box("Latest", esc(fmtI(last.value, ind)), fmtDate(last)) +
-        box("Change on previous", chgHtml(dPrev), s.length > 1 ? "from " + fmtI(s[s.length - 2].value, ind) + " in " + fmtDate(s[s.length - 2]) : "") +
-        (annual ? "" : box("Change on a year ago", chgHtml(dYear), ya ? "from " + fmtI(ya.value, ind) + " in " + fmtDate(ya) : "")) +
+        (move ? box("Last change", chgHtml(move.change), "from " + fmtI(move.from, ind) + ", in effect from " + fmtDate(move.since))
+          : box("Change on previous", chgHtml(dPrev), s.length > 1 ? "from " + fmtI(s[s.length - 2].value, ind) + " " + whenText(s[s.length - 2]) : "")) +
+        (annual ? "" : box("Change on a year ago", chgHtml(dYear), ya ? "from " + fmtI(ya.value, ind) + " " + whenText(ya) : "")) +
         box("Highest (" + span + ")", esc(fmtI(hi.value, ind)), fmtDate(hi)) +
         box("Lowest (" + span + ")", esc(fmtI(lo.value, ind)), fmtDate(lo)) +
         (function () {
-          var u = unusual(ind);
+          // Where there is a target band, "about usual" can sit beside a rate that is outside it.
+          var u = c.band ? null : unusual(ind);
           if (!u) return "";
           return box("Against its own record", esc(u.how),
             (u.z >= 0 ? "+" : "\u2212") + Math.abs(u.z).toFixed(1) + " SD from the "
@@ -2200,14 +2339,25 @@
 
     // Data table (newest first) and CSV
     var all = false;
+    // The chart's second line gets its own column, so its figures can be read and quoted too.
+    var other = null, nameA = "Value", nameB = "";
+    if (ind.compare) {
+      other = {};
+      ind.compare.series.forEach(function (p) { other[p.date] = p.value; });
+      nameA = c.legend || ind.name;
+      nameB = c.legendB || ind.compare.name;
+    }
     function table() {
       var idx = s.map(function (_, k) { return k; }).reverse();
       if (!all) idx = idx.slice(0, 12);
-      $("dtable").innerHTML = '<table class="dtable"><thead><tr><th scope="col">Period</th><th scope="col" class="num">Value</th><th scope="col" class="num">Change on previous</th></tr></thead><tbody>' +
+      $("dtable").innerHTML = '<div class="tablewrap"><table class="dtable"><caption class="sr-only">' + esc(ind.name) + '</caption><thead><tr><th scope="col">Period</th><th scope="col" class="num">' + esc(nameA) + "</th>" +
+        (other ? '<th scope="col" class="num">' + esc(nameB) + "</th>" : "") + '<th scope="col" class="num">Change on previous</th></tr></thead><tbody>' +
         idx.map(function (k) {
           var d = k > 0 ? deltaVs({ id: ind.id, unit: ind.unit, series: [s[k]] }, s[k - 1], "prev") : null;
-          return "<tr><td>" + esc(fmtDate(s[k])) + '</td><td class="num">' + esc(fmtI(s[k].value, ind)) + '</td><td class="num">' + chgHtml(d) + "</td></tr>";
-        }).join("") + "</tbody></table>";
+          return "<tr><td>" + esc(fmtDate(s[k])) + '</td><td class="num">' + esc(fmtI(s[k].value, ind)) + '</td><td class="num">' +
+            (other ? (other[s[k].date] != null ? esc(fmtI(other[s[k].date], ind)) : "–") + '</td><td class="num">' : "") + chgHtml(d) + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+      markScrollers($("dtable"));
       $("more").textContent = all ? "Show latest 12" : "Show all " + s.length;
       $("more").hidden = s.length <= 12;
     }
@@ -2221,7 +2371,10 @@
     });
 
     $("csv").addEventListener("click", function () {
-      var rows = ["date,period,value"].concat(s.map(function (p) { return [p.date, '"' + fmtDate(p) + '"', p.value].join(","); }));
+      // The first three columns keep their names, so spreadsheets already built on them still work.
+      var rows = ["date,period,value" + (other ? ',"' + nameB.replace(/"/g, '""') + '"' : "")].concat(s.map(function (p) {
+        return [p.date, '"' + fmtDate(p) + '"', p.value].concat(other ? [other[p.date] != null ? other[p.date] : ""] : []).join(",");
+      }));
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], { type: "text/csv" }));
       a.download = "nz-vitals-" + ind.id + ".csv";
@@ -2229,20 +2382,42 @@
     });
   }
 
+  // A pre-built page already holds the figures and the explanation, so a failed download adds one line under
+  // the heading rather than replacing them. A shell with no heading has nothing to keep.
+  function loadFailed(root, err) {
+    var msg = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
+    var loading = root.querySelector(".status");
+    if (loading) loading.remove();
+    var h = root.querySelector("h1");
+    if (h) h.insertAdjacentHTML("afterend", msg); else root.innerHTML = msg;
+  }
+
+  // An optional part of a page: if its data is unusable, only that part goes.
+  function optional(sectionId, draw) {
+    try { draw(); } catch (e) {
+      if (window.console) console.warn("Skipped " + sectionId + ": " + e.message);
+      if ($(sectionId)) $(sectionId).hidden = true;
+    }
+  }
+
+  function fetchData() {
+    return fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json().then(retire);
+    });
+  }
+
+  // The files are asked for together: one after another, each waited a full round trip for the last.
   function startDetail() {
     rangeYears = 10;  // detail pages open on the last ten years
-    fetch("data/data.json", { cache: "no-cache" })
-      .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json().then(retire);
+    Promise.all([fetchData(), loadMetrics(), loadNotes(), loadRevisions(), loadReleases()])
+      .then(function (res) {
+        var data = res[0];
+        try { addMbie(data, res[1]); } catch (e) { /* the national series still draw */ }
+        findRecessions(data); renderDetail(data); setupRange(data);
+        showRefreshed(data);
       })
-      .then(function (data) { return loadMetrics().then(function (M) { addMbie(data, M); return data; }); })
-      .then(function (data) { return loadNotes().then(function () { return data; }); })
-      .then(function (data) { return loadRevisions().then(function () { return data; }); })
-      .then(function (data) { return loadReleases().then(function () { findRecessions(data); renderDetail(data); setupRange(data); }); })
-      .catch(function (err) {
-        $("detail").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
-      });
+      .catch(function (err) { loadFailed($("detail"), err); });
   }
 
   // ---- region page (region.html?r=Auckland) ---------------------------------------
@@ -2272,7 +2447,7 @@
       return;
     }
     var nat = R.national, H = R.history, hr = H.regions[name], hn = H.regions["New Zealand"], years = H.years;
-    document.title = name + " | NZ Vitals";
+    setTitle("nzv-region", name, name + " | NZ Vitals");
     setCanonical(absUrl(rurl(name)));
 
     // ---- numbers -------------------------------------------------------------
@@ -2387,9 +2562,9 @@
         '<article class="card bigchart">' + ctitle("Business units, " + name, "2000 = 100") + '<div class="chart-host" data-h="240" id="ch-biz"></div></article>' + csrc(prof.source, prof.url) +
         '<p class="hint">Business units, February each year, with 2000 set to 100 so the region and New Zealand can be compared.</p>' +
         '<details class="datasec"><summary>Data tables: industries and last ten years</summary><h3 class="group-title">Biggest industries, year to March ' + esc(prof.industryYear) + '</h3>' +
-        '<table class="dtable"><thead><tr><th scope="col">Industry</th><th scope="col" class="num">Share of ' + esc(name.length > 14 ? "region" : name) + ' GDP</th><th scope="col" class="num">New Zealand</th></tr></thead><tbody>' + rowsInd + "</tbody></table>" +
+        '<div class="tablewrap"><table class="dtable"><thead><tr><th scope="col">Industry</th><th scope="col" class="num">Share of ' + esc(name.length > 14 ? "region" : name) + ' GDP</th><th scope="col" class="num">New Zealand</th></tr></thead><tbody>' + rowsInd + "</tbody></table></div>" +
         '<h3 class="group-title">Last ten years</h3>' +
-        '<table class="dtable"><thead><tr><th scope="col">Year to March</th><th scope="col" class="num">Nominal GDP per person</th><th scope="col" class="num">New Zealand</th><th scope="col" class="num">Difference</th><th scope="col" class="num">Total nominal GDP</th><th scope="col" class="num">Business units</th></tr></thead><tbody>' + rowsYr + "</tbody></table>" + "</details>" +
+        '<div class="tablewrap"><table class="dtable"><thead><tr><th scope="col">Year to March</th><th scope="col" class="num">Nominal GDP per person</th><th scope="col" class="num">New Zealand</th><th scope="col" class="num">Difference</th><th scope="col" class="num">Total nominal GDP</th><th scope="col" class="num">Business units</th></tr></thead><tbody>' + rowsYr + "</tbody></table></div>" + "</details>" +
         '<p class="source">Source: <a href="' + esc(prof.url) + '">' + esc(prof.source) + "</a>. " + esc(prof.licence) + ". " +
           (/\//.test(name) ? "This region combines more than one regional council. " : "") +
           'More on this region elsewhere: <a href="https://webrear.mbie.govt.nz/">MBIE Regional Economic Activity tool</a> · <a href="https://regions.infometrics.co.nz/new-zealand">Infometrics Regional Economic Profile</a> (an independent site, not part of NZ Vitals).</p></section>';
@@ -2403,7 +2578,7 @@
       var blocks = ids.map(function (id) {
         var m = M.metrics[id], rv = m.regions[name], first = mFirst(rv), li = -1, k2;
         for (k2 = rv.length - 1; k2 >= 0; k2--) if (rv[k2] != null) { li = k2; break; }
-        var title = '<h3 class="group-title">' + esc(m.label) + "</h3>";
+        var label = mLabel(id, m, name), title = '<h3 class="group-title">' + esc(label) + "</h3>";
         if (li < 0) return '<div class="mblock" id="m-' + esc(id) + '">' + title + '<p class="msum">Not published for this region.</p></div>';
         var yr = m.years[li], v = rv[li], nat = m.national[li], isSum = m.agg === "sum", parts = [];
         var back = Math.min(5, li - first), then = back > 0 ? m.years[li - back] : null;
@@ -2414,17 +2589,17 @@
         if (c) bits.push(c + " since " + then);
         var rid = "mc-" + id;
         var series = function (arr) { var o = []; m.years.forEach(function (y, i) { if (arr[i] != null) o.push({ date: mDate(m, y), label: m.yearEnd === "census year" ? "Census " + y : "Year to " + m.yearEnd + " " + y, value: arr[i] }); }); return o; };
-        var ind = { id: "region_" + id, name: name + " " + m.label.charAt(0).toLowerCase() + m.label.slice(1), unit: m.unit, fullRange: true, series: series(rv) };
+        var ind = { id: "region_" + id, name: name + " " + label.charAt(0).toLowerCase() + label.slice(1), unit: m.unit, fullRange: true, series: series(rv) };
         if (!isSum) ind.compare = { name: "New Zealand", series: series(m.national) };
         mCharts.push([rid, ind]);
         return '<div class="mblock" id="m-' + esc(id) + '">' +
-          '<article class="card bigchart">' + ctitle(m.label, name) + '<div class="chart-host" data-h="200" id="' + rid + '"></div></article>' +
+          '<article class="card bigchart">' + ctitle(label, name) + '<div class="chart-host" data-h="200" id="' + rid + '"></div></article>' +
           '<p class="msum">' + esc(bits.join(" · ")) + "</p>" + csrc(mSource(M, g).source, mSource(M, g).url) +
           '<p class="hint">' + esc(m.why) + (isSum ? "" : " Dashed line: New Zealand overall.") + "</p></div>";
       }).join("");
       mPanes.push({ id: g.id, title: g.title, html: '<section><h2 class="section-title">' + esc(g.title) + "</h2>" + '<div class="mgrid">' + blocks + "</div>" +
         '<p class="source">Source: <a href="' + esc(mSource(M, g).url) + '">' + esc(mSource(M, g).source) + "</a>. " + esc(mSource(M, g).licence) + ". " +
-        (g.id !== "children" && /\//.test(name) ? "This region combines more than one regional council, so averages are weighted by population. " : "") + "</p></section>" });
+        (g.id !== "children" && /\//.test(name) ? "This region combines more than one regional council, so these figures are averages of the council figures, weighted by population. " : "") + "</p></section>" });
     });
     var tabBtns = [["earn", "Earnings"]].concat(econ ? [["econ", "Economy"]] : [])
       .concat(mPanes.map(function (x) { return [x.id, x.title]; })).concat(popInd ? [["pop", "Population"]] : []);
@@ -2486,6 +2661,7 @@
       if (!btn) return false;
       [].forEach.call($("ptabs").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === btn)); });
       tabBtns.forEach(function (t) { var el = $("pp-" + t[0]); if (el) el.hidden = t[0] !== id; });
+      markScrollers(root);
       charts.forEach(function (f) { f(); });
       return true;
     }
@@ -2533,13 +2709,14 @@
       var key = metric === "hourly" ? "median_hourly" : "median_weekly", u = metric === "hourly" ? "NZ$/h" : "NZ$/wk";
       var idx = years.map(function (_, i) { return i; }).reverse().filter(function (i) { return hr[key][i] != null; });
       var shown = all ? idx : idx.slice(0, 12);
-      $("dtable").innerHTML = '<table class="dtable"><thead><tr><th scope="col">Year to June</th><th scope="col" class="num">' + esc(name.length > 14 ? "Region" : name) +
+      $("dtable").innerHTML = '<div class="tablewrap"><table class="dtable"><thead><tr><th scope="col">Year to June</th><th scope="col" class="num">' + esc(name.length > 14 ? "Region" : name) +
         '</th><th scope="col" class="num">New Zealand</th><th scope="col" class="num">Difference</th><th scope="col" class="num">People employed</th></tr></thead><tbody>' +
         shown.map(function (i) {
           var d = hn[key][i] != null ? gap(hr[key][i], hn[key][i]) : null;
           return "<tr><td>" + years[i] + '</td><td class="num">' + esc(fmt(hr[key][i], u)) + '</td><td class="num">' + (hn[key][i] != null ? esc(fmt(hn[key][i], u)) : "–") +
             '</td><td class="num">' + (d == null ? "–" : pctHtml(d)) + '</td><td class="num">' + (hr.people[i] != null ? esc(fmt(hr.people[i], "000")) : "–") + "</td></tr>";
-        }).join("") + "</tbody></table>";
+        }).join("") + "</tbody></table></div>";
+      markScrollers($("dtable"));
       $("more").textContent = all ? "Show latest 12" : "Show all " + idx.length;
       $("more").hidden = idx.length <= 12;
     }
@@ -2547,13 +2724,13 @@
     $("more").addEventListener("click", function () { all = !all; table(); });
 
     if (popInd) {
-      $("ptable").innerHTML = '<h3 class="group-title">Population</h3><table class="dtable"><thead><tr><th scope="col">Year to 30 June</th><th scope="col" class="num">People</th>' +
+      $("ptable").innerHTML = '<h3 class="group-title">Population</h3><div class="tablewrap"><table class="dtable"><thead><tr><th scope="col">Year to 30 June</th><th scope="col" class="num">People</th>' +
         '<th scope="col" class="num">Share of New Zealand</th><th scope="col" class="num">Change since ' + esc(P.baseYear) + "</th></tr></thead><tbody>" +
         P.years.map(function (y) {
           var v = pi.values[String(y)], d = (v / pBase - 1) * 100;
           return "<tr><td>" + y + (y === P.baseYear ? " (base year)" : " (projected)") + '</td><td class="num">' + esc(Math.round(v).toLocaleString("en-NZ")) +
             '</td><td class="num">' + esc((v / P.national[String(y)] * 100).toFixed(1)) + '%</td><td class="num">' + (y === P.baseYear ? "–" : pctHtml(d)) + "</td></tr>";
-        }).join("") + "</tbody></table>";
+        }).join("") + "</tbody></table></div>";
     }
 
     $("csv").addEventListener("click", function () {
@@ -2576,7 +2753,7 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json().then(retire);
       }), profile, loadMetrics()])
-      .then(function (res) { renderRegion(res[0], res[1], res[2]); setupRange(); })
+      .then(function (res) { renderRegion(res[0], res[1], res[2]); setupRange(); showRefreshed(res[0]); })
       .catch(function (err) {
         // A pre-rendered region page keeps its static h1 and key figures when the data fails to load; only region.html's
         // "Loading…" placeholder (which has no h1) is replaced outright.
@@ -2585,7 +2762,7 @@
       });
   }
 
-  // ---- release calendar (data/releases.json, edited by hand) --------------------------------
+  // ---- release calendar (data/releases.json; the OCR dates are entered by hand) -------------
   // Dates marked "confirmed" come from the Reserve Bank's published schedule; the rest are expected dates and are labelled so.
 
   var releases = { items: [], calendars: [] };
@@ -2593,7 +2770,7 @@
   function loadReleases() {
     return fetch("data/releases.json", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.items) releases = j; })
+      .then(function (j) { if (j && Array.isArray(j.items)) releases = j; })
       .catch(function () { /* optional: pages work without it */ });
   }
 
@@ -2659,10 +2836,16 @@
       g.inds.forEach(function (ind) {
         if (ind.placeholder || !ind.series.length) { soon.push(ind.name); return; }
         var c = CFG[ind.id] || {}, chg = c.change ? delta(ind, c.change) : null, cx = context(ind), l = latest(ind);
+        var move = rateMove(ind), period = fmtDate(l), note = c.changeNote || "";
+        if (move) {
+          period = "In effect from " + fmtDate(move.since);
+          chg = move.change;
+          note = "from " + fmtI(move.from, ind);
+        }
         sources[ind.source] = ind.url;
         rows += "<tr><td><a href=\"" + esc(indHref(ind.id)) + '">' + esc(c.label || ind.name) + "</a></td>" +
           '<td class="num"><b>' + esc(fmtI(l.value, ind)) + "</b>" + (c.suffix ? " " + esc(c.suffix) : "") + "</td>" +
-          "<td>" + esc(fmtDate(l)) + '</td><td class="num">' + (chg ? chgHtml(chg) + " <small>" + esc(c.changeNote || "") + "</small>" : "–") + "</td>" +
+          "<td>" + esc(period) + '</td><td class="num">' + (chg ? chgHtml(chg) + " <small>" + esc(note) + "</small>" : "–") + "</td>" +
           "<td>" + (cx ? esc(cx.text) : "–") + "</td></tr>";
       });
       // The section's name sits in the first header cell as well as above the table. On paper a table can run
@@ -2685,20 +2868,15 @@
   }
 
   function startBriefing() {
-    fetch("data/data.json", { cache: "no-cache" })
-      .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json().then(retire);
+    // The briefing claims to list every connected indicator, so it needs the MBIE and child-poverty series
+    // too. Without them it silently dropped 18 of them and the whole Crime and education group.
+    Promise.all([fetchData().then(function (d) { showRefreshed(d); return d; }), loadMetrics(), loadNotes(), loadReleases()])
+      .then(function (res) {
+        var data = res[0];
+        try { addMbie(data, res[1]); } catch (e) { /* the national series still list */ }
+        renderBriefing(data);
       })
-      .then(function (d) { showRefreshed(d); return d; })
-      // The briefing claims to list every connected indicator, so it needs the MBIE and child-poverty series
-      // too. Without this it silently dropped 18 of them and the whole Crime and education group.
-      .then(function (data) { return loadMetrics().then(function (M) { addMbie(data, M); return data; }); })
-      .then(function (data) { return loadNotes().then(function () { return data; }); })
-      .then(function (data) { return loadReleases().then(function () { renderBriefing(data); }); })
-      .catch(function (err) {
-        $("briefing").innerHTML = '<p class="status">Could not load data (' + esc(err.message) + ").</p>";
-      });
+      .catch(function (err) { loadFailed($("briefing"), err); });
   }
 
   // ---- updates page (updates.html): the feed, in a form a person can read --------------
@@ -2732,11 +2910,11 @@
         var html = '<h2>Recent updates</h2><div class="feedlist">', day = null;
         items.forEach(function (i) {
           if (i.published !== day) { day = i.published; html += '<h3 class="feedday">' + esc(isoToText(day)) + "</h3>"; }
-          var v = typeof i.value === "number"
-            ? String(Math.round(i.value * 100) / 100) + (i.unit === "%" ? "%" : "")
-            : "a new reading";
+          var v = typeof i.value === "number" ? fmtI(i.value, i) : "a new reading";
+          // A daily series is labelled with its ISO date; show it as dates are shown elsewhere.
+          var daily = ISO_DAY.test(String(i.label));
           html += '<div class="feeditem"><p class="feedline"><a href="' + esc("/" + (i.slug || "")) + '">' +
-            esc(i.name) + "</a> \u2014 <strong>" + esc(v) + "</strong> for " + esc(i.label) + "</p>" +
+            esc(i.name) + "</a> \u2014 <strong>" + esc(v) + "</strong> " + (daily ? "on " + esc(isoToText(i.label)) : "for " + esc(i.label)) + "</p>" +
             '<p class="feedsrc">' + esc(i.source || "official statistics") + "</p></div>";
         });
         root.innerHTML = html + "</div>";
@@ -2779,10 +2957,17 @@
   if ($("detail")) { startDetail(); return; }
   if ($("rpage")) { startRegion(); return; }
   setupRange();
+  // The at-risk figures come from their own file, so they are drawn (or dropped) on their own.
+  fetch("data/at_risk.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    .then(function (d) {
+      optional("atrisk", function () {
+        renderAtRisk(d);
+        if ($("atrisk-grid") && !$("atrisk-grid").children.length) $("atrisk").hidden = true;
+      });
+    });
   Promise.all([
     loadReleases(),
     loadRevisions(),
-    fetch("data/at_risk.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { if (d) renderAtRisk(d); return d; }),
     fetch("data/data.json", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json().then(retire);
@@ -2793,8 +2978,8 @@
     loadMetrics()
   ])
     .then(function (res) {
-      var data = res[3], geo = res[4], profile = res[5], metrics = res[6];
-      addMbie(data, metrics);
+      var data = res[2], geo = res[3] && res[3].regions ? res[3] : null, profile = res[4], metrics = res[5];
+      try { addMbie(data, metrics); } catch (e) { metrics = null; }
       var by = {};
       data.indicators.forEach(function (ind) { by[ind.id] = ind; });
 
@@ -2804,6 +2989,10 @@
       // Everything else is still charted under Trends and has its own page.
       var shown = 0;
       KEY_TILES.forEach(function (id) { if (by[id]) { $("tiles").appendChild(tile(by[id])); shown++; } });
+      if (!shown) throw new Error("no indicators");
+      // The build may write a plain copy of the figures into the page. It goes only now the tiles are in place,
+      // in the same task, so there is never a frame with neither (or both) and the page does not jump.
+      if ($("home-static")) $("home-static").remove();
       // The grid has a fixed column count so every tile is the same width. When the tiles do not divide into it
       // exactly, blanks finish the last row, otherwise the bordered block ends with a notch cut out of it.
       // The widest layout is six across; a blank is enough to close a row at any of the narrower counts too.
@@ -2813,34 +3002,54 @@
         blank.setAttribute("aria-hidden", "true");
         $("tiles").appendChild(blank);
       }
-      QUESTIONS.forEach(function (q) { $("qgrid").appendChild(question(q, by)); });
-      if ($("potential-grid")) {
+      optional("questions", function () {
+        QUESTIONS.forEach(function (q) { $("qgrid").appendChild(question(q, by)); });
+      });
+      optional("potential", function () {
+        if (!$("potential-grid")) return;
         ["output_gap", "potential_growth"].forEach(function (id) {
           if (!by[id]) return;
           var card = trendCard(by[id], 3), host = card.querySelector(".chart-host");
+          card.id = "estimate-" + id;   // the same series also has a card under Trends, and ids must be unique
           card.setAttribute("data-find", (by[id].name + " output gap potential growth " + (by[id].source || "")).toLowerCase());
           $("potential-grid").appendChild(card);
           if (host) mountChart(host, by[id]);
         });
         if ($("potential-grid").children.length) $("potential").hidden = false;
-      }
-      if ($("releases") && upcoming().length) {
+      });
+      optional("releases", function () {
+        if (!$("releases") || !upcoming().length) return;
         $("releases-body").innerHTML = releasesHtml(4);
         $("releases").hidden = false;
-      }
+      });
       // One Regions section with a tab for each view. Economy and Population are optional: their tabs only appear
       // when the data is there (data/regional_profile.json, and population in data.json).
+      // Each tab is drawn on its own: a bad file costs that tab, and the section goes only if none can be drawn.
       var tabs = [];
-      if (profile && profile.regions && $("economy-body")) { renderEconomy(profile, $("economy-body"), geo); tabs.push(["economy", "Economy"]); }
-      if (metrics && metrics.metrics) metrics.groups.forEach(function (g) {
-        var host = ensurePane(g.id, g.blurb);
-        if (host && renderMetricGroup(metrics, g, host, geo)) tabs.push([g.id, g.title]);
+      var tab = function (id, title, draw) {
+        try { if (draw() !== false) tabs.push([id, title]); }
+        catch (e) {
+          if (window.console) console.warn("Skipped regions tab " + id + ": " + e.message);
+          if ($("pane-" + id)) $("pane-" + id).hidden = true;
+        }
+      };
+      if (profile && profile.regions && $("economy-body")) tab("economy", "Economy", function () { renderEconomy(profile, $("economy-body"), geo); });
+      optional("regions", function () {
+        if (metrics && metrics.metrics) metrics.groups.forEach(function (g) {
+          tab(g.id, g.title, function () {
+            var host = ensurePane(g.id, g.blurb);
+            return !!host && renderMetricGroup(metrics, g, host, geo);
+          });
+        });
+        tab("earnings", "Earnings", function () { renderRegions(data.regions, $("regions-body"), geo); });
+        if (data.population && $("population-body")) tab("population", "Population", function () { renderPopulation(data.population, $("population-body"), geo); });
+        if (!tabs.length) throw new Error("no regional data");
+        setupRegionTabs(tabs);
       });
-      renderRegions(data.regions, $("regions-body"), geo); tabs.push(["earnings", "Earnings"]);
-      if (data.population && $("population-body")) { renderPopulation(data.population, $("population-body"), geo); tabs.push(["population", "Population"]); }
-      setupRegionTabs(tabs);
-      renderTrends(data);
-      trimRange($("range"), data.indicators);
+      optional("trends", function () {
+        renderTrends(data);
+        trimRange($("range"), data.indicators);
+      });
 
       // "As of" = the date of the newest real (non-placeholder) observation.
       var real = data.indicators.filter(function (i) { return !i.placeholder; })
@@ -2852,5 +3061,10 @@
     })
     .catch(function (err) {
       $("status").textContent = "Could not load data (" + err.message + ").";
+      // Headings with nothing under them look broken. Figures written into the page by the build are kept.
+      ["key-indicators", "questions", "potential", "regions", "trends", "releases"].forEach(function (id) {
+        var sec = $(id);
+        if (sec && !sec.querySelector("#home-static") && !sec.querySelector(".tile")) sec.hidden = true;
+      });
     });
 })();

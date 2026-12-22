@@ -13,6 +13,7 @@ Testing without the network: set NZV_B2_FILE / NZV_B1_FILE to downloaded copies
 of hb2-daily-close.xlsx / hb1-monthly.xlsx (NZV_B2M_FILE for hb2-monthly-close.xlsx).
 """
 import calendar
+import contextlib
 import csv
 import io
 import json
@@ -23,6 +24,7 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import namedtuple
 from datetime import date, datetime
 from pathlib import Path
 
@@ -32,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import statsnz   # Stats NZ public release files (scripts/statsnz.py)
 import prerender  # writes a real HTML page per indicator (scripts/prerender.py)
+import release_calendar  # upcoming release dates from Stats NZ (scripts/release_calendar.py)
 DATA_FILE = ROOT / "data" / "data.json"
 # One file per indicator at data/series/<id>.json and .csv. Dataset markup points at these exact paths, so the
 # naming must not change. The nightly workflow does not yet git-add this folder (see write_series()).
@@ -129,6 +132,154 @@ def bump_sitemap(today, indicators=(), regions=()):
                             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n")
 
 
+# ---- where each figure came from ----
+# Every loader reports "live" (downloaded this run), "backup" (downloaded from a stand-in source) or "repo_copy" (a
+# file in the repository). Only the first two may move last_fetch_ok. A repo copy makes news or logs revisions only if
+# it reaches past what is published (someone uploaded a newer file): re-reading an old file teaches nothing new.
+_SOURCE_RANK = {"live": 0, "backup": 1, "repo_copy": 2}
+_TRACKS = []   # stack of lists; the innermost one collects (kind, file name) from whatever is loading now
+_STATSNZ_LIVE = "Stats NZ download"   # marks figures that came with a fresh copy of statsnz_series.csv
+
+
+@contextlib.contextmanager
+def tracking():
+    """Collect the sources read inside the block. Nothing passes to an outer block unless the caller says so,
+    because history splices and comparison lines must not decide where the latest figure came from."""
+    box = []
+    _TRACKS.append(box)
+    try:
+        yield box
+    finally:
+        _TRACKS.pop()
+
+
+def used(kind, name=None):
+    if _TRACKS:
+        _TRACKS[-1].append((kind, name))
+
+
+def _worst(box):
+    """The least fresh of the sources combined. No report at all counts as a repo copy, so that a loader that forgets
+    to report can never earn a stamp."""
+    return max((k for k, _ in box), key=_SOURCE_RANK.get, default="repo_copy")
+
+
+def _used_as_backup(box):
+    """Pass on what a stand-in source read: a download from it is "backup", a repo file is still "repo_copy"."""
+    for kind, name in box:
+        used("backup" if kind == "live" else kind, name)
+
+
+# statsnz.load() falls back to its repo copy with only a printed warning, and records the dataset in _FAILED when it
+# does. Wrapping points(), which every statsnz series goes through, reads that without editing statsnz.py.
+# tests/ fails if statsnz.py stops keeping that record.
+_statsnz_points = statsnz.points
+_statsnz_migration = statsnz.migration_annual
+
+
+def _tracked_points(name):
+    try:
+        return _statsnz_points(name)
+    finally:
+        if statsnz.REFS[name][0] in statsnz._FAILED:
+            used("repo_copy", "data/raw/statsnz_series.csv")
+        else:
+            used("live", _STATSNZ_LIVE)
+
+
+def _tracked_migration(*args, **kwargs):
+    out = _statsnz_migration(*args, **kwargs)   # has no repo copy: it downloads or raises
+    used("live")
+    return out
+
+
+statsnz.points = _tracked_points
+statsnz.migration_annual = _tracked_migration
+
+
+# ---- refusing a fetch that would take the site backwards ----
+# A source that answers with a short, old or wrong file looks like success to everything else. These compare what was
+# fetched with what is published. NZV_ACCEPT=gini,terms_of_trade lets a genuine rebasing or deliberate cut through.
+LOST_POINTS_MAX = 0.05    # share of the published points that may disappear (a few OCR change points); one point always may
+# A value has "moved" only if it shifts by more than this share of the series' own interquartile range. It has to be
+# wide: agencies routinely re-estimate a whole seasonally adjusted or composite series, and a guard that refuses that
+# would freeze the series for good. At 0.5 every update in the history of data.json is accepted, including GDP moving
+# from FRED to Stats NZ (29% moved), while dividing by 100 or flipping the sign is still caught on all 39 series.
+MOVED_TOLERANCE = 0.5
+MOVED_SHARE_MAX = 0.35    # refuse when more than this share of the shared values have moved
+# The authors' own estimates. Their weekly R job may re-estimate every past value, and a change of method is theirs to
+# make, so only the dates, the length and the allowed range are checked.
+REESTIMATED = {"output_gap", "potential_growth"}
+MOVED_FEW = 3             # never refuse over this few values, so one revised year cannot block a short annual series
+# Series cut off on purpose. The cut is applied to what is fetched, to what is carried forward and to the published
+# side of the comparison, so the guard does not read the cut itself as lost history.
+GINI_START = "2010-01-01"   # the owner asked for the Gini chart to start in 2010
+
+
+def accepted(ind_id):
+    return ind_id in {x.strip() for x in os.environ.get("NZV_ACCEPT", "").split(",")}
+
+
+def trimmed(ind_id, series):
+    start = {"ocr": OCR_START, "gini": GINI_START}.get(ind_id, "")   # OCR_START is explained where it is defined
+    return [p for p in series if p["date"] >= start]
+
+
+def regression(old, new, reestimated=False):
+    """Why series `new` should not replace the published `old`, or None."""
+    if not old:
+        return None
+    if not new:
+        return "no figures at all"
+    if new[-1]["date"] < old[-1]["date"]:
+        return f"ends {new[-1]['date']}, earlier than the published {old[-1]['date']}"
+    lost_start = sum(p["date"] < new[0]["date"] for p in old)
+    # A capped window (CPI keeps 400 quarters) drops its oldest point with each new one, hence the small allowance.
+    if lost_start > max(1, len(old) // 100):
+        return f"starts {new[0]['date']}, later than the published {old[0]['date']}"
+    if len(new) < len(old) - max(1, len(old) * LOST_POINTS_MAX):
+        return f"has {len(new)} points against {len(old)} published"
+    if reestimated:
+        return None
+    before = {p["date"]: p["value"] for p in old}
+    shared = [(before[p["date"]], p["value"]) for p in new if p["date"] in before]
+    values = sorted(before.values())
+    spread = values[(3 * len(values)) // 4] - values[len(values) // 4]
+    moved = sum(abs(b - a) > max(MOVED_TOLERANCE * spread, 1e-9) for a, b in shared)
+    if moved > max(MOVED_FEW, MOVED_SHARE_MAX * len(shared)):
+        return f"{moved} of {len(shared)} published values are materially different (wrong units, or a rebasing?)"
+    return None
+
+
+def _figures(series):
+    return [(p["date"], p["value"]) for p in series]
+
+
+def refusal(ind_id, prev, series, kind, mixed=False):
+    """Why the fetched series must not replace the published entry `prev`, or None. `mixed` means part of it was
+    downloaded: GDP per person divides live GDP by a hand-uploaded population, so a revision to GDP changes it although
+    the uploaded file has not moved."""
+    if accepted(ind_id) or not prev or prev.get("placeholder"):
+        return None
+    if ind_id == "real_wages":
+        return None   # made from two series that have each passed this test, so it must follow them
+    old = trimmed(ind_id, prev.get("series") or [])
+    reason = regression(old, series, ind_id in REESTIMATED)
+    if reason:
+        return reason
+    # A repo copy can be an older vintage with the same last quarter. It may only replace downloaded figures if it
+    # reaches further or says exactly the same.
+    if (kind == "repo_copy" and not mixed and prev.get("fetched_from") != "repo_copy" and old
+            and series[-1]["date"] <= old[-1]["date"] and _figures(series) != _figures(old)):
+        return "the download failed and the repo copy is no newer than what is published, but differs from it"
+    return None
+
+
+Run = namedtuple("Run", "errors notes kept behind")   # what the summary at the end reports
+_CURRENT = None          # (id, published entry, Run) of the indicator being fetched, for _newest()
+_SUSPECT_STATSNZ = []    # ids whose fresh Stats NZ figures were refused
+
+
 BROWSER_HEADERS = {
     # Some sites refuse requests that don't look like a normal browser visit.
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -157,10 +308,12 @@ def get_file(url, env_var, allow_raw=True):
     The repo copy is never cached as if it were a download (that would hide the failure from the next series using the same file).
     """
     if url in _RAW:
+        used("live")
         return _RAW[url]
     local = os.environ.get(env_var)
     if local:
         _RAW[url] = Path(local).read_bytes()
+        used("live")   # a test file stands in for the download
         return _RAW[url]
     try:
         if url in _FAILED:
@@ -169,6 +322,7 @@ def get_file(url, env_var, allow_raw=True):
         if not raw.startswith(b"PK"):  # .xlsx files are zip files
             raise ValueError("response was not an Excel file")
         _RAW[url] = raw
+        used("live")
         return raw
     except Exception as exc:
         _FAILED[url] = str(exc)
@@ -176,6 +330,7 @@ def get_file(url, env_var, allow_raw=True):
         if not allow_raw or not fallback.exists():
             raise
         print(f"WARNING: download failed ({exc}); using {fallback.name} from the repo.", file=sys.stderr)
+        used("repo_copy", f"data/raw/{fallback.name}")
         return fallback.read_bytes()
 
 
@@ -235,6 +390,7 @@ def _ind(id, name, unit, freq, source, url, lo, hi):
 
 
 # Order here = order of the tiles on the page. Only the series is fetched.
+REAL_WAGES_SRC = "NZ Vitals calculation from the Stats NZ Labour Cost Index and the Consumers Price Index (via the OECD)"
 INDICATORS = [
     _ind("gdp", "Real GDP growth (q/q)", "%", "Quarterly", STATS_GDP, STATS_GDP_URL, -15, 15),
     _ind("gdp_annual", "Real GDP growth (annual average)", "%", "Quarterly", STATS_GDP, STATS_GDP_URL, -15, 15),
@@ -244,6 +400,8 @@ INDICATORS = [
     _ind("employment", "Employment growth (annual)", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, -10, 12),
     _ind("unemployment", "Unemployment rate", "%", "Quarterly", "Stats NZ Household Labour Force Survey", STATS_LABOUR_URL, 0, 20),
     _ind("wages_private", "Average hourly earnings (annual)", "%", "Quarterly", "Stats NZ Quarterly Employment Survey, via the Reserve Bank (table M9)", "https://www.rbnz.govt.nz/statistics/m9", -5, 20),
+    # Not downloaded: worked out below from the wage and CPI figures this run publishes, so the three always agree.
+    _ind("real_wages", "Real wage growth (annual)", "%", "Quarterly", REAL_WAGES_SRC, STATS_LABOUR_URL, -15, 15),
     _ind("exports_vol", "Export volumes (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -30, 30),
     _ind("imports_vol", "Import volumes (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -30, 30),
     _ind("gne", "Real domestic demand (annual)", "%", "Quarterly", "Stats NZ national accounts, via the Reserve Bank (table M5)", "https://www.rbnz.govt.nz/statistics/m5", -25, 30),
@@ -267,8 +425,8 @@ INDICATORS = [
     _ind("core_cpi", "Core inflation (sectoral factor model)", "%", "Quarterly", "Reserve Bank of New Zealand", "https://www.rbnz.govt.nz/statistics/m1", -2, 15),
     _ind("food_cpi", "Food price inflation (annual)", "%", "Quarterly", "Stats NZ Consumers Price Index, via the Reserve Bank (table M1)", "https://www.rbnz.govt.nz/statistics/m1", -10, 30),
     _ind("houses", "House price growth (annual)", "%", "Quarterly", "BIS via FRED", "https://fred.stlouisfed.org/series/QNZN628BIS", -40, 70),
-    _ind("consumer_conf", "Consumer confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
-    _ind("business_conf", "Business confidence", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
+    _ind("consumer_conf", "Consumer confidence (OECD)", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
+    _ind("business_conf", "Business confidence (OECD)", "index", "Monthly", "OECD", "https://data-explorer.oecd.org/", 70, 130),
     _ind("current_account", "Current account balance", "NZ$bn", "Quarterly", "OECD", "https://data-explorer.oecd.org/", -20, 15),
     _ind("gini", "Income inequality (Gini coefficient)", "Gini", "Annual", "OECD Income Distribution Database", "https://data-explorer.oecd.org/", 0.1, 0.7),
     _ind("retail_sales", "Retail sales, value (annual)", "%", "Quarterly", "Stats NZ Retail Trade Survey", "https://www.stats.govt.nz/topics/retail-trade", -30, 40),
@@ -324,10 +482,12 @@ def fetch_gini():
         data = _gini_rows(http_get(OECD_GINI_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))
         if len(data) < 5:
             raise ValueError("too few rows")
+        used("live")
     except Exception as exc:
         print(f"WARNING: OECD Gini download failed ({type(exc).__name__}: {exc}); using data/raw/OECD_Gini_NZL.csv.", file=sys.stderr)
         data = _gini_rows((RAW_DIR / "OECD_Gini_NZL.csv").read_text(encoding="utf-8-sig"))
-    return [{"date": f"{y}-12-31", "label": str(y), "value": round(data[y], 3)} for y in sorted(data)]
+        used("repo_copy", "data/raw/OECD_Gini_NZL.csv")
+    return trimmed("gini", [{"date": f"{y}-12-31", "label": str(y), "value": round(data[y], 3)} for y in sorted(data)])
 
 
 def fetch_cpi(quarters=HIST_Q):
@@ -340,10 +500,12 @@ def fetch_cpi(quarters=HIST_Q):
         data = _oecd_csv(http_get(OECD_CPI_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))
         if len(data) < 20:
             raise ValueError("too few rows")
+        used("live")
     except Exception as exc:
         print(f"WARNING: OECD CPI download failed ({type(exc).__name__} {getattr(exc, 'code', '')}); "
               "using data/raw/OECD_CPI_NZL.csv.", file=sys.stderr)
         data = _oecd_csv((RAW_DIR / "OECD_CPI_NZL.csv").read_text(encoding="utf-8-sig"))
+        used("repo_copy", "data/raw/OECD_CPI_NZL.csv")
     out = []
     for q in sorted(data)[-quarters:]:
         n = int(q[-1])
@@ -397,17 +559,23 @@ ALT_LABELS = {
 }
 
 
-_ALT = {}   # ind_id -> backup points (or the error), so a backup source is asked once per run
+_ALT = {}   # ind_id -> (backup points or None, where they came from), so a backup source is asked once per run
 
 
 def _alt_points(ind_id, alt):
+    """Backup points. Reading them reports no source; a caller that publishes their latest value calls _alt_used()."""
     if ind_id not in _ALT:
-        try:
-            _ALT[ind_id] = alt()
-        except Exception as exc:
-            print(f"WARNING: backup source for {ind_id} failed ({type(exc).__name__}: {exc}).", file=sys.stderr)
-            _ALT[ind_id] = None
-    return _ALT[ind_id]
+        with tracking() as box:
+            try:
+                _ALT[ind_id] = (alt(), box)
+            except Exception as exc:
+                print(f"WARNING: backup source for {ind_id} failed ({type(exc).__name__}: {exc}).", file=sys.stderr)
+                _ALT[ind_id] = (None, [])
+    return _ALT[ind_id][0]
+
+
+def _alt_used(ind_id):
+    _used_as_backup(_ALT[ind_id][1] or [("live", None)])   # a loader that reports nothing is a download (BIS)
 
 
 def _same_scale(ind_id, pts, older, tol=0.25):
@@ -464,16 +632,20 @@ def _rbnz_chain(url, env_var, series_id, ind_id, alt=None):
         print(f"WARNING: Reserve Bank download failed for {ind_id} ({exc}).", file=sys.stderr)
     alt_pts = _alt_points(ind_id, alt) if alt else None
     raw_pts = None
-    try:
-        raw_pts = rbnz_points(url, env_var, series_id)   # now allowed to use the data/raw copy
-    except Exception as exc:
-        print(f"WARNING: no usable repo copy for {ind_id} ({exc}).", file=sys.stderr)
+    with tracking() as raw_box:
+        try:
+            raw_pts = rbnz_points(url, env_var, series_id)   # now allowed to use the data/raw copy
+        except Exception as exc:
+            print(f"WARNING: no usable repo copy for {ind_id} ({exc}).", file=sys.stderr)
     if raw_pts and (not alt_pts or raw_pts[-1][0] >= alt_pts[-1][0]):
         print(f"NOTE: {ind_id}: using the copy in data/raw/ (latest {raw_pts[-1][0].date()}).", file=sys.stderr)
+        for kind, name in raw_box:
+            used(kind, name)
         return raw_pts
     if alt_pts:
         print(f"NOTE: {ind_id}: using the backup source (latest {alt_pts[-1][0].date()}).", file=sys.stderr)
         SOURCE_NOTES[ind_id] = ALT_LABELS[ind_id]
+        _alt_used(ind_id)
         return alt_pts
     raise ValueError(f"{ind_id}: no source available (Reserve Bank, backup and repo copy all failed)")
 
@@ -574,8 +746,15 @@ def _splice_rebased(ind_id, pts, older, min_overlap=12):
 def fetch_twi():
     # The backup is a different index, so it never stands in for the whole series and never extends the history
     # backwards - it only carries the last few months if the Reserve Bank file goes stale.
-    pts = rbnz_series(B1_URL, "NZV_B1_FILE", TWI_SERIES_ID, "twi")
-    return month_ends(_splice_rebased("twi", pts, _alt_points("twi", alt_twi)))
+    with tracking() as box:
+        pts = rbnz_series(B1_URL, "NZV_B1_FILE", TWI_SERIES_ID, "twi")
+    spliced = _splice_rebased("twi", pts, _alt_points("twi", alt_twi))
+    if len(spliced) > len(pts):     # the latest figure is the backup's
+        _alt_used("twi")
+    else:
+        for kind, name in box:
+            used(kind, name)
+    return month_ends(spliced)
 
 
 def fetch_bond10():
@@ -602,6 +781,7 @@ def fred_points(series_id, raw=True):
     """
     local = os.environ.get("NZV_FRED_" + series_id)
     if local:
+        used("live")
         return _fred_csv(Path(local).read_text(encoding="utf-8-sig"))
     key = os.environ.get("FRED_API_KEY")
     if key:
@@ -612,6 +792,7 @@ def fred_points(series_id, raw=True):
                       if o["value"] not in ("", ".")]
             if not points:
                 raise ValueError("no observations returned")
+            used("live")
             return points
         except Exception as exc:  # never print the URL: it contains the key
             print(f"WARNING: FRED request for {series_id} failed ({type(exc).__name__} "
@@ -621,6 +802,7 @@ def fred_points(series_id, raw=True):
             print("NOTE: FRED_API_KEY is not set; using the copies in data/raw/.", file=sys.stderr)
     if not raw:
         raise ValueError(f"FRED series {series_id} is not available (no key, or the request failed)")
+    used("repo_copy", f"data/raw/{series_id}.csv")
     return _fred_csv((RAW_DIR / f"{series_id}.csv").read_text(encoding="utf-8-sig"))
 
 
@@ -640,7 +822,9 @@ def fetch_gdp():
         return statsnz.change("gdp", 1, 1)
     except Exception as exc:
         print(f"WARNING: production GDP from Stats NZ failed ({exc}); trying FRED.", file=sys.stderr)
-        pts = quarterly(fred_points("NAEXKP01NZQ657S"))
+        with tracking() as box:
+            pts = quarterly(fred_points("NAEXKP01NZQ657S"))
+        _used_as_backup(box)
         SOURCE_NOTES["gdp"] = ("OECD via FRED (Stats NZ production GDP unavailable)", "https://fred.stlouisfed.org/series/NAEXKP01NZQ657S")
         return pts
 
@@ -651,7 +835,9 @@ def fetch_unemployment():
         return _newest(lambda: statsnz.level("unemployment", 1), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", UNEMPLOYMENT_SERIES_ID))
     except Exception as exc:
         print(f"WARNING: unemployment from Stats NZ failed ({exc}); trying FRED.", file=sys.stderr)
-        pts = quarterly(fred_points("LRUNTTTTNZQ156S"))
+        with tracking() as box:
+            pts = quarterly(fred_points("LRUNTTTTNZQ156S"))
+        _used_as_backup(box)
         SOURCE_NOTES["unemployment"] = ("OECD via FRED (Stats NZ unavailable)", "https://fred.stlouisfed.org/series/LRUNTTTTNZQ156S")
         return pts
 
@@ -674,6 +860,7 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 OECD_CONF_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/"
                  "NZL.M.BCICP+CCICP......?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
 _conf_cache = {}
+_conf_source = []
 
 
 def _conf_rows(text):
@@ -700,11 +887,15 @@ def _confidence():
             rows = _conf_rows(http_get(OECD_CONF_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))
             if len(rows.get("BCICP", {})) < 24 or len(rows.get("CCICP", {})) < 24:
                 raise ValueError("too few rows")
+            _conf_source[:] = [("live", None)]
         except Exception as exc:
             print(f"WARNING: OECD confidence download failed ({type(exc).__name__} {getattr(exc, 'code', '')}); "
                   "using data/raw/OECD_confidence_NZL.csv.", file=sys.stderr)
             rows = _conf_rows((RAW_DIR / "OECD_confidence_NZL.csv").read_text(encoding="utf-8-sig"))
+            _conf_source[:] = [("repo_copy", "data/raw/OECD_confidence_NZL.csv")]
         _conf_cache.update(rows)
+    for kind, name in _conf_source:
+        used(kind, name)
     return _conf_cache
 
 
@@ -737,6 +928,7 @@ def fetch_current_account(quarters=HIST_Q):
     """
     rows = list(csv.DictReader(io.StringIO(
         http_get(OECD_CA_URL, {"User-Agent": "nz-vitals-data-bot/1.0"}).decode("utf-8-sig"))))
+    used("live")
     entries = {r.get("ACCOUNTING_ENTRY", "") + " = " + r.get("Accounting entry", "") for r in rows}
     bal = [r for r in rows if r.get("ACCOUNTING_ENTRY") == "B" or "balance" in r.get("Accounting entry", "").lower()]
     if not bal:
@@ -847,6 +1039,18 @@ def _authors_csv(name):
     return list(csv.DictReader(path.open(encoding="utf-8")))
 
 
+# The authors' files are their own publication, rewritten by the weekly R job, so they are not a fallback copy of
+# anything: while current they count as "live" and can make news. Once the last period is older than these many days
+# (two quarters for the gap, over a year for the annual figure) the job has stalled, and they count as a repo copy so
+# that the stamp stops moving.
+AUTHORS_MAX_AGE = {"nz_output_gap_web.csv": 200, "nz_potential_growth_web.csv": 500}
+
+
+def _authors_used(name, points):
+    old = not points or (date.today() - date.fromisoformat(points[-1]["date"])).days > AUTHORS_MAX_AGE[name]
+    used("repo_copy" if old else "live", f"data/raw/{name}")
+
+
 def fetch_output_gap():
     """The authors' output gap (% of potential): Beveridge-Nelson gap blended with an unemployment-implied gap at the recent end.
     Read from data/raw/nz_output_gap_web.csv, which the R script scripts/r/run_web_charts.R writes. The latest quarter is blank until GDP is out.
@@ -887,13 +1091,15 @@ def fetch_output_gap():
             extras["vline"] = {"date": p["date"], "label": "Blend starts"}
     if extras:
         EXTRAS["output_gap"] = extras
+    _authors_used("nz_output_gap_web.csv", out)
     return out
 
 
 def _compare(ind_id, name, maker):
     """Attach a second line to an indicator's chart, if its source can be read. Never fatal."""
     try:
-        pts = maker()
+        with tracking():   # a second line does not decide where the headline figure came from
+            pts = maker()
         if pts:
             EXTRAS.setdefault(ind_id, {})["compare"] = {"name": name, "series": pts}
     except Exception as exc:
@@ -905,6 +1111,27 @@ def fetch_wages_private():
     are actually paid, as opposed to the Labour Cost Index, which holds the job and its quality fixed."""
     _compare("wages_private", "Public sector", lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", QES_PUBLIC_ID))
     return rbnz_quarterly(M9_URL, "NZV_M9_FILE", QES_PRIVATE_ID)
+
+
+def real_wage_series(wages, cpi):
+    """Annual wage growth after inflation: (1 + wage growth) / (1 + CPI inflation) - 1, for quarters that have both.
+    Subtracting one rate from the other is the usual shortcut and is slightly off when inflation is high."""
+    prices = {p["date"]: p["value"] for p in cpi}
+    return [{"date": p["date"], "label": p["label"],
+             "value": round(((1 + p["value"] / 100) / (1 + prices[p["date"]] / 100) - 1) * 100, 2)}
+            for p in wages if p["date"] in prices]
+
+
+_PUBLISHED = {}   # id -> entry settled so far in this run, for figures worked out from other figures
+
+
+def fetch_real_wages():
+    parts = [_PUBLISHED[i] for i in ("wages", "cpi")]
+    for part in parts:
+        # An entry kept from an earlier run still carries the label of that run, so only today's stamp counts as fresh.
+        fresh = part.get("last_fetch_ok") == date.today().isoformat()
+        used(part.get("fetched_from", "repo_copy") if fresh else "repo_copy")
+    return real_wage_series(*(p["series"] for p in parts))
 
 
 def fetch_mortgage():
@@ -931,6 +1158,7 @@ def fetch_potential_growth():
         if v:
             y = int(row["year"])
             out.append({"date": f"{y}-12-31", "label": str(y), "value": round(float(v), 2)})
+    _authors_used("nz_potential_growth_web.csv", out)
     return out
 
 
@@ -960,19 +1188,37 @@ def fetch_gdp_per_capita():
 
 def _newest(*makers):
     """Run each maker in turn (a function returning stored points) and keep the one whose latest quarter is newest.
-    A maker that fails is skipped; if all fail the first error is raised. Earlier makers win ties."""
-    best, err = None, None
+    A maker that fails is skipped; if all fail the first error is raised. Earlier makers win ties.
+
+    A source that main() would refuse is passed over while another is acceptable, so one bad file cannot hold back
+    good figures from the other. If none is acceptable the newest is returned, and main() refuses it with the reason."""
+    found, err = [], None
     for mk in makers:
-        try:
-            pts = mk()
-        except Exception as exc:
-            err = err or exc
-            continue
-        if best is None or pts[-1]["date"] > best[0][-1]["date"]:
-            best = (pts, mk)
-    if best is None:
+        with tracking() as box:
+            try:
+                pts = mk()
+                why = refusal(_CURRENT[0], _CURRENT[1], pts, _worst(box)) if _CURRENT else None
+                found.append((pts, box, why))
+            except Exception as exc:
+                err = err or exc
+    if not found:
         raise err or RuntimeError("no source")
-    return best[0]
+    good = [c for c in found if not c[2]]
+    pts, box, _ = max(good or found, key=lambda c: c[0][-1]["date"])   # max keeps the first of equals
+    if good:
+        for _, other, why in found:
+            if not why:
+                continue
+            ind_id, _, run = _CURRENT
+            # An older repo copy losing to a download is routine. A download that would take the site backwards is a
+            # fault even when another source covers it.
+            if _worst(other) != "repo_copy":
+                run.errors.append(f"{ind_id}: one source was not used: {why}.")
+                if any(n == _STATSNZ_LIVE for _, n in other):
+                    _SUSPECT_STATSNZ.append(ind_id)
+    for kind, name in box:
+        used(kind, name)
+    return pts
 
 
 FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_growth,
@@ -986,6 +1232,7 @@ FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_
             "mortgage": fetch_mortgage,
             "productivity": lambda: statsnz.annual_level("productivity", 1),
             "wages_private": fetch_wages_private,
+            "real_wages": fetch_real_wages,
             "wages": lambda: _newest(lambda: statsnz.change("lci", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID)),
             "nontradables": lambda: _newest(lambda: statsnz.change("nontradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID)),
             "tradables": lambda: _newest(lambda: statsnz.change("tradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", TRADABLES_SERIES_ID)),
@@ -1067,6 +1314,7 @@ def ade_text(url=ADE_URL, fallback=ADE_FALLBACK, env_var="NZV_ADE_FILE"):
     """CSV text: test file, else the Stats NZ API (if a key is set), else the data/raw copy."""
     local = os.environ.get(env_var)
     if local:
+        used("live")
         return Path(local).read_text(encoding="utf-8-sig")
     key = os.environ.get("STATSNZ_API_KEY")
     if key:
@@ -1078,12 +1326,14 @@ def ade_text(url=ADE_URL, fallback=ADE_FALLBACK, env_var="NZV_ADE_FILE"):
                 text = sdmx_xml_to_csv(text)
             if "OBS_VALUE" not in text.split("\n", 1)[0]:
                 raise ValueError("response was not SDMX-CSV; it began: " + text[:200].replace("\n", " ").strip())
+            used("live")
             return text
         except Exception as exc:
             print(f"WARNING: Stats NZ API request failed ({exc}); using data/raw/{fallback.name}.",
                   file=sys.stderr)
     else:
         print("NOTE: STATSNZ_API_KEY is not set; using the copy in data/raw/.", file=sys.stderr)
+    used("repo_copy", f"data/raw/{fallback.name}")
     return fallback.read_text(encoding="utf-8-sig")
 
 
@@ -1222,10 +1472,14 @@ def fetch_population():
 def validate(meta, series):
     if not series or len(series) < 2:
         raise ValueError("series too short")
+    last = ""
     for point in series:
         v = point["value"]
         if not isinstance(v, (int, float)) or not (meta["min"] <= v <= meta["max"]):
             raise ValueError(f"value out of range: {point}")
+        if point["date"] <= last:
+            raise ValueError(f"dates out of order at {point['date']}")
+        last = point["date"]
 
 
 REVISIONS_FILE = ROOT / "data" / "revisions.json"
@@ -1338,6 +1592,18 @@ def refresh_at_risk():
     vintage = _vintage_date(origin_q)
     if vintage is None:
         raise RuntimeError(f"no model vintage in the at-risk inflation table (origin {origin_q!r})")
+    probabilities = [i[k] for i in inflation for k in ("below", "above")]
+    probabilities += [i["prob"] for g in groups.values() for i in g["items"]]
+    if not accepted("at_risk"):
+        bad = [p for p in probabilities if not 0 <= p <= 100]   # also catches NaN
+        if bad:
+            raise RuntimeError(f"at-risk probability outside 0-100: {bad[0]} (wrong units?)")
+        published = json.loads(AT_RISK_FILE.read_text()) if AT_RISK_FILE.exists() else {}
+        for part, origin in (("inflation", origin_q), ("fiscal", origin_y)):
+            was = (published.get(part) or {}).get("origin") or ""
+            if str(origin) < str(was):
+                raise RuntimeError(f"at-risk {part} origin {origin!r} is older than the published {was!r}")
+
     out = {
         "updated": vintage,
         "inflation": {"origin": origin_q, "items": inflation},
@@ -1411,12 +1677,22 @@ def record_feed(old_by_id, out, today):
         if not series:
             continue
         prev = old_by_id.get(entry["id"]) or {}
-        had = {p["date"] for p in (prev.get("series") or [])}
-        fresh = [p for p in series if p["date"] not in had and (entry["id"], p["date"]) not in known]
+        had = [p["date"] for p in (prev.get("series") or [])]
+        # Only something later than anything already published or announced. A date that is merely absent from
+        # yesterday's file can be years old: a longer history, or yesterday's file having been cut short.
+        # This is also what lets a newer hand upload make news while an old repo copy cannot.
+        newest = max(had + [d for i, d in known if i == entry["id"]], default="")
+        fresh = [p for p in series if p["date"] > newest]
         if entry["id"] == "ocr":
             # fetch_ocr() ends the series with the latest day as well as the change points, so a day on which the rate
             # simply held is a new point but not a new reading. Only a move in the rate is news for the feed.
             fresh = [p for p in fresh if _rate_moved(series, p)]
+            # Sources date the same decision a day or so apart, so after a hand upload the backup can show it again
+            # under a later date. A rate that is already published or already announced is not a new decision.
+            told = [i for i in log if i.get("id") == "ocr"]
+            seen_rates = [p.get("value") for p in (prev.get("series") or [])[-1:]]
+            seen_rates += [max(told, key=lambda i: i["date"]).get("value")] if told else []
+            fresh = [p for p in fresh if p.get("value") not in seen_rates]
         if not fresh or not had:        # nothing new, or this is the first run for the indicator
             continue
         p = fresh[-1]                   # one entry per indicator per run: the newest reading
@@ -1483,6 +1759,9 @@ def record_revisions(old_by_id, out, today):
     for entry in out:
         prev = old_by_id.get(entry["id"])
         if not prev or not prev.get("series") or not entry.get("series"):
+            continue
+        # A repo copy no newer than the published series may be an old vintage, whose differences are not revisions.
+        if entry.get("fetched_from") == "repo_copy" and entry["series"][-1]["date"] <= prev["series"][-1]["date"]:
             continue
         before = {p["date"]: p for p in prev["series"] if isinstance(p.get("value"), (int, float))}
         after = [p for p in entry["series"] if isinstance(p.get("value"), (int, float))]
@@ -1585,12 +1864,27 @@ def check_releases_landed(out, today):
 
 
 def _without_stamp(indicators):
-    """The indicator list minus last_fetch_ok, for the "did anything change" test.
+    """The indicator list minus last_fetch_ok and fetched_from, for the "did anything change" test.
 
     The stamp changes on every successful run. Counting it as a change would move "updated" and the sitemap every
     night, which is the churn the comparison below exists to prevent.
     """
-    return [{k: v for k, v in i.items() if k != "last_fetch_ok"} for i in indicators]
+    return [_unstamped(i) for i in indicators]
+
+
+def _unstamped(block):
+    """A block without the notes about this run's fetch, which are not changes to the figures."""
+    return {k: v for k, v in block.items() if k not in ("last_fetch_ok", "fetched_from")} if block else block
+
+
+def label_terms(entry):
+    """Say under whose terms the published figures come, following the source line actually in use."""
+    terms = prerender.terms_for(entry)
+    for key, value in zip(("licence", "licence_url"), terms or (None, None)):
+        if value:
+            entry[key] = value
+        else:
+            entry.pop(key, None)
 
 
 def write_series(indicators):
@@ -1600,7 +1894,7 @@ def write_series(indicators):
     repository only once that list is extended.
     """
     SERIES_DIR.mkdir(parents=True, exist_ok=True)
-    fields = ("id", "name", "unit", "frequency", "source", "url")
+    fields = ("id", "name", "unit", "frequency", "source", "url", "licence", "licence_url")
     for ind in indicators:
         ind_id = ind["id"]
         if not re.fullmatch(r"[a-z0-9_]+", ind_id):   # ids become filenames; refuse anything that is not a plain name
@@ -1616,40 +1910,166 @@ def write_series(indicators):
         (SERIES_DIR / f"{ind_id}.csv").write_text(buf.getvalue(), encoding="utf-8")
 
 
+def _carry(entry, prev):
+    """Keep what is published, with everything that describes it: its source line, extra chart lines and stamps."""
+    entry["series"] = prev["series"]
+    for key in ("source", "url", "compare", "vline", "slug", "placeholder", "pace", "fetched_from", "last_fetch_ok"):
+        if key in prev:
+            entry[key] = prev[key]
+
+
+def _keep_extras(entry, prev, run):
+    """The second chart line and marker have their own sources, so they are guarded on their own."""
+    old, new = prev.get("compare"), entry.get("compare")
+    if old and not accepted(entry["id"]):
+        why = regression(old["series"], new["series"], entry["id"] in REESTIMATED) if new else "its source could not be read"
+        if why:
+            entry["compare"] = old
+            (run.errors if new else run.notes).append(f"{entry['id']}: kept the published second line ({why}).")
+    if "vline" in prev and "vline" not in entry:
+        entry["vline"] = prev["vline"]
+
+
+# Days since the last reading after which a repo copy is called behind: the normal publication lag plus some slack.
+FILE_MAX_AGE = {"Quarterly": 200, "Monthly": 75, "Annual": 800, "Per RBNZ review": 90}
+
+
+def _note_files(run, meta, prev, box, series):
+    """Record which repo files supplied, or would have supplied, a figure that is behind."""
+    if _worst(box) != "repo_copy" or not series:
+        return
+    last = series[-1]["date"]
+    published = ((prev or {}).get("series") or [])[-1:]
+    age = (date.today() - date.fromisoformat(last)).days
+    if any(p["date"] > last for p in published) or age > FILE_MAX_AGE.get(meta["frequency"], 200):
+        for kind, name in box:
+            if kind == "repo_copy" and name:
+                run.behind.setdefault(name, {})[meta["id"]] = last
+
+
+def fetch_indicator(meta, prev, run_day, run):
+    """The entry to publish for one indicator: the fresh figures if they are sound, else the published ones."""
+    global _CURRENT
+    ind_id = meta["id"]
+    entry = {k: meta[k] for k in ("id", "name", "unit", "frequency", "source", "url")}
+    _CURRENT = (ind_id, prev, run)
+    with tracking() as box:
+        try:
+            fetcher = FETCHERS.get(ind_id)
+            if fetcher is None:  # no fetcher written yet: keep the placeholder
+                raise NotImplementedError(ind_id)
+            series = trimmed(ind_id, fetcher())
+            validate(meta, series)
+            _note_files(run, meta, prev, box, series)
+            kind = _worst(box)
+            why = refusal(ind_id, prev, series, kind, mixed=any(k != "repo_copy" for k, _ in box))
+            if why:
+                if any(n == _STATSNZ_LIVE for _, n in box):
+                    _SUSPECT_STATSNZ.append(ind_id)
+                raise ValueError(f"new figures refused: {why}. If they are right, run once with NZV_ACCEPT={ind_id}")
+            entry["series"] = series
+            if ind_id in SOURCE_NOTES:   # a backup source supplied this series: say so on the page
+                entry["source"], entry["url"] = SOURCE_NOTES[ind_id]
+            entry.update(EXTRAS.get(ind_id, {}))   # a comparison line, a marked quarter
+            entry["slug"] = prerender.slug_for(ind_id)   # the pre-rendered page this indicator lives on
+            if prev:
+                _keep_extras(entry, prev, run)
+            entry["fetched_from"] = kind
+            if kind != "repo_copy":
+                entry["last_fetch_ok"] = run_day
+            elif prev and "last_fetch_ok" in prev:
+                # The stamp stays at the last download, so the page can say how old the figures are.
+                entry["last_fetch_ok"] = prev["last_fetch_ok"]
+        except Exception as exc:  # keep last good data for this indicator
+            if not isinstance(exc, NotImplementedError):
+                run.errors.append(f"{ind_id}: {exc}")
+            if prev is None:
+                return None
+            _carry(entry, prev)
+            run.kept.append(ind_id)
+    return entry
+
+
+def _block_refusal(name, old, new, kind):
+    """The same test for the regional earnings and population blocks."""
+    if not old or accepted(name):
+        return None
+    year, span = (("latest", lambda b: len(b["history"]["years"])) if name == "regions"
+                  else ("baseYear", lambda b: len(b["years"])))
+    if str(new[year]) < str(old[year]) or span(new) < span(old):
+        return "it is older or shorter than what is published"
+    if (kind == "repo_copy" and old.get("fetched_from") != "repo_copy" and str(new[year]) == str(old[year])
+            and _unstamped(new) != _unstamped(old)):
+        return "the download failed and the repo copy differs from what is published"
+    return None
+
+
+def fetch_block(name, fetcher, old, run_day, run):
+    with tracking() as box:
+        try:
+            new = fetcher()
+            kind = _worst(box)
+            why = _block_refusal(name, old, new, kind)
+            if why:
+                raise ValueError(f"new figures refused: {why}. If they are right, run once with NZV_ACCEPT={name}")
+            new["fetched_from"] = kind
+            if kind != "repo_copy":
+                new["last_fetch_ok"] = run_day
+            elif old and "last_fetch_ok" in old:
+                new["last_fetch_ok"] = old["last_fetch_ok"]
+            return new
+        except Exception as exc:  # keep the previous block
+            run.errors.append(f"{name}: {exc}")
+            run.kept.append(name)
+            return old
+
+
+def summarise(run):
+    """A short plain-English account of the run, for the log and the GitHub Actions run page."""
+    lines = ["## NZ Vitals data run", "", "### What failed" if run.errors else "Nothing failed."]
+    lines += ["- " + e.replace("\n", "\n  ") for e in run.errors]
+    if run.kept:
+        lines += ["", "### Published figures kept unchanged", ", ".join(run.kept)]
+    if run.behind:
+        lines += ["", "### Hand-uploaded files that are behind"]
+        for name, ids in sorted(run.behind.items()):
+            lines.append(f"- {name}: " + ", ".join(f"{i} (to {d})" for i, d in ids.items()))
+    if run.notes:
+        lines += ["", "### Also worth knowing"] + [f"- {n}" for n in run.notes]
+    text = "\n".join(lines) + "\n"
+    print(text)
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        try:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(text)
+        except OSError as exc:
+            print(f"WARNING: could not write the run summary ({exc}).", file=sys.stderr)
+
+
 def main():
     old = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else {"indicators": []}
     old_by_id = {i["id"]: i for i in old["indicators"]}
-    out, errors = [], []
+    out = []
+    run = Run([], [], [], {})
+    errors = run.errors
     run_day = date.today().isoformat()
+    # statsnz.py writes its repo copy as soon as a download parses, before anything here has judged it.
+    statsnz_copy = statsnz.RAW_COPY.read_bytes() if statsnz.RAW_COPY.exists() else None
 
+    # Real wages go last, because they are worked out from the wage and CPI figures settled before them.
+    _PUBLISHED.clear()
+    entries = {}
+    for meta in sorted(INDICATORS, key=lambda m: m["id"] == "real_wages"):
+        entries[meta["id"]] = fetch_indicator(meta, old_by_id.get(meta["id"]), run_day, run)
+        if entries[meta["id"]]:
+            _PUBLISHED[meta["id"]] = entries[meta["id"]]
     for meta in INDICATORS:
-        entry = {k: meta[k] for k in ("id", "name", "unit", "frequency", "source", "url")}
-        try:
-            fetcher = FETCHERS.get(meta["id"])
-            if fetcher is None:  # no fetcher written yet: keep the placeholder
-                raise NotImplementedError(meta["id"])
-            series = fetcher()
-            validate(meta, series)
-            entry["series"] = series
-            if meta["id"] in SOURCE_NOTES:   # a backup source supplied this series: say so on the page
-                entry["source"], entry["url"] = SOURCE_NOTES[meta["id"]]
-            entry.update(EXTRAS.get(meta["id"], {}))   # a comparison line, a marked quarter
-            entry["slug"] = prerender.slug_for(meta["id"])   # the pre-rendered page this indicator lives on
-            entry["last_fetch_ok"] = run_day   # this run's fetch and validation both passed
-        except Exception as exc:  # keep last good data for this indicator
-            if not isinstance(exc, NotImplementedError):
-                errors.append(f"{meta['id']}: {exc}")
-            prev = old_by_id.get(meta["id"])
-            if prev is None:
-                continue
-            entry["series"] = prev["series"]
-            if prev.get("placeholder"):
-                entry["placeholder"] = True
-            # The stamp stays at the last success, so the page can say how old the figures are.
-            if "last_fetch_ok" in prev:
-                entry["last_fetch_ok"] = prev["last_fetch_ok"]
+        entry = entries[meta["id"]]
+        if entry is None:
+            continue
         # Where the underlying index was downloaded, say how fast it is moving now as well as over the year.
-        if meta["id"] in PACE_FROM and entry.get("series"):
+        if meta["id"] in PACE_FROM and entry.get("series") and meta["id"] not in run.kept:
             got = pace(PACE_FROM[meta["id"]])
             if got and got["label"] == entry["series"][-1].get("label"):
                 entry["pace"] = got
@@ -1658,31 +2078,29 @@ def main():
                 # has run on to a later quarter, the two would disagree, so say nothing rather than something wrong.
                 print(f"NOTE: {meta['id']}: pace not shown ({got['label']} vs {entry['series'][-1].get('label')}).",
                       file=sys.stderr)
+        label_terms(entry)
         out.append(entry)
 
-    # The OCR is cut at OCR_START where it is written, not only where it is fetched. Without this, the fallback above
-    # (last good data for a failed fetch) would reuse the published series and put the pre-1999 readings back.
+    # The OCR is cut at OCR_START (and the Gini at GINI_START) where it is written, not only where it is fetched.
+    # Without this, the fallback above (last good data for a failed or refused fetch) would reuse the published series
+    # and put the earlier readings back.
     for entry in out:
-        if entry["id"] == "ocr" and entry.get("series"):
-            entry["series"] = [p for p in entry["series"] if p["date"] >= OCR_START]
+        if entry.get("series"):
+            entry["series"] = trimmed(entry["id"], entry["series"])
 
-    regions = old.get("regions")
-    try:
-        regions = fetch_regions()
-    except Exception as exc:  # keep the previous regions block
-        errors.append(f"regions: {exc}")
+    if _SUSPECT_STATSNZ and statsnz_copy is not None:
+        # A refused download must not become tomorrow's fallback. The next good run rewrites the copy.
+        statsnz.RAW_COPY.write_bytes(statsnz_copy)
 
-    population = old.get("population")
-    try:
-        population = fetch_population()
-    except Exception as exc:  # keep the previous population block
-        errors.append(f"population: {exc}")
+    regions = fetch_block("regions", fetch_regions, old.get("regions"), run_day, run)
+    population = fetch_block("population", fetch_population, old.get("population"), run_day, run)
 
     # Only treat it as an update if the numbers actually changed. This stops
     # a pointless commit and redeploy every day when nothing new was published.
     today = date.today().isoformat()
-    changed = (_without_stamp(out) != _without_stamp(old.get("indicators") or []) or regions != old.get("regions")
-               or population != old.get("population"))
+    changed = (_without_stamp(out) != _without_stamp(old.get("indicators") or [])
+               or _unstamped(regions) != _unstamped(old.get("regions"))
+               or _unstamped(population) != _unstamped(old.get("population")))
     result = {"updated": today if changed else old.get("updated", today),
               "placeholder": any(e.get("placeholder") for e in out),
               "indicators": out}
@@ -1701,12 +2119,12 @@ def main():
     try:
         record_feed(old_by_id, out, result["updated"][:10])
     except Exception as exc:
-        print(f"WARNING: could not write the feed ({exc.__class__.__name__}: {exc}).", file=sys.stderr)
+        errors.append(f"feed not written: {exc.__class__.__name__}: {exc}")
 
     try:
         record_revisions(old_by_id, out, result["updated"][:10])
     except Exception as exc:
-        print(f"WARNING: could not record revisions ({exc.__class__.__name__}: {exc}).", file=sys.stderr)
+        errors.append(f"revisions not recorded: {exc.__class__.__name__}: {exc}")
 
     DATA_FILE.write_text(json.dumps(result, indent=2) + "\n")
 
@@ -1720,7 +2138,14 @@ def main():
     try:
         refresh_child_poverty()
     except Exception as exc:
-        print(f"WARNING: child poverty refresh skipped ({exc}).", file=sys.stderr)
+        run.notes.append(f"Child poverty refresh skipped ({exc}).")
+
+    # Before the pages are built, because they print the next release date. A calendar problem is only reported: the
+    # dates already in data/releases.json stand, and the figures are not at fault.
+    try:
+        run.notes.append(release_calendar.update_releases(path=RELEASES_FILE))
+    except Exception as exc:
+        run.notes.append(f"Release dates not refreshed, the existing ones stand ({exc.__class__.__name__}: {exc}).")
 
     # Real HTML for each indicator, so the figures and explanations are in the source for crawlers and for
     # anyone without JavaScript. Never fatal: a failure here must not cost us the data update.
@@ -1755,8 +2180,8 @@ def main():
     if missed:
         errors.append("Releases that should have landed and did not:\n  " + "\n  ".join(missed))
 
+    summarise(run)
     if errors:
-        print("Problems:\n" + "\n".join(errors), file=sys.stderr)
         sys.exit(1)
 
 

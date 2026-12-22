@@ -5,6 +5,8 @@
   "frequency": "Quarterly",
   "source": "Stats NZ Household Labour Force Survey",
   "url": "https://www.stats.govt.nz/topics/labour-market",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "1987-03-31",

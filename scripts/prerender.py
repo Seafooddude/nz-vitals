@@ -34,6 +34,7 @@ SLUGS = {
     "core_cpi": "core-inflation",
     "food_cpi": "food-price-inflation",
     "wages_private": "average-hourly-earnings",
+    "real_wages": "real-wage-growth",
     "exports_vol": "export-volumes",
     "imports_vol": "import-volumes",
     "gne": "real-domestic-demand",
@@ -133,16 +134,93 @@ def period(point):
     return point.get("label") or nice_date(point.get("date", ""))
 
 
+# How each series is named in a sentence. The indicator names are chart labels ("Real GDP growth (q/q)",
+# "Tradables inflation (annual)") that read badly as the subject of a sentence and mostly do not say which country,
+# which is what a search result has to say. Every subject here is singular, so the verb after it is always right.
+SUBJECTS = {
+    "gdp": "New Zealand's quarterly real GDP growth",
+    "gdp_annual": "New Zealand's annual average real GDP growth",
+    "gdp_per_capita": "New Zealand's annual growth in real GDP per person",
+    "wages": "New Zealand's annual wage growth",
+    "participation": "New Zealand's labour force participation rate",
+    "employment": "New Zealand's annual employment growth",
+    "unemployment": "New Zealand's unemployment rate",
+    "wages_private": "New Zealand's annual growth in average hourly earnings",
+    "real_wages": "New Zealand's annual real wage growth",
+    "exports_vol": "New Zealand's annual growth in export volumes",
+    "imports_vol": "New Zealand's annual growth in import volumes",
+    "gne": "New Zealand's annual growth in real domestic demand",
+    "productivity": "New Zealand's annual labour productivity growth",
+    "mortgage": "New Zealand's two-year fixed mortgage rate",
+    "terms_of_trade": "New Zealand's goods terms of trade index",
+    "underutilisation": "New Zealand's underutilisation rate",
+    "neet": "New Zealand's NEET rate (young people not in work or study)",
+    "output_gap": "New Zealand's output gap",
+    "potential_growth": "New Zealand's potential GDP growth",
+    "cpi": "New Zealand's annual CPI inflation rate",
+    "nontradables": "New Zealand's annual non-tradables inflation rate",
+    "tradables": "New Zealand's annual tradables inflation rate",
+    "core_cpi": "New Zealand's core inflation rate (sectoral factor model)",
+    "food_cpi": "New Zealand's annual food price inflation rate",
+    "houses": "New Zealand's annual house price growth",
+    "consumer_conf": "New Zealand's consumer confidence index (OECD)",
+    "business_conf": "New Zealand's business confidence index (OECD)",
+    "current_account": "New Zealand's current account balance",
+    "gini": "New Zealand's Gini coefficient of income inequality",
+    "retail_sales": "New Zealand's annual growth in retail sales value",
+    "retail_volume": "New Zealand's annual growth in retail sales volume",
+    "spend_c": "Household spending as a share of New Zealand's GDP",
+    "spend_i": "Investment as a share of New Zealand's GDP",
+    "spend_g": "Government consumption as a share of New Zealand's GDP",
+    "spend_nx": "The net exports and statistical discrepancy share of New Zealand's GDP",
+    "consents_q": "New Zealand's quarterly count of new home building consents",
+    "migration": "New Zealand's annual net migration",
+    "ocr": "New Zealand's Official Cash Rate (OCR)",
+    "bond10": "New Zealand's 10-year government bond yield",
+    "twi": "The New Zealand dollar trade-weighted index (TWI)",
+}
+
+
+def when(point):
+    """'in 2026 Q3' or 'in Nov 2026' for a labelled period, 'on 10 Dec 2026' for a single day."""
+    return f"{'in' if point.get('label') else 'on'} {period(point)}"
+
+
+def rate_in_force(series):
+    """For a rate that holds until it is changed: the point where the current value began, and the point before it
+    (None if the rate never differed). The stored series repeats the current rate on the latest day, so comparing
+    with the previous point would call a rise "unchanged"."""
+    i = len(series) - 1
+    while i and series[i - 1]["value"] == series[-1]["value"]:
+        i -= 1
+    return series[i], series[i - 1] if i else None
+
+
 def describe(ind, notes):
-    """One sentence of what the latest reading is, used as the meta description and the page's opening line."""
+    """What the latest reading is, used in the meta description and as the page's opening line."""
     s = ind["series"]
     last = s[-1]
-    text = f"{ind['name']} was {fmt(last['value'], ind['unit'], ind['id'])} in {period(last)}."
+    subject = SUBJECTS.get(ind["id"], f"{ind['name']} in New Zealand")
+    value = fmt(last["value"], ind["unit"], ind["id"])
+    if ind["id"] == "ocr":
+        start, before = rate_in_force(s)
+        # With no earlier rate to compare with, the first day held is not known to be the day it took effect.
+        if not before:
+            return f"{subject} was {value} {when(last)}."
+        way = "raised" if start["value"] > before["value"] else "cut"
+        return (f"{subject} is {value}, in effect from {period(start)}. "
+                f"It was {way} from {fmt(before['value'], ind['unit'], ind['id'])}.")
+    if ind["id"] == "output_gap":
+        text = f"{subject} was estimated at {value} of potential GDP {when(last)}."
+    elif ind["id"] == "potential_growth":
+        text = f"{subject} was estimated at {value} {when(last)}."
+    else:
+        text = f"{subject} was {value} {when(last)}."
     if len(s) > 1:
         prev = s[-2]
         d = last["value"] - prev["value"]
         way = "up from" if d > 0 else "down from" if d < 0 else "unchanged from"
-        text += f" That is {way} {fmt(prev['value'], ind['unit'], ind['id'])} in {period(prev)}."
+        text += f" That is {way} {fmt(prev['value'], ind['unit'], ind['id'])} {when(prev)}."
     return text
 
 
@@ -181,16 +259,34 @@ def page_title(name):
     return base + " | NZ Vitals"
 
 
-# Licence per series. Every Dataset block currently declares CC BY 4.0, but that is not yet the authors' decision
-# for every series. This table is where that decision will be recorded: add an id here with the licence URL the
-# authors choose and that series' markup changes, and nothing else does. Until an entry exists, every series
-# gets the default below, which is the value the site has always published.
-DEFAULT_LICENCE = "https://creativecommons.org/licenses/by/4.0/"
-LICENCE_BY_ID = {}
+# The terms each series is published under. They follow the body the figures were taken from, which is not always the
+# body that made them: Stats NZ figures read from a Reserve Bank table come under the Reserve Bank's terms. The rule
+# reads the source line, so it follows a series to its backup source and back. Checked against each site in December 2026.
+CC_BY = ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")
+RBNZ_TERMS = ("Reserve Bank of New Zealand terms of use", "https://www.rbnz.govt.nz/about-our-site/terms-of-use")
+OECD_TERMS = ("OECD terms and conditions", "https://www.oecd.org/en/about/terms-conditions.html")
+BIS_TERMS = ("BIS terms of permitted use", "https://data.bis.org/help/legal")
 
 
-def licence_for(ind_id):
-    return LICENCE_BY_ID.get(ind_id, DEFAULT_LICENCE)
+def terms_for(ind):
+    """(name, url) of the terms for one indicator, or None when the source line names nobody we know: no label is
+    better than a wrong one."""
+    if ind["id"] in ("output_gap", "potential_growth"):
+        return CC_BY      # the authors' own estimates, made from Stats NZ data
+    if ind["id"] == "real_wages":
+        # Made from Stats NZ wages (CC BY 4.0) and prices read from the OECD, whose terms ask to be passed on.
+        return ("CC BY 4.0 (Stats NZ) and OECD terms", OECD_TERMS[1])
+    source = (ind.get("source") or "").lower()
+    # The start of the line first: "Bank for International Settlements (Reserve Bank download unavailable)" is BIS data.
+    if re.match(r"(bis|bank for international settlements)\b", source):
+        return BIS_TERMS
+    if source.startswith("oecd"):
+        return OECD_TERMS
+    if "reserve bank" in source:
+        return RBNZ_TERMS
+    if source.startswith("stats nz"):
+        return CC_BY
+    return None
 
 
 # The two files each series is served as, at the stable per-series endpoints. Google Dataset Search needs a
@@ -237,6 +333,39 @@ def measurement_technique(ind, notes):
     return None
 
 
+# Who made the figures, as opposed to who republishes them here. Matched against the start of the source line, so
+# "Stats NZ national accounts, via the Reserve Bank" credits Stats NZ and not the Reserve Bank.
+SOURCE_AGENCIES = [
+    (("stats nz",), "Stats NZ", "https://www.stats.govt.nz/"),
+    (("reserve bank",), "Reserve Bank of New Zealand", "https://www.rbnz.govt.nz/"),
+    (("oecd",), "OECD", "https://www.oecd.org/"),
+    (("bis", "bank for international settlements"), "Bank for International Settlements", "https://www.bis.org/"),
+    (("mbie",), "Ministry of Business, Innovation and Employment", "https://www.mbie.govt.nz/"),
+]
+# Where the source line names only the body the figures were fetched from: the CPI and balance of payments are
+# Stats NZ statistics taken from the OECD, and the OCR is the Reserve Bank's even when the BIS copy is used.
+CREATOR_BY_ID = {"cpi": "stats nz", "current_account": "stats nz", "ocr": "reserve bank"}
+# The authors' own estimates, and real wages, which this site calculates from two published series.
+OWN_ESTIMATES = ("output_gap", "potential_growth", "real_wages")
+
+
+def creator_of(ind, publisher):
+    """The Organization that made the series, or None if the source line names no agency we know: better no
+    creator than a wrong one."""
+    if ind["id"] in OWN_ESTIMATES:
+        return publisher
+    source = CREATOR_BY_ID.get(ind["id"], (ind.get("source") or "").lower())
+    for starts, name, home in SOURCE_AGENCIES:
+        if any(re.match(re.escape(k) + r"\b", source) for k in starts):
+            return {"@type": "Organization", "name": name, "url": home}
+    return None
+
+
+def terms_link(ind):
+    terms = terms_for(ind)
+    return f' Terms: <a href="{E(terms[1])}">{E(terms[0])}</a>.' if terms else ""
+
+
 def dataset_schema(ind, notes, url, site, updated):
     """schema.org Dataset. Search engines understand this shape for statistical series."""
     last = ind["series"][-1]
@@ -246,21 +375,31 @@ def dataset_schema(ind, notes, url, site, updated):
     if adjustment:
         variable["additionalProperty"] = {"@type": "PropertyValue", "name": "Seasonal adjustment",
                                           "value": adjustment}
+    publisher = {"@type": "Organization", "name": "NZ Vitals", "url": site}
+    description = notes[0] if notes else describe(ind, notes)
+    # The date the current cash rate took effect is the first thing asked about it, so the record carries it too.
+    if ind["id"] == "ocr" and notes:
+        description = describe(ind, notes) + " " + description
     block = {
         "@context": "https://schema.org",
         "@type": "Dataset",
         "name": ind["name"] + ", New Zealand",
-        "description": (notes[0] if notes else describe(ind, notes))[:4000],
+        "description": description[:4000],
         "url": url,
         "inLanguage": "en-NZ",
         "isAccessibleForFree": True,
-        "license": licence_for(ind["id"]),
-        "creator": {"@type": "Organization", "name": "NZ Vitals", "url": site},
+        "publisher": publisher,
         "spatialCoverage": {"@type": "Place", "name": "New Zealand"},
         "temporalCoverage": f"{ind['series'][0]['date']}/{last['date']}",
         "variableMeasured": variable,
         "distribution": distribution(ind["id"], site),
     }
+    terms = terms_for(ind)
+    if terms:
+        block["license"] = terms[1]
+    creator = creator_of(ind, publisher)
+    if creator:
+        block["creator"] = creator
     technique = measurement_technique(ind, notes)
     if technique:
         block["measurementTechnique"] = technique
@@ -281,6 +420,36 @@ def table(ind, rows=12):
         out.append(f'<tr><td>{E(period(p))}</td><td>{E(fmt(p["value"], ind["unit"], ind["id"]))}</td></tr>')
     out.append("</tbody></table>")
     return "".join(out)
+
+
+RELEASES_FILE = ROOT / "data" / "releases.json"
+
+
+def load_releases():
+    """The hand-kept release calendar. Optional: a missing or broken file only drops the line that uses it."""
+    try:
+        return json.loads(RELEASES_FILE.read_text(encoding="utf-8")).get("items", [])
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def next_release(ind_id, releases, updated):
+    """The first scheduled release covering this series after the build date, as a paragraph. It is dated ("as at")
+    so it stays true however old the copy being read is. A release dated on the build day itself is left out: the
+    nightly run is early the following morning in New Zealand, after that release."""
+    due = sorted((r for r in releases if ind_id in (r.get("ids") or []) and r.get("date", "") > updated[:10]),
+                 key=lambda r: r["date"])
+    if not due:
+        return ""
+    r = due[0]
+    day = (f"{r.get('label') or nice_date(r['date'])} (expected)" if r.get("confirmed") is False
+           else nice_date(r["date"]))
+    # The authors' estimates are not themselves released by Stats NZ; the data they are built from is.
+    what = "Next scheduled release of data behind this estimate" if ind_id in OWN_ESTIMATES \
+        else "Next scheduled release"
+    body = f", {r['body']}" if r.get("body") else ""
+    return (f'<p class="hint">{what}, as at {E(nice_date(updated))}: {E(day)} '
+            f'({E(r.get("name", "") + body)}).</p>')
 
 
 PAGE = """<!DOCTYPE html>
@@ -332,12 +501,13 @@ PAGE = """<!DOCTYPE html>
       <p class="crumb"><a href="/">&#8592; Dashboard</a>{crumb}</p>
       <h1>{name}{own}</h1>
       <p class="lede">{summary}</p>
+      {next_release}
       <h2>What it measures</h2>
       <p>{measures}</p>
       <h2>Why it matters</h2>
       <p>{matters}</p>
       {table}
-      <p class="source">Source: <a href="{src_url}">{src}</a>. Updated {updated}.</p>
+      <p class="source">Source: <a href="{src_url}">{src}</a>.{terms} Updated {updated}.</p>
     </div>
   </main>
 
@@ -388,10 +558,12 @@ PAGE = """<!DOCTYPE html>
           <ul>
             <li><a href="/about">About and methodology</a></li>
             <li><a href="/about#authors">The authors</a></li>
+            <li><a href="/about#contact">Contact and corrections</a></li>
             <li><a href="/about#output-gap">How the output gap is estimated</a></li>
             <li><a href="https://www.waikato.ac.nz/">University of Waikato</a></li>
           </ul>
         </nav>
+        {regionnav}
       </div>
       <p class="footnote">Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. Last refreshed {updated}. This site summarises official data and is not endorsed by any of these organisations. It is general information, not financial advice.</p>
     </div>
@@ -454,8 +626,8 @@ SECTIONS = [
             "point of the other measures here is to show what is left once that noise is taken out.",
             "Core inflation is the Reserve Bank's sectoral factor model estimate. It excludes no items; it "
             "picks out the price movement that is common across the CPI's sectors, so a jump confined to one "
-            "sector carries little weight. It is what the Reserve Bank watches most closely when deciding where "
-            "to set the Official Cash Rate. "
+            "sector carries little weight. It is one of the measures the Reserve Bank watches when deciding "
+            "where to set the Official Cash Rate. "
             "The tradables and non-tradables split asks a different question: where the pressure is coming "
             "from. Tradables prices are set largely offshore and arrive through the exchange rate and import "
             "costs, so they are mostly outside domestic control. Non-tradables prices \u2014 rents, rates, "
@@ -478,8 +650,8 @@ SECTIONS = [
         "ids": ["gdp", "gdp_annual", "gdp_per_capita", "gne", "productivity", "output_gap", "potential_growth"],
         "intro": [
             "Gross domestic product measures the value of everything the country produces. Stats NZ "
-            "publishes it quarterly, about three months in arrears, and revises it twice afterwards, so the "
-            "first estimate of any quarter should be read as a first draft rather than a verdict.",
+            "publishes it quarterly, about three months in arrears, and keeps revising past quarters, "
+            "sometimes long afterwards, so the first estimate of any quarter should be read as a first draft rather than a verdict.",
             "The quarterly change is the figure that makes headlines, and it is the noisiest one here. The "
             "annual average is steadier and is the better guide to where the economy actually is. GDP per "
             "person matters because New Zealand's population growth swings widely with migration: the "
@@ -499,12 +671,12 @@ SECTIONS = [
         "h1": "Jobs and wages in New Zealand",
         "title": "Jobs and wages in New Zealand | NZ Vitals",
         "blurb": "Unemployment, participation, underutilisation, youth not in work or study, wage growth "
-                 "and net migration, from the Stats NZ labour market releases.",
+                 "and net migration from Stats NZ, with income inequality from the OECD.",
         "ids": ["unemployment", "participation", "employment", "underutilisation", "neet",
-                "wages", "wages_private", "migration"],
+                "wages", "real_wages", "wages_private", "migration", "gini"],
         "intro": [
             "Most of the labour market figures come from the quarterly Household Labour Force Survey, and they "
-            "are most useful read as a set. The pay and migration series come from other Stats NZ releases. The unemployment rate counts only people who are out of work, "
+            "are most useful read as a set. The pay and migration series come from other Stats NZ releases, and the Gini coefficient of income inequality from the OECD, annually and well in arrears. The unemployment rate counts only people who are out of work, "
             "available, and actively looking. That makes it a narrow measure: someone who gives up looking "
             "leaves the count altogether, so unemployment can fall for a bad reason.",
             "That is why participation and underutilisation are here. The participation rate shows how much "
@@ -517,7 +689,8 @@ SECTIONS = [
             "On the pay side, the labour cost index measures the price of a fixed quantity and quality of "
             "labour, so it tracks what is happening to wage rates rather than to the composition of who is "
             "employed. Average hourly earnings move with that composition as well, which is why the two "
-            "series can diverge and why both are shown.",
+            "series can diverge and why both are shown. Real wage growth sets wage rates against prices: "
+            "when it is below zero, prices are rising faster than pay rates.",
         ],
         "also": [("new-zealand-economic-growth", "the output side of the same economy"),
                  ("new-zealand-inflation", "whether pay is keeping up with prices")],
@@ -531,16 +704,13 @@ SECTIONS = [
         "ids": ["ocr", "mortgage", "bond10"],
         "intro": [
             "The Official Cash Rate is the one interest rate the Reserve Bank sets directly. It is reviewed "
-            "seven times a year, and it is the lever used to keep inflation inside the 1 to 3 per cent "
+            "on scheduled dates through the year, and it is the lever used to keep inflation inside the 1 to 3 per cent "
             "target band. Everything else on this page is a market rate that responds to it, with a lag and "
             "never exactly.",
             "The mortgage rate is where the OCR reaches most households. Most New Zealand borrowers are on "
             "fixed terms of two years or less, which means a change in the OCR does not reach them when it "
             "is announced but when their term ends \u2014 so the effect of a tightening or easing cycle "
-            "arrives spread over the following couple of years rather than all at once. The gap between the "
-            "advertised fixed rate and the floating rate is itself informative: banks price fixed terms off "
-            "where they expect the OCR to go, so a fixed rate well below floating says the market expects "
-            "cuts.",
+            "arrives spread over the following couple of years rather than all at once.",
             "The 10-year government bond yield is the long end. It is set by investors rather than by the "
             "Reserve Bank, and it reflects where they think rates and inflation will average over a decade, "
             "plus whatever they demand for holding the risk. It is also the benchmark against which "
@@ -602,8 +772,8 @@ SECTIONS = [
             "services actually crossing the border. The current account balance is the broadest measure: "
             "trade plus investment income and transfers. It is often quoted as a share of GDP, but the figure "
             "here is in NZ$ billion per quarter. A persistent "
-            "deficit means the country is consuming more than it produces and borrowing abroad to cover the "
-            "difference, which is sustainable at some sizes and not at others.",
+            "deficit means the country is spending more, including on investment, than it earns, and funding the "
+            "difference from abroad, which is sustainable at some sizes and not at others.",
         ],
         "also": [("new-zealand-inflation", "how the dollar reaches prices here"),
                  ("new-zealand-economic-growth", "the wider growth picture")],
@@ -730,6 +900,7 @@ def build_sections(data, site, updated, verbose=True):
             ids=E(",".join(i for i in sec["ids"] if i in by_id), quote=True),
             agencies=E(agencies_for(sec["ids"], by_id)),
             extra=sec.get("extra", ""),
+            regionnav=region_nav(region_names()),
             also=('<h2>Related</h2><ul class="alsolist">' + also + "</ul>") if also else "",
             updated=E(nice_date(updated)))
         (ROOT / (sec["slug"] + ".html")).write_text(page, encoding="utf-8")
@@ -841,10 +1012,12 @@ REGION_PAGE = """<!DOCTYPE html>
           <ul>
             <li><a href="/about">About and methodology</a></li>
             <li><a href="/about#authors">The authors</a></li>
+            <li><a href="/about#contact">Contact and corrections</a></li>
             <li><a href="/about#output-gap">How the output gap is estimated</a></li>
             <li><a href="https://www.waikato.ac.nz/">University of Waikato</a></li>
           </ul>
         </nav>
+        {regionnav}
       </div>
       <p class="footnote">Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. Last refreshed {updated}. This site summarises official data and is not endorsed by any of these organisations. It is general information, not financial advice.</p>
     </div>
@@ -887,6 +1060,64 @@ def region_slug(name):
     return (s or "region") + "-economy"
 
 
+def region_links(names):
+    return "".join('<li><a href="/%s">%s</a></li>' % (E(region_slug(n)), E(n)) for n in names)
+
+
+def region_nav(names):
+    """The footer's list of region pages, so they are linked from somewhere without JavaScript."""
+    if not names:
+        return ""
+    return ('<nav class="footcol footregions" aria-label="Regions">\n          <h2>Regions</h2>\n          <ul>\n'
+            + "".join(f"            {li}</li>\n" for li in region_links(names).split("</li>") if li)
+            + "          </ul>\n        </nav>")
+
+
+def region_names():
+    """The regions that build_regions() writes a page for, in the profile's order."""
+    prof_file = ROOT / "data" / "regional_profile.json"
+    if not prof_file.exists():
+        return []
+    return list(json.loads(prof_file.read_text()).get("regions", {}))
+
+
+# What the home page lists without JavaScript. Must match KEY_TILES in js/app.js, the tiles it stands in for.
+KEY_INDICATORS = ["gdp", "unemployment", "wages", "cpi", "nontradables", "houses",
+                  "ocr", "migration", "consents_q", "current_account", "consumer_conf", "business_conf"]
+_HOME_RE = re.compile(r"(<!-- prerender:home -->).*?([ \t]*<!-- /prerender:home -->)", re.S)
+
+
+def build_home(page, data):
+    """index.html with the block between the prerender:home markers filled with the latest key figures and links
+    to the regions. Returned unchanged if the markers are not there. Nothing here depends on the clock, so a run on
+    the same data gives the same bytes."""
+    if not _HOME_RE.search(page):
+        return page
+    by_id = {i["id"]: i for i in data.get("indicators", []) if not i.get("placeholder") and i.get("series")}
+    rows = []
+    for ind_id in KEY_INDICATORS:
+        ind = by_id.get(ind_id)
+        if not ind:
+            continue
+        if ind_id == "ocr":
+            start, before = rate_in_force(ind["series"])
+            point, dated = start, f"in effect from {period(start)}" if before else when(ind["series"][-1])
+        else:
+            point = ind["series"][-1]
+            dated = period(point)
+        rows.append('  <li><a href="/%s">%s</a>: %s (%s)</li>'
+                    % (E(slug_for(ind_id)), E(ind["name"]), E(fmt(point["value"], ind["unit"], ind_id)), E(dated)))
+    block = ['<div id="home-static">']
+    if rows:
+        block += ['<h2 class="section-title">Latest figures</h2>', '<ul class="alsolist">'] + rows + ["</ul>"]
+    names = region_names()
+    if names:
+        block += ['<h2 class="section-title">Regional economies</h2>',
+                  '<ul class="alsolist">' + region_links(names) + "</ul>"]
+    block.append("</div>")
+    return _HOME_RE.sub(lambda m: m.group(1) + "\n" + "\n".join(block) + "\n" + m.group(2), page)
+
+
 def build_regions(site, updated, verbose=True):
     """A page per region, so "<region> economy" has something to find. The numbers are the headline ones;
     the full profile, maps and charts are drawn by app.js on top."""
@@ -926,7 +1157,7 @@ def build_regions(site, updated, verbose=True):
             title=E(f"{name} economy | NZ Vitals"),
             description=E(meta_description(summary), quote=True),
             region=E(name), url=E(site + slug), site=E(site),
-            summary=E(summary), stats=stats,
+            summary=E(summary), stats=stats, regionnav=region_nav(list(prof["regions"])),
             schema=region_schema(name, summary, site + slug, site, updated,
                                  prof.get("source", ""), prof.get("url", "")),
             src=E(prof.get("source", "")), src_url=E(prof.get("url", "")), updated=E(nice_date(updated))))
@@ -941,6 +1172,7 @@ def build(verbose=True):
     notes_all = json.loads(NOTES_FILE.read_text()) if NOTES_FILE.exists() else {}
     site = site_url()
     written, slugs = [], {}
+    releases, regionnav = load_releases(), region_nav(region_names())
 
     for ind in data.get("indicators", []):
         if ind.get("placeholder") or not ind.get("series"):
@@ -971,7 +1203,10 @@ def build(verbose=True):
             measures=E(notes[0] if notes else summary),
             matters=E(notes[1] if len(notes) > 1 else ""),
             table=table(ind),
+            next_release=next_release(ind["id"], releases, data.get("updated", date.today().isoformat())),
+            regionnav=regionnav,
             src=E(ind.get("source", "")),
+            terms=terms_link(ind),
             src_url=E(ind.get("url", "")),
             updated=E(nice_date(data.get("updated", date.today().isoformat()))),
         )
@@ -984,6 +1219,12 @@ def build(verbose=True):
     updated = data.get("updated", date.today().isoformat())
     region_slugs = build_regions(site, updated, verbose)
     section_slugs = build_sections(data, site, updated, verbose)
+
+    home_file = ROOT / "index.html"
+    home = home_file.read_text(encoding="utf-8")
+    filled = build_home(home, data)
+    if filled != home:
+        home_file.write_text(filled, encoding="utf-8")
 
     # Remove pages for indicators, regions or topics that have gone, so nothing stale is left to be indexed.
     by_id = {i["id"] for i in data.get("indicators", [])}

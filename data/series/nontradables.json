@@ -5,6 +5,8 @@
   "frequency": "Quarterly",
   "source": "Stats NZ Consumers Price Index",
   "url": "https://www.stats.govt.nz/topics/consumers-price-index",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "2000-06-30",

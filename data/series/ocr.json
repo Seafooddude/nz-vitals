@@ -5,6 +5,8 @@
   "frequency": "Per RBNZ review",
   "source": "Bank for International Settlements (Reserve Bank download unavailable)",
   "url": "https://data.bis.org/topics/CBPOL",
+  "licence": "BIS terms of permitted use",
+  "licence_url": "https://data.bis.org/help/legal",
   "series": [
     {
       "date": "1999-03-17",

@@ -12,6 +12,7 @@ Fallbacks, in order:
   1. live download from stats.govt.nz
   2. data/raw/statsnz_series.csv   (a small copy of the needed rows, written after every successful live download,
                                     or built by hand with: python scripts/statsnz.py --extract <downloaded files>)
+To look up a series code (read-only, writes nothing):  python scripts/statsnz.py --find --help
 Test or work offline by pointing an environment variable at a downloaded file:
   NZV_STATSNZ_GDP_FILE, NZV_STATSNZ_LABOUR_FILE, NZV_STATSNZ_RETAIL_FILE, NZV_STATSNZ_CPI_FILE
 """
@@ -375,7 +376,97 @@ def annual_average_growth(name, nd=2):
                   for i in range(7, len(p))], nd)
 
 
+# ---- looking up series codes (read-only) ----
+_NOT_DESCRIPTION = {"Series_reference", "Period", "Data_value", "STATUS", "Suppressed"}
+
+
+def _scan(fileobj, member, words, found):
+    """Add every series whose code, file name or description holds all the words. Keeps the latest 6 periods of each."""
+    csv.field_size_limit(1 << 30)
+    reader = csv.DictReader(io.TextIOWrapper(fileobj, encoding="utf-8-sig", errors="replace", newline=""))
+    if "Series_reference" not in (reader.fieldnames or ()):
+        return
+    for row in reader:
+        ref, per = row.get("Series_reference"), (row.get("Period") or "").strip()
+        try:
+            val = float(row.get("Data_value") or "")
+        except ValueError:
+            continue
+        if not ref or not re.fullmatch(r"\d{4}\.\d{2}", per):
+            continue
+        about = " | ".join(v.strip() for k, v in row.items() if k not in _NOT_DESCRIPTION and isinstance(v, str) and v.strip())
+        text = f"{ref} {member} {about}".lower()
+        if not all(w in text for w in words):
+            continue
+        hit = found.setdefault(ref, {"member": member, "about": about, "values": {}})
+        hit["values"][per] = val
+        if len(hit["values"]) > 6:
+            del hit["values"][min(hit["values"])]
+
+
+def find(path, words, value=None, period=None):
+    """{ref: {member, about, values}} from a downloaded csv or zip. `value` (text, e.g. "13.8") keeps only series
+    showing that figure, to the same number of decimals, in `period` (default: each series' latest)."""
+    words = [w.lower() for w in words]
+    found = {}
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as z:
+            for n in z.namelist():
+                if n.lower().endswith(".csv"):
+                    with z.open(n) as f:
+                        _scan(f, n.rsplit("/", 1)[-1], words, found)
+    else:
+        with open(path, "rb") as f:
+            _scan(f, os.path.basename(path), words, found)
+    if value is not None:
+        places = len(value.partition(".")[2])
+        want = round(float(value), places)
+        found = {r: h for r, h in found.items()
+                 if round(h["values"].get(period or max(h["values"]), float("nan")), places) == want}
+    return found
+
+
+def _find_main(argv):
+    import argparse
+    ap = argparse.ArgumentParser(
+        prog="python scripts/statsnz.py --find",
+        description="Print the Stats NZ series (code, description, latest values) that match some words and/or a "
+                    "published figure. Downloads the current release file and changes nothing.",
+        epilog="examples:\n  --find underutilisation\n  --find --value 13.8 --period 2026.09\n"
+               "  --find hourly private\n  --find --in gdp national expenditure",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--find", nargs="*", default=[], metavar="WORD",
+                    help="words that must all appear in the code, file name or description (any case)")
+    ap.add_argument("--in", dest="dataset", default="labour", choices=sorted(DATASETS),
+                    help="which release file to search (default: labour)")
+    ap.add_argument("--file", help="search this already-downloaded csv or zip instead of downloading")
+    ap.add_argument("--value", help="only series showing this figure, e.g. 13.8 or 42.66")
+    ap.add_argument("--period", help="quarter the figure is for, as YYYY.MM, e.g. 2026.09 (default: latest)")
+    ap.add_argument("--limit", type=int, default=40, help="most series to print (default: 40)")
+    a = ap.parse_args(argv)
+    if not a.find and a.value is None:
+        ap.error("give some words, or --value, or both")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")   # macrons on a Windows console
+    with tempfile.TemporaryDirectory() as tmp:
+        path = a.file or os.environ.get(DATASETS[a.dataset]["env"])
+        if not path:
+            url = resolve(a.dataset)
+            print("downloading", url, "(the labour file is large; allow a few minutes)", flush=True)
+            path = os.path.join(tmp, "download")
+            _get(url, path)
+        hits = find(path, a.find, a.value, a.period)
+    for ref in sorted(hits)[:a.limit]:
+        h = hits[ref]
+        print(f"\n{ref}   [{h['member']}]\n  {h['about']}\n  " +
+              "  ".join(f"{p}={v:g}" for p, v in sorted(h["values"].items())))
+    print(f"\n{len(hits)} series matched" + (f"; first {a.limit} shown, add words to narrow" if len(hits) > a.limit else ""))
+    return 0 if hits else 1
+
+
 if __name__ == "__main__":
+    if "--find" in sys.argv:
+        sys.exit(_find_main(sys.argv[1:]))
     # python scripts/statsnz.py --extract            (live)  or with NZV_STATSNZ_*_FILE set: build data/raw/statsnz_series.csv
     for ds in DATASETS:
         if "--extract" in sys.argv or "--list" in sys.argv:

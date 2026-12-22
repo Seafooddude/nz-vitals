@@ -14,7 +14,8 @@
   btn.setAttribute("aria-expanded", "false");
   btn.setAttribute("aria-label", "Open menu");
   btn.innerHTML = '<span class="menu-bars" aria-hidden="true"></span>';
-  inner.appendChild(btn);
+  // Before the links in the page order, so Tab goes from the button into the open menu (CSS `order` sets the look).
+  inner.insertBefore(btn, nav);
   bar.classList.add("js-menu");
 
   function setOpen(open) {
@@ -25,6 +26,12 @@
 
   btn.addEventListener("click", function () {
     setOpen(!bar.classList.contains("menu-open"));
+  });
+
+  // An open menu covers the page, so it must not stay open once focus has moved behind it. A null target means
+  // focus went nowhere (a tap on plain text, Safari tapping a link), which the click handlers already cover.
+  bar.addEventListener("focusout", function (e) {
+    if (e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false);
   });
 
   // Close after choosing a link, on Escape, when tapping elsewhere, or when the screen widens.

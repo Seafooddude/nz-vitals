@@ -82,7 +82,8 @@
         "underutilisation",
         "neet",
         "wages",
-        "wages_private"
+        "wages_private",
+        "real_wages"
       ],
       "confirmed": true
     },
@@ -96,12 +97,30 @@
       "confirmed": true
     },
     {
+      "date": "2027-02-15",
+      "name": "International migration, December 2026",
+      "body": "Stats NZ",
+      "ids": [
+        "migration"
+      ],
+      "confirmed": true
+    },
+    {
       "date": "2027-02-22",
       "name": "Retail trade survey, December 2026 quarter",
       "body": "Stats NZ",
       "ids": [
         "retail_sales",
         "retail_volume"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-03-12",
+      "name": "International migration, January 2027",
+      "body": "Stats NZ",
+      "ids": [
+        "migration"
       ],
       "confirmed": true
     },
@@ -151,6 +170,15 @@
       "confirmed": true
     },
     {
+      "date": "2027-04-14",
+      "name": "International migration, February 2027",
+      "body": "Stats NZ",
+      "ids": [
+        "migration"
+      ],
+      "confirmed": true
+    },
+    {
       "date": "2027-04-22",
       "name": "Productivity statistics, 1978-2026",
       "body": "Stats NZ",
@@ -173,6 +201,15 @@
       "confirmed": true
     },
     {
+      "date": "2027-05-03",
+      "name": "Building consents issued, March 2027",
+      "body": "Stats NZ",
+      "ids": [
+        "consents_q"
+      ],
+      "confirmed": true
+    },
+    {
       "date": "2027-05-05",
       "name": "Labour market statistics, March 2027 quarter",
       "body": "Stats NZ",
@@ -183,7 +220,8 @@
         "underutilisation",
         "neet",
         "wages",
-        "wages_private"
+        "wages_private",
+        "real_wages"
       ],
       "confirmed": true
     },
@@ -197,12 +235,48 @@
       "confirmed": true
     },
     {
+      "date": "2027-05-14",
+      "name": "International migration, March 2027",
+      "body": "Stats NZ",
+      "ids": [
+        "migration"
+      ],
+      "confirmed": true
+    },
+    {
       "date": "2027-05-24",
       "name": "Retail trade survey, March 2027 quarter",
       "body": "Stats NZ",
       "ids": [
         "retail_sales",
         "retail_volume"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-06-11",
+      "name": "International migration, April 2027",
+      "body": "Stats NZ",
+      "ids": [
+        "migration"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-06-16",
+      "name": "OCR decision and Monetary Policy Statement",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-06-16",
+      "name": "Balance of payments, March 2027 quarter",
+      "body": "Stats NZ",
+      "ids": [
+        "current_account"
       ],
       "confirmed": true
     },
@@ -223,6 +297,60 @@
         "gne",
         "output_gap",
         "potential_growth"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-07-13",
+      "name": "International migration, May 2027",
+      "body": "Stats NZ",
+      "ids": [
+        "migration"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-08-04",
+      "name": "OCR decision and Monetary Policy Review",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-09-15",
+      "name": "OCR decision and Monetary Policy Statement",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-10-27",
+      "name": "OCR decision and Monetary Policy Review",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2027-12-08",
+      "name": "OCR decision and Monetary Policy Statement",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
+      ],
+      "confirmed": true
+    },
+    {
+      "date": "2028-02-09",
+      "name": "OCR decision and Monetary Policy Review",
+      "body": "Reserve Bank of New Zealand",
+      "ids": [
+        "ocr"
       ],
       "confirmed": true
     }

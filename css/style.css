@@ -38,7 +38,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; } /* in-page links stop below the sticky header (92px on phones, see below) */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; } /* in-page links stop below the sticky header (lower on phones, see below) */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -357,13 +357,59 @@ code { overflow-wrap: anywhere; }
      dimming the header above it, and needs no stacking-context juggling inside the sticky top bar. */
   .js-menu.menu-open .nav { display: flex; box-shadow: 0 100vh 0 100vh rgba(0, 0, 0, 0.38); }
   .menu-btn { width: 44px; height: 44px; }
-  .js-menu .nav a { padding: 13px 0; font-size: 1rem; border-bottom: 1px solid #efefef; }
+  /* The panel hangs from a sticky header, so scrolling the page never brings its lower links up: on a short or
+     zoomed screen it has to scroll itself. */
+  .js-menu .nav { max-height: calc(100vh - 61px); max-height: calc(100dvh - 61px); overflow-y: auto; overscroll-behavior: contain; }
+  .js-menu .nav a { flex: none; padding: 13px 0; font-size: 1rem; border-bottom: 1px solid #efefef; }
   .js-menu .nav a:last-child { border-bottom: 0; }
   .section-title { margin-top: 32px; }
   .tile-value { font-size: 1.5rem; }
   .qcard, .card { padding: 16px; }
   .source a, .site-footer a, .qlink { padding: 6px 0; display: inline-block; } /* easier to tap (nav links are styled above) */
 }
+
+/* Hold the space app.js is about to fill, so the footer is not drawn and then pushed away. */
+@media (scripting: enabled) {
+  #tiles:empty, main.detail { min-height: 100vh; }
+}
+/* Until js/menu.js has run, do not draw the phone menu open only to fold it away. If that script never arrives
+   the links come back after a few seconds, so a reader is not left without a menu. !important beats the
+   reduced-motion rule above, which would otherwise cancel the reveal and hide the links for good. */
+@media (scripting: enabled) and (max-width: 600px) {
+  .topbar:not(.js-menu) .nav { max-height: 0; overflow: hidden; visibility: hidden; animation: nav-late 0s 6s forwards !important; }
+  .topbar-inner { min-height: 60px; }
+}
+@keyframes nav-late { to { max-height: 20em; visibility: visible; } }
+
+/* The home page's plain list, which scripts/prerender.py writes and app.js removes once the tiles are drawn. */
+/* With scripting on it is not drawn: showing it and then taking it away moves the whole page under the reader.
+   If the figures never arrive it appears after a few seconds. */
+@media (scripting: enabled) {
+  #home-static { max-height: 0; overflow: hidden; visibility: hidden; animation: home-late 0s 8s forwards !important; }
+}
+@keyframes home-late { to { max-height: none; visibility: visible; } }
+#home-static .section-title { font-size: 1.15rem; margin: 24px 0 10px; }
+#home-static .alsolist { max-width: none; margin-top: 0; columns: 18em; column-gap: 32px; font-size: 0.9rem; }
+#home-static .alsolist li { margin: 0 0 4px; break-inside: avoid; }
+#home-static .alsolist a { font-weight: 500; }
+
+/* Footer column of region pages: twelve long names, so it takes a row of its own. */
+.footregions { grid-column: 1 / -1; }
+.footregions ul { columns: 4 9rem; column-gap: 24px; overflow-wrap: anywhere; }
+.footregions li { break-inside: avoid; }
+/* On a phone two equal columns cut the longest name mid-word, so let that one take a line to itself. */
+@media (max-width: 520px) {
+  .footregions ul { display: flex; flex-wrap: wrap; column-gap: 24px; overflow-wrap: break-word; }
+  .footregions li { flex: 1 1 9rem; max-width: 100%; }
+}
+/* A shell page's date stamp is empty until a script fills it. */
+.refreshed:has(#updated:empty) { display: none; }
+
+/* 320px screens and WCAG text spacing: long names, a web address in a note and table columns must not push the
+   whole page sideways. */
+.detail h1, .lede, .about-ind p, .ctitle, .pn a, .legend span { overflow-wrap: anywhere; }
+.pn a, .legend span { min-width: 0; }
+#dtable, #ptable { overflow-x: auto; }
 
 /* Clickable tiles and indicator pages */
 a.tile { display: block; color: inherit; text-decoration: none; }
@@ -676,3 +722,28 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .alsolist { list-style: none; margin: 10px 0 0; padding: 0; max-width: 70ch; }
 .alsolist li { margin: 0 0 8px; }
 .alsolist a { font-weight: 600; }
+
+/* Paper. Last in the file so it wins over the component rules above. */
+@media print {
+  /* Controls, and links that only mean something on a screen. */
+  .trend-bar, .seg, .jumpseg, .data-actions, .btn, .linkbtn, .pn, .crumb, .qlink, a[aria-label^="Full history"],
+  .datasec:not([open]), .totop { display: none !important; }
+  /* The screen-only height reserve would add blank paper. */
+  #tiles:empty, main.detail { min-height: 0; }
+  /* The release box loses its heading in print (group titles are hidden above), and dates go stale on paper. */
+  #briefing .rels, #briefing .rels + .hint, #briefing .qnote { display: none; }
+  #briefing { font-size: 9pt; line-height: 1.3; }
+  #briefing h1 { margin: 0 0 4px; }
+  #briefing .lede { margin: 0 0 6px; }
+  #briefing .dtable { font-size: 8.5pt; }
+  #briefing .dtable th, #briefing .dtable td { padding-top: 2px; padding-bottom: 2px; }
+  #briefing .dtable.brief thead th:first-child { font-size: 10.5pt; padding-top: 7px; }
+  #briefing .qcard { padding: 6px 10px; }
+  #briefing .qcard h3 { margin: 0 0 4px; font-size: 10pt; }
+  #briefing .qans { margin: 0 0 4px; font-size: 9pt; }
+  #briefing .qgrid { margin-top: 10px; }
+  /* A heading must not be left at the foot of a page on its own. */
+  #detail .section-title { margin-top: 14px; break-after: avoid; }
+  /* A printed page travels without the header and footer, so it has to carry its own credit. */
+  #briefing::after, #detail::after { content: "NZ Vitals, nzvitals.org. Cameron, Ryan and Dunseath."; display: block; margin-top: 10px; font-size: 8.5pt; }
+}

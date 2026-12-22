@@ -5,6 +5,8 @@
   "frequency": "Quarterly",
   "source": "BIS via FRED",
   "url": "https://fred.stlouisfed.org/series/QNZN628BIS",
+  "licence": "BIS terms of permitted use",
+  "licence_url": "https://data.bis.org/help/legal",
   "series": [
     {
       "date": "1963-06-30",

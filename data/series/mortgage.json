@@ -5,6 +5,8 @@
   "frequency": "Monthly",
   "source": "Reserve Bank of New Zealand (table B20)",
   "url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/new-residential-mortgage-standard-interest-rates",
+  "licence": "Reserve Bank of New Zealand terms of use",
+  "licence_url": "https://www.rbnz.govt.nz/about-our-site/terms-of-use",
   "series": [
     {
       "date": "2004-12-31",

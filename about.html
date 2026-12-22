@@ -18,6 +18,9 @@
   <meta name="twitter:image" content="https://nzvitals.org/og-image.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="NZ Vitals" href="feed.xml">
+  <!-- Long prose re-wraps when the fonts land, so this page alone asks for the two body weights up front. -->
+  <link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script type="application/ld+json">
 {
@@ -48,7 +51,7 @@
       <a class="brand" href="/"><svg class="mark" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path d="M1.5 14h4.6l2.4-9.5 3.9 16 3.4-12 2.3 5.5h10.4"/></svg><span class="brand-name">NZ Vitals</span></a>
       <nav class="nav" aria-label="Main">
         <a href="/#key-indicators">Key indicators</a>
-        <a href="/#questions">Questions</a>
+        <a href="/#questions">Four questions</a>
         <a href="/#regions">Regions</a>
         <a href="/#trends">Trends</a>
         <a href="/about">About</a>
@@ -80,13 +83,16 @@
 
     <h2 id="sources">Sources and licensing</h2>
     <ul>
-      <li>Reserve Bank of New Zealand statistical tables B1 (exchange rates), B2 (wholesale interest rates, including the 10-year bond yield) and B20 (advertised residential mortgage rates), used under the terms on the Reserve Bank's copyright page.</li>
+      <li>Reserve Bank of New Zealand statistical tables B1 (exchange rates), B2 (wholesale interest rates, including the 10-year bond yield) and B20 (advertised residential mortgage rates). Source and copyright: Reserve Bank of New Zealand, used under its <a href="https://www.rbnz.govt.nz/about-our-site/terms-of-use">terms of use</a>, which allow accurate reproduction with acknowledgement.</li>
       <li>Reserve Bank of New Zealand statistical tables M1, M2, M3, M5, M9 and M12, used under the same terms. These are live inputs, not backups. M1 supplies core and food inflation, M5 supplies export and import volumes and real gross national expenditure, and M12 supplies the population behind GDP per person. M9 is the only source for average hourly earnings and a second source for the labour cost index, unemployment, participation and employment. M1, M2 and M3 are second sources for some other series. Where a second source is used, the copy with the newer latest quarter is taken.</li>
-      <li>Stats NZ releases, which are generally available under a Creative Commons Attribution licence.</li>
+      <li>Stats NZ releases, licensed by Stats NZ for reuse under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
       <li>Ministry of Business, Innovation &amp; Employment, Regional Economic Activity data (regional GDP, GDP per person and business units, compiled from Stats NZ), licensed CC BY 4.0. Independent regional profiles are also published by Infometrics, which this site links to but does not copy.</li>
       <li>Regional map outlines: Natural Earth (public domain), merged and simplified.</li>
-      <li>OECD data distributed by FRED, the Federal Reserve Bank of St. Louis. This site uses the FRED&reg; API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</li>
+      <li>OECD data (CPI, current account, confidence indices and the Gini coefficient), under the <a href="https://www.oecd.org/en/about/terms-conditions.html">OECD terms and conditions</a>, which allow reuse with citation.</li>
+      <li>Bank for International Settlements data (house prices, and the OCR when the Reserve Bank's own file cannot be downloaded), under the <a href="https://data.bis.org/help/legal">BIS terms of permitted use</a>, which ask that the BIS is cited.</li>
+      <li>OECD and BIS data distributed by FRED, the Federal Reserve Bank of St. Louis. This site uses the FRED&reg; API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</li>
     </ul>
+    <p>Each indicator page names its source and links to the terms that apply to that series, and so does its JSON file. If you reuse a series, follow its source&#8217;s terms and name that source.</p>
     <p>This site summarises and rearranges source data. It is independent and is not endorsed by any of these organisations.</p>
 
     <h2 id="at-risk">Inflation-at-Risk and Fiscal-at-Risk</h2>
@@ -94,7 +100,7 @@
     <p>Both follow the &#8220;growth-at-risk&#8221; approach of Adrian, Boyarchenko and Giannone (2019), &#8220;Vulnerable Growth&#8221;, <em>American Economic Review</em>. The relationships are estimated with quantile regression across a panel of comparable advanced economies, because New Zealand alone does not provide enough history, and are then applied to New Zealand&#8217;s latest data. Because the regressions are pooled across countries, they say less about the role of government or Reserve Bank policy and more about what prevailing macroeconomic and financial conditions imply. The models take hours to run and are re-estimated a few times a year, so they are not computed here: the R pipeline writes its probabilities to a table in the authors’ own repository, and the nightly job reads whatever is current from there, drawing the charts on this site. The numbers behind each chart are also given as a table. Source: authors&#8217; calculation; <a href="https://github.com/mjryan242/NZvitals">code on GitHub</a>.</p>
 
     <h2 id="revisions">Revisions</h2>
-    <p>Statistical agencies restate figures as more information arrives. Quarterly GDP, for instance, is published three times, and the first estimate can move by more than the change everyone argued about at the time. Because this site rebuilds itself from the official releases every night, it holds yesterday&#8217;s figures as well as today&#8217;s, so it can record what changed. Each indicator page lists any value that moved after it had already appeared here, what it was, what it became, and the date the change was picked up. Where a whole series shifts at once, which happens when an agency rebases an index or changes a definition, that is not a revision and is not recorded as one. The record starts with the first revision this site recorded and builds up over time; it is a record of what this site published, not of every revision the agency has ever made.</p>
+    <p>Statistical agencies restate figures as more information arrives. With quarterly GDP, for instance, Stats NZ keeps revising past quarters, sometimes long afterwards, and a revision can be larger than the change everyone argued about at the time. Because this site rebuilds itself from the official releases every night, it holds yesterday&#8217;s figures as well as today&#8217;s, so it can record what changed. Each indicator page lists any value that moved after it had already appeared here, what it was, what it became, and the date the change was picked up. Where a whole series shifts at once, which happens when an agency rebases an index or changes a definition, that is not a revision and is not recorded as one. The record starts with the first revision this site recorded and builds up over time; it is a record of what this site published, not of every revision the agency has ever made.</p>
 
     <h2 id="data">Using the data</h2>
     <p>Everything on this site is drawn from a handful of plain JSON files, and those files are public. If you
@@ -105,6 +111,9 @@
       <code>id</code>, <code>name</code>, <code>unit</code>, <code>frequency</code>, <code>source</code>,
       <code>url</code>, <code>slug</code> and a <code>series</code> of <code>{date, label, value}</code> points,
       oldest first. The file also carries the date it was last rebuilt.</li>
+      <li><code>data/series/&lt;id&gt;.csv</code> and <code>data/series/&lt;id&gt;.json</code> — every series in
+      <code>data.json</code> can be downloaded on its own, named by its <code>id</code>: for example,
+      <a href="data/series/cpi.csv">data/series/cpi.csv</a>.</li>
       <li><code>data/regional_metrics.json</code> — the regional series behind the Regions section.</li>
       <li><code>data/at_risk.json</code> — the Inflation-at-Risk and Fiscal-at-Risk probabilities.</li>
       <li><code>data/revisions.json</code> — figures that changed after they had already been published here.</li>
@@ -122,6 +131,7 @@
       <li><strong>Recent figures are revised.</strong> The latest GDP quarters are the most likely to change, and the output gap is built on them, so its latest readings are indicative (see <a href="#revisions">Revisions</a> and <a href="#output-gap">how the output gap is estimated</a>). Source agencies revise older figures too, and releases can arrive later than the date shown.</li>
       <li><strong>Some series switch to a second source.</strong> If a first download fails, the site uses the repository copy of a Reserve Bank series when that copy is at least as recent, and otherwise a backup: the OECD for the 10-year bond yield, and the BIS index for the most recent months of the TWI. Unemployment uses the Reserve Bank's table M9 when its latest quarter is newer than Stats NZ's, and the OECD only if both fail. The copies can differ slightly, so a series can show a small step where its source changes.</li>
       <li><strong>Some regional and social series are refreshed by hand.</strong> Regional GDP, GDP per person and business units, the regional housing, work and income, visitors and farming tabs, crime, education, and the regional retail, consents and net migration views all come from one Ministry of Business, Innovation &amp; Employment download. That download is loaded by hand when MBIE publishes new figures (regional GDP usually around March), so these figures are not updated by the nightly job. Regional earnings and regional population are read from Stats NZ by the nightly job.</li>
+      <li><strong>Some national series depend on files loaded by hand.</strong> The Reserve Bank's website usually refuses automatic downloads, so mortgage rates, the TWI, the 10-year bond yield, core and food price inflation, average hourly earnings, export and import volumes, real domestic demand and the population used for GDP per person may come from copies of its spreadsheets that are loaded by hand. They can run behind the latest release.</li>
       <li><strong>Child poverty is a yearly survey.</strong> The figures are survey estimates with margins of error, so small changes between years or regions are not meaningful. The nightly job rebuilds the series only when Stats NZ publishes a new yearly release, and if that check fails the figures already on the site stay.</li>
       <li><strong>Some series lag, or are provisional.</strong> The Gini coefficient is annual and published about two to three years after the year it describes. Net migration in the latest months is estimated and usually revised upwards. Earnings by region are survey estimates, so smaller regions can move a lot from year to year.</li>
       <li><strong>The at-risk estimates are a fixed snapshot.</strong> Inflation-at-Risk and Fiscal-at-Risk come from the authors' model, which is re-estimated a few times a year rather than with each nightly update. The front-page probabilities are for the origin period stated in data/at_risk.json, so they do not reflect readings published since then.</li>
@@ -129,7 +139,9 @@
     </ul>
 
     <h2 id="contact">Contact and feedback</h2>
-    <p>To report a wrong figure, suggest a change or ask a question, open an issue on the project's GitHub tracker at <a href="https://github.com/Seafooddude/nz-vitals/issues">github.com/Seafooddude/nz-vitals/issues</a>. Anything posted there is public.</p>
+    <p>To report a wrong figure, suggest a change or ask a question, email Tyler Dunseath at <a href="mailto:tjdunseath@gmail.com">tjdunseath@gmail.com</a>.</p>
+    <p><strong>Corrections.</strong> If something looks wrong, please say which page and figure you mean and, if you can, link to the source you compared it with. Reports are checked against the source agency's published figure, and mistakes on this site are corrected. Changes that the agencies make to their own figures are recorded separately, under <a href="#revisions">Revisions</a>.</p>
+    <p>You can also open an issue on the project's GitHub tracker at <a href="https://github.com/Seafooddude/nz-vitals/issues">github.com/Seafooddude/nz-vitals/issues</a>. Anything posted there is public.</p>
 
     <h2 id="privacy">Privacy</h2>
     <p>NZ Vitals uses no analytics and sets no cookies. It loads nothing from other websites: its scripts, fonts and data files all come from this site. To mark readings that are new since your last visit, the page keeps the newest date it has shown for each indicator in your browser's local storage, and in session storage for the current tab. That record stays on your device and is not sent anywhere.</p>
@@ -143,8 +155,9 @@
     <p><strong>Labour productivity.</strong> The annual change in output per hour worked in Stats NZ&#8217;s measured sector, for years ended March. The measured sector is the part of the economy where output can be measured independently of the inputs used to make it, which leaves out much of government; it is roughly 80% of GDP. The series is annual and the latest year is provisional. Productivity growth is what lets wages rise without inflation, and over long periods it is the only thing that raises living standards. Source: Stats NZ Productivity Statistics.</p>
     <p><strong>Unemployment rate.</strong> The share of the labour force that has no job and is actively looking for one, taken from the Household Labour Force Survey. It is a lagging indicator: it usually rises after the economy has already slowed. Source: Stats NZ, seasonally adjusted. The Reserve Bank's copy of the same series (table M9) is used instead when its latest quarter is newer than Stats NZ's. The OECD's series on FRED is used only if both fail. The copies can differ slightly.</p>
     <p><strong>Employment growth and participation.</strong> The annual change in the number of people employed (year-on-year growth, not quarterly), and the share of working-age people who are employed or looking for work (the participation rate), both seasonally adjusted. They come from the Household Labour Force Survey and help in reading the unemployment rate, because unemployment can rise simply because more people start looking for work. Source: Stats NZ.</p>
-    <p><strong>Underutilisation and young people not in work or study.</strong> The underutilisation rate counts people who are unemployed, want more hours, or are available but not looking, as a share of the extended labour force &#8212; everyone employed or unemployed, plus those who want work and are either available but not looking or looking but not yet available. The NEET rate is the share of 15 to 24 year olds not in employment, education or training. Both are quarterly national figures from the Household Labour Force Survey. Source: Stats NZ.</p>
+    <p><strong>Underutilisation and young people not in work or study.</strong> The underutilisation rate counts people who are unemployed, want more hours, or are available but not looking, as a share of the extended labour force &#8212; everyone employed or unemployed, plus those who want work and are either available but not looking or looking but not yet available. The NEET rate is the share of 15 to 24 year olds not in employment, education or training. Both are quarterly national figures from the Household Labour Force Survey. Both are shown here without seasonal adjustment, so they differ from Stats NZ's headline rates, which are seasonally adjusted; compare the same quarter across years. Source: Stats NZ.</p>
     <p><strong>Wage growth.</strong> The labour cost index measures changes in salary and wage rates for a fixed quantity and quality of labour input. The figure shown is its annual growth rate. Fast wage growth can keep inflation high, while slow growth squeezes household budgets. Source: Stats NZ Labour Cost Index.</p>
+    <p><strong>Real wage growth.</strong> Wage growth after inflation, worked out by NZ Vitals as (1 + annual labour cost index growth) &#247; (1 + annual CPI inflation) &#8722; 1. Below zero means prices rose faster than pay rates. It is not an official statistic, and because the labour cost index holds the job and its quality fixed, it does not describe what happened to any one person&#8217;s pay. Source: NZ Vitals calculation from the Stats NZ Labour Cost Index and the Consumers Price Index (via the OECD).</p>
     <p><strong>Average hourly earnings.</strong> Annual growth in what people are actually paid, from Stats NZ's Quarterly Employment Survey, shown for the private sector with the public sector as a second line. The labour cost index holds the quantity and quality of labour input fixed, so it answers a different question; this measure moves when the mix of jobs changes as well as when pay rates do. Source: Stats NZ, via the Reserve Bank's table M9.</p>
     </details>
     <details class="aboutsec"><summary>Housing</summary>
@@ -152,12 +165,12 @@
     <p><strong>Rent, affordability and consents by region.</strong> Mean weekly rent, new dwelling consents per 10,000 residents, and the rent, mortgage and deposit affordability indices, all annual and by region, under Regions and under Trends. The three affordability indices measure change since 2012 rather than the level of affordability; see the Regions entries below.</p>
     </details>
     <details class="aboutsec"><summary>Households</summary>
-    <p><strong>Income inequality (Gini coefficient).</strong> How evenly household disposable income (after tax and transfers, adjusted for household size) is spread, from 0 (everyone has the same income) to 1 (one household has everything). A lower number is a more equal distribution. It is annual and published with a lag of about two to three years, so it shows the longer-term picture rather than the latest quarter. It uses the OECD's current income definition. The series shown starts in 2006, because the OECD revised the definition and earlier published figures are not directly comparable. Source: OECD Income Distribution Database.</p>
+    <p><strong>Income inequality (Gini coefficient).</strong> How evenly household disposable income (after tax and transfers, adjusted for household size) is spread, from 0 (everyone has the same income) to 1 (one household has everything). A lower number is a more equal distribution. It is annual and published with a lag of about two to three years, so it shows the longer-term picture rather than the latest quarter. It uses the OECD's current income definition. The series shown starts in 2010. Source: OECD Income Distribution Database.</p>
     </details>
     <details class="aboutsec"><summary>Prices</summary>
     <p><strong>CPI inflation.</strong> The annual change in the Consumers Price Index, the main measure of inflation. The Reserve Bank aims to keep it between 1% and 3% over the medium term, with 2% as the midpoint it focuses on. The shaded band on the chart is that 1&ndash;3% range. Source: OECD (Consumer price indices, New Zealand, growth over one year), which republishes Stats NZ's figures.</p>
     <p><strong>Non-tradables and tradables inflation.</strong> Annual price growth for goods and services that are not traded across borders (non-tradables), such as rents, rates, insurance and local services, and for those that are (tradables), such as petrol, cars and imported food. Non-tradables inflation reflects domestic demand and domestic demand is a key channel through which the Reserve Bank can use monetary policy to achieve its inflation goals. Tradables inflation follows the NZ dollar and world prices. Source: Stats NZ Consumers Price Index.</p>
-    <p><strong>Core inflation.</strong> The Reserve Bank's sectoral factor model estimate of underlying inflation: the common movement across the CPI basket, with one-off price changes filtered out. It is the core measure the Monetary Policy Committee follows when setting the OCR. Source: Reserve Bank of New Zealand, table M1.</p>
+    <p><strong>Core inflation.</strong> The Reserve Bank's sectoral factor model estimate of underlying inflation: the common movement across the CPI basket, using every price component rather than leaving any out. It is one of the measures the Reserve Bank watches when setting the OCR. Source: Reserve Bank of New Zealand, table M1.</p>
     <p><strong>Food prices.</strong> Annual inflation in the food group of the CPI. Food is about a fifth of household spending and moves faster than the rest of the basket, so it shapes how inflation feels and weighs most on lower-income households. Source: Stats NZ, via the Reserve Bank's table M1.</p>
     <p><strong>House prices.</strong> The annual change in house prices. Housing is the biggest asset for most New Zealand households, so price swings affect wealth, spending and borrowing. Source: Bank for International Settlements residential property price index, distributed by FRED. It is published quarterly and with a delay, so it runs a few months behind the other indicators.</p>
     </details>
@@ -165,7 +178,7 @@
     <p><strong>Consumer and business confidence.</strong> OECD composite indices built from household and business surveys and scaled so that 100 is the long-run average. Confidence tends to lead the economy, because spending and hiring decisions often follow how people feel. Source: OECD (amplitude adjusted).</p>
     </details>
     <details class="aboutsec"><summary>Interest rates and markets</summary>
-    <p><strong>Official Cash Rate (OCR).</strong> The Reserve Bank's policy interest rate, reviewed on a set schedule through the year. Raising it makes borrowing dearer and cools spending and inflation; cutting it does the opposite. The chart draws every change as a step, plus the latest day. Before 2018 the figures come from the Bank for International Settlements, which publishes the same policy rate. Source: Reserve Bank of New Zealand (table B2).</p>
+    <p><strong>Official Cash Rate (OCR).</strong> The Reserve Bank's policy interest rate, reviewed on a set schedule through the year. Raising it makes borrowing dearer and cools spending and inflation; cutting it does the opposite. The chart draws every change as a step, plus the latest day. Source: Reserve Bank of New Zealand (table B2) when it can be downloaded, and otherwise the Bank for International Settlements, which publishes the same policy rate and also supplies the years before 2018.</p>
     <p><strong>Mortgage rate.</strong> The average advertised rate on a new two-year fixed residential mortgage at the end of each month, with the floating rate as a second line. These are standard advertised rates across the main banks rather than the discounted rates a borrower may negotiate, so they sit a little above what many people actually pay. Most New Zealand mortgages are fixed for a term, so a household meets a new rate only when its term ends; that is why a change in the Official Cash Rate takes a year or more to reach the country, and why this series moves later and more smoothly than the OCR. The series starts in December 2004. Source: Reserve Bank of New Zealand (table B20).</p>
     <p><strong>10-year government bond yield.</strong> The interest rate the government pays to borrow for ten years, taken from the secondary-market closing yield. It reflects expectations for inflation and the OCR, and it influences longer-term fixed mortgage rates. The series is monthly, so the chart shows one reading per month: the last observation in that month. Before 2018 it uses the OECD's monthly series for the same yield. Source: Reserve Bank of New Zealand (table B2).</p>
     </details>
@@ -238,12 +251,30 @@
           <ul>
             <li><a href="/about">About and methodology</a></li>
             <li><a href="/about#authors">The authors</a></li>
+            <li><a href="/about#contact">Contact and corrections</a></li>
             <li><a href="/about#output-gap">How the output gap is estimated</a></li>
             <li><a href="https://www.waikato.ac.nz/">University of Waikato</a></li>
           </ul>
         </nav>
+        <nav class="footcol footregions" aria-label="Regions">
+          <h2>Regions</h2>
+          <ul>
+            <li><a href="/northland-economy">Northland</a></li>
+            <li><a href="/auckland-economy">Auckland</a></li>
+            <li><a href="/waikato-economy">Waikato</a></li>
+            <li><a href="/bay-of-plenty-economy">Bay of Plenty</a></li>
+            <li><a href="/gisborne-hawke-s-bay-economy">Gisborne/Hawke&#x27;s Bay</a></li>
+            <li><a href="/taranaki-economy">Taranaki</a></li>
+            <li><a href="/manawatu-whanganui-economy">Manawatu-Whanganui</a></li>
+            <li><a href="/wellington-economy">Wellington</a></li>
+            <li><a href="/nelson-tasman-marlborough-west-coast-economy">Nelson/Tasman/Marlborough/West Coast</a></li>
+            <li><a href="/canterbury-economy">Canterbury</a></li>
+            <li><a href="/otago-economy">Otago</a></li>
+            <li><a href="/southland-economy">Southland</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="footnote">Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. Last refreshed <span id="updated">–</span>. This site summarises official data and is not endorsed by any of these organisations. It is general information, not financial advice.</p>
+      <p class="footnote">Figures come from Stats NZ, the Reserve Bank of New Zealand, the OECD, the BIS and MBIE. The site rebuilds itself from the official releases every night. This site summarises official data and is not endorsed by any of these organisations. It is general information, not financial advice.</p>
     </div>
   </footer>
   <script src="js/menu.js"></script>

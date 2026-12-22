@@ -5,6 +5,8 @@
   "frequency": "Annual",
   "source": "Stats NZ Productivity Statistics",
   "url": "https://www.stats.govt.nz/topics/productivity",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "1997-03-31",

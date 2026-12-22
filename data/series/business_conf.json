@@ -1,10 +1,12 @@
 {
   "id": "business_conf",
-  "name": "Business confidence",
+  "name": "Business confidence (OECD)",
   "unit": "index",
   "frequency": "Monthly",
   "source": "OECD",
   "url": "https://data-explorer.oecd.org/",
+  "licence": "OECD terms and conditions",
+  "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
   "series": [
     {
       "date": "1961-06-30",

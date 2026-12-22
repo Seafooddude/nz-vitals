@@ -5,6 +5,8 @@
   "frequency": "Quarterly",
   "source": "OECD",
   "url": "https://data-explorer.oecd.org/",
+  "licence": "OECD terms and conditions",
+  "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
   "series": [
     {
       "date": "1971-06-30",

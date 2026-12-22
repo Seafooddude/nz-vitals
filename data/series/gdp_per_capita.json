@@ -5,6 +5,8 @@
   "frequency": "Quarterly",
   "source": "Stats NZ national accounts and population, via the Reserve Bank (table M12)",
   "url": "https://www.stats.govt.nz/topics/gross-domestic-product",
+  "licence": "Reserve Bank of New Zealand terms of use",
+  "licence_url": "https://www.rbnz.govt.nz/about-our-site/terms-of-use",
   "series": [
     {
       "date": "1992-03-31",

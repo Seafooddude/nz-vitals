@@ -5,6 +5,8 @@
   "frequency": "Annual",
   "source": "Authors' calculation (Beveridge-Nelson decomposition) using GDP from Stats NZ",
   "url": "https://nzvitals.org/about#output-gap",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "1989-12-31",

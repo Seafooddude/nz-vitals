@@ -1,6 +1,6 @@
 # NZ Vitals (draft)
 
-A one-page, minimalist dashboard of New Zealand economic indicators.
+A minimalist dashboard of New Zealand economic indicators.
 
 ## Structure
 
@@ -8,19 +8,21 @@ A one-page, minimalist dashboard of New Zealand economic indicators.
 index.html            dashboard page
 about.html            methodology and indicator notes
 indicator.html        detail page for one indicator (?id=...)
-briefing.html         one-page printable briefing of every connected indicator (Print / save as PDF)
+briefing.html         printable briefing of every connected indicator, over several pages (Print / save as PDF)
 region.html           detail page for one region (?r=...)
-css/style.css         all styling (Helvetica, white / black / Knicks blue), including the sticky header
+css/style.css         all styling (Source Serif and IBM Plex Sans, self-hosted), including the sticky header and print rules
 js/app.js             renders cards + SVG charts from data/data.json
 js/menu.js            hamburger menu for the header on phones
 data/data.json        the main data file the site reads
-data/releases.json    upcoming release dates shown under "Coming Up" (edited by hand)
-data/statsnz_series.json  (no longer used: wage growth and non-tradables now come from RBNZ tables M9 and M1)
+data/releases.json    upcoming release dates shown under "Coming Up" (Stats NZ dates read nightly; Reserve Bank dates entered by hand)
+data/statsnz_series.json  (no longer used: wage growth and non-tradables now come from the Stats NZ release files)
 data/nz-regions.json  simplified outlines of the 12 regions, for the earnings map (from Natural Earth, public domain)
 data/raw/             fallback copies of the source files (RBNZ spreadsheets, Stats NZ earnings and population CSVs)
 favicon.svg, og-image.png, sitemap.xml, robots.txt, _headers   site extras
 scripts/update_data.py  fetch + validate + write data.json and sitemap.xml
 scripts/discover_statsnz.py  lists Stats NZ dataflows so you can fill in statsnz_series.json
+scripts/release_calendar.py  reads the Stats NZ release calendar into data/releases.json
+tests/                automated checks: python3 -m unittest discover tests
 .github/workflows/update.yml  daily cron that runs the script and commits
 ```
 
@@ -30,11 +32,17 @@ Source code: https://github.com/Seafooddude/nz-vitals
 
 - **Nightly data job.** `.github/workflows/update.yml` runs every day at 19:00 UTC (cron `0 19 * * *`). It can also be started from the Actions tab. The job installs `requirements.txt`, runs `scripts/update_data.py`, then commits and pushes any changes as `data-bot`.
 - **A failed run still commits.** The commit step has `if: always()`, so it runs even when the fetch step fails, and it commits whatever `update_data.py` wrote before it stopped. Check the Actions log after any red run.
+- **Guard against bad data.** The nightly job refuses a series that goes backwards, shrinks or changes implausibly and keeps the published one. When such a change is genuine, set the repository variable `NZV_ACCEPT` to the indicator ids (for example `gini,terms_of_trade`), run the job, then clear the variable.
 - **Pre-rendered pages.** `scripts/prerender.py` is not a separate step in `update.yml`. `update_data.py` calls `prerender.build()` near the end of each run, so the nightly job already rebuilds the per-indicator, section and region HTML pages. After you change page text or an indicator name by hand, run `python3 scripts/prerender.py` and commit the result. Do not wait for the next nightly run.
 - **Deterministic output.** `prerender.py` builds from `data/data.json` and `data/notes.json`. It takes its date from the data's own `updated` field and uses today's date only if that field is missing. A rebuild from an unchanged tree should therefore produce no diff.
-- **What the workflow commits.** It runs `git add -A` on these paths: `data/data.json`, `data/revisions.json`, `data/feed_items.json`, `data/child_poverty.json`, `data/at_risk.json`, `data/raw/child_poverty_national.csv`, `data/raw/child_poverty_regional.csv`, `data/raw/statsnz_series.csv`, `sitemap.xml`, `feed.xml`, and every `*.html` file. `-A` lets it remove pages for retired indicators. `data/notes.json` and `data/releases.json` are not on the list, so hand edits to them need a manual commit.
+- **What the workflow commits.** It runs `git add -A` on these paths: `data/data.json`, `data/revisions.json`, `data/feed_items.json`, `data/child_poverty.json`, `data/at_risk.json`, `data/series`, `data/raw/child_poverty_national.csv`, `data/raw/child_poverty_regional.csv`, `data/raw/statsnz_series.csv`, `sitemap.xml`, `feed.xml`, and every `*.html` file. `-A` lets it remove pages for retired indicators. `data/notes.json` is not on the list, so hand edits to it need a manual commit, as do Reserve Bank dates typed into `data/releases.json`. The job also rewrites `data/releases.json` with Stats NZ dates, so that file has to be on the list for those to be saved.
 - **API keys.** Two keys are GitHub repository secrets, passed to the job as environment variables: `STATSNZ_API_KEY` (Stats NZ Aotearoa Data Explorer, earnings by region) and `FRED_API_KEY` (FRED backup series). If a key is missing or its request fails, the job falls back to the copies in `data/raw/`. Never commit either key.
 - **Line endings.** Almost all text files in the repo are stored with LF. Seven CSVs in `data/raw/` are stored with CRLF. There is no `.gitattributes` file, so a Windows checkout shows CRLF when Git's `core.autocrlf` setting is on.
+
+## Checks
+
+- `python3 -m unittest discover tests` runs the automated checks.
+- `python scripts/statsnz.py --find` searches a Stats NZ release file by words or by a published figure, to help confirm a series code. It writes nothing; `python scripts/statsnz.py --find --help` shows the options.
 
 ## Preview locally
 
@@ -81,7 +89,7 @@ The daily job tries to download the RBNZ spreadsheets. If that fails it falls ba
 
 The header (`.topbar` in `css/style.css`) is sticky, so it stays at the top while scrolling. On screens up to 600px wide it shows the
 logo, the "As of" date and a hamburger button; tapping the button drops the nav links down (`js/menu.js` adds the button and handles
-open/close). If JavaScript is off, the nav just wraps onto a second row. `html { scroll-padding-top }` (72px, and 64px on phones) keeps
+open/close; the menu scrolls if the screen is short, and closes when focus leaves it). If JavaScript is off, the nav just wraps onto a second row. `html { scroll-padding-top }` (72px, and 64px on phones) keeps
 in-page links such as `#regions` from hiding behind the header, so change those values if you change the header's height.
 
 ## Context, recession bands, chart images and the briefing
@@ -132,12 +140,10 @@ The spending shares come from the same GDP file as production GDP, so they cost 
 consumption, government and investment are taken out, because that file carries exports and imports only by type of good, not as totals;
 the residual therefore also absorbs the statistical discrepancy, which is under a point of GDP. The Reserve Bank's M5 is the fallback.
 
-Still read from Reserve Bank copies and refreshed by hand: building consents (M3) and net migration (M12), in `data/raw/hm3.xlsx` and
-`hm12.xlsx`. **This is not a URL problem and no fetching technique fixes it.** The Reserve Bank's site sits behind Cloudflare bot
-protection: the maintainer of the `RBNZ` R package documents the same block and offers only two workarounds, asking the Reserve Bank to
-allow a fixed IP address (GitHub Actions runners do not have one) or downloading by hand. The way to automate these two is to take them
-from Stats NZ instead, as the spending shares now are: building consents have their own Stats NZ release, and migration comes from the
-International Travel and Migration release. Both need someone to download the CSV once and read off the `Series_reference` codes.
+Building consents and net migration also come from their own Stats NZ releases. Consents falls back to the Reserve Bank's
+table M3 (`data/raw/hm3.xlsx`), taking whichever has the newer quarter. Migration has no fallback file, because the Stats NZ
+measure is a rolling year and the Reserve Bank's is a seasonally adjusted quarter; if its download fails the published series stays.
+The Reserve Bank's own site sits behind bot protection, so the `.xlsx` copies in `data/raw/` are still replaced by hand.
 
 ## Output gap and potential growth
 
@@ -237,11 +243,14 @@ rather than twice. Dates were correct as at the August 2026 Stats NZ briefing; c
 
 ## Release calendar
 
-`data/releases.json` feeds the "Coming Up" section, the briefing page and the "Next release" line on indicator pages. It is edited by hand.
-Reserve Bank dates are confirmed (2 Sep, 28 Oct, 9 Dec 2026 and 17 Feb 2027 are its published OCR dates). Stats NZ dates are
-marked `"confirmed": false` and shown as "(expected)" because I could not verify them: replace each one with the real date from the
-Stats NZ release calendar and set `"confirmed": true` (then drop the `label`). Past dates drop off automatically. The `ids` list says
-which indicator pages show that release as their next one.
+`data/releases.json` feeds the "Coming Up" section, the briefing page and the "Next release" line on indicator pages.
+
+- **Stats NZ dates are read automatically.** `scripts/release_calendar.py` reads the Stats NZ release calendar export each night and
+  adds or moves the releases that feed an indicator here. If the download fails or looks wrong, the file is left as it was. To run it on
+  a downloaded copy: `NZV_CALENDAR_FILE=calendar.ics python scripts/release_calendar.py`.
+- **Reserve Bank OCR dates are entered by hand**, because there is no feed for them.
+
+Past dates drop off the site automatically. The `ids` list says which indicator pages show a release as their next one.
 
 ## Items marked "Coming soon"
 
@@ -262,7 +271,7 @@ Actions log. The figures only change once a year, so that copy is fine until the
 
 ## GDP growth (FRED, now only a backup)
 
-GDP growth comes from the OECD's series on FRED (St. Louis Fed). Add a second repo secret named `FRED_API_KEY`
+GDP growth comes from Stats NZ. The backup is the OECD's series on FRED (St. Louis Fed). Add a second repo secret named `FRED_API_KEY`
 (free key from https://fred.stlouisfed.org > My Account > API Keys). The workflow must pass it to the job (see `update.yml`).
 Without it the script uses `data/raw/NAEXKP01NZQ657S.csv` (and `data/raw/LRUNTTTTNZQ156S.csv` if the unemployment fallback is needed).
 FRED's NZ CPI series ended in 2023, so CPI is not connected from there.
@@ -291,7 +300,7 @@ the Actions log lists what went wrong.
 
 ## Chart history and the range switch
 
-The charts keep everything the sources have and open on **Show all**, with 1Y, 3Y, 5Y and 10Y buttons. A button is hidden when no
+The charts keep everything the sources have and open on **10Y**, with 1Y, 3Y, 5Y, 10Y and Show all buttons. A button is hidden when no
 chart has that much history (so 10Y only appears once a series is longer than ten years). `HIST_Q` and `HIST_M` near the top of
 `scripts/update_data.py` are only a safety cap of about a century.
 
@@ -309,7 +318,7 @@ floating). It has no backup source, so if it is not refreshed the mortgage chart
 committed file stops. Download it from the Reserve Bank's B20 page each month alongside B1 and B2.
 
 The monthly `hb1-monthly.xlsx` committed in `data/raw/` carries the TWI (`EXRT.MS41.NZB17`) and the real TWI (`EXRT.MR41.NZB17`) from
-January 1999, about 335 months, so the TWI needs no backup and no extra file. The same file also holds the historical TWI
+January 1999, about 335 months, so the TWI needs no extra file. The same file also holds the historical TWI
 (`EXRT.MS41.N`, June 1979 = 100) if a longer nominal series is ever wanted. Target bands and reference lines (CPI 1-3%, confidence 100) are set per indicator in `CFG` in `js/app.js`.
 
 ## Regional map
@@ -319,10 +328,10 @@ about 20 KB. Region names in `data/nz-regions.json` must match the names in `REG
 
 ## Indicator pages
 
-Every connected indicator tile, trend chart title and "Four Questions" link opens `indicator.html?id=<id>` (for example
-`indicator.html?id=cpi`). The page is built in the browser by `renderDetail()` in `js/app.js` from `data/data.json`: a large chart
-with the range switch, summary figures, a "what it measures / why it matters" note (the `NOTES` list in `app.js`),
-a table of past values and a CSV download. To add text for a new indicator, add an entry to `NOTES`. The update script lists
+Every connected indicator tile, trend chart title and "Four questions" link opens the indicator's own page (for example
+`cpi-inflation.html`); series without one open `indicator.html?id=<id>`. The full page is built in the browser by `renderDetail()` in `js/app.js` from `data/data.json`: a large chart
+with the range switch, summary figures, a "what it measures / why it matters" note (from `data/notes.json`),
+a table of past values and a CSV download. To add text for a new indicator, add an entry to `data/notes.json`. The update script lists
 each page in `sitemap.xml`.
 
 ## Population by region
@@ -361,7 +370,7 @@ Infometrics' regional profile site is linked from each region page but its data 
 - **Key Indicators** shows the NZ dollar as the trade-weighted index (TWI). There is no separate NZD/USD indicator, nor NZX 50 or dairy price. If an old `data/data.json` still holds them, the page hides them and the next daily update removes them.
 - **Regions** is one section with three tabs: Economy (first), Earnings and Population. Old links such as `index.html#population` open the right tab.
 - **Trends** shows one category at a time (Growth and jobs, Prices, Confidence, Interest rates and markets, The NZ dollar and trade) with an All button. Categories are set in `GROUPS` in `js/app.js`.
-- Charts open on Show all; ranges are 1Y, 3Y, 5Y, 10Y and Show all (hidden where there is not enough history).
+- Charts open on 10Y; ranges are 1Y, 3Y, 5Y, 10Y and Show all (hidden where there is not enough history).
 
 ### Regional housing, work, income, visitors and farming (`data/regional_metrics.json`)
 
@@ -376,7 +385,7 @@ round. This is a correctness risk on data already on the site and is worth settl
 
 ### Reserve Bank tables M2, M3, M5 and M12
 
-`update_data.py` also reads RBNZ tables M2 (retail sales), M3 (building consents), M5 (GDP, expenditure side) and M12 (population and migration). Like M1 and M9 the download URLs are best guesses and the Reserve Bank blocks bots, so keep fresh copies of `hm2.xlsx`, `hm3.xlsx`, `hm5.xlsx` and `hm12.xlsx` in `data/raw/` and replace them each quarter. M5 gives the spending shares of GDP (private consumption, government consumption, investment as residential plus other fixed assets plus inventories, and exports minus imports, each divided by nominal GDP).
+`update_data.py` also reads RBNZ tables M2 (retail sales), M3 (building consents), M5 (GDP, expenditure side) and M12 (population). Like M1 and M9 the download URLs are best guesses and the Reserve Bank blocks bots, so keep fresh copies of `hm2.xlsx`, `hm3.xlsx`, `hm5.xlsx` and `hm12.xlsx` in `data/raw/` and replace them each quarter. M5 gives the spending shares of GDP (private consumption, government consumption, investment as residential plus other fixed assets plus inventories, and exports minus imports, each divided by nominal GDP).
 
 ### Child poverty (`data/child_poverty.json`)
 

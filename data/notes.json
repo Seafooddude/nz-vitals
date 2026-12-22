@@ -20,7 +20,7 @@
     "It captures spare labour capacity that the unemployment rate misses, such as part-timers who want more hours."
   ],
   "neet": [
-    "The share of 15 to 24 year olds who are not in employment, education or training, quarterly, from Stats NZ's Household Labour Force Survey (not seasonally adjusted, so compare the same quarter across years).",
+    "The share of 15 to 24 year olds who are not in employment, education or training, quarterly, from Stats NZ's Household Labour Force Survey (not seasonally adjusted, so it differs from Stats NZ's headline rate; compare the same quarter across years).",
     "A high rate points to young people missing out on the work and study that build their later earnings. The survey is small for this age group, so quarterly figures move around."
   ],
   "tradables": [
@@ -65,7 +65,7 @@
   ],
   "gini": [
     "The Gini coefficient measures how evenly household disposable income (after tax and transfers, adjusted for household size) is spread. It runs from 0, where everyone has the same income, to 1, where one household has everything.",
-    "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition, and the series here starts in 2006 because earlier published figures were on a different basis."
+    "Rising inequality can signal that economic gains are going to a narrow group, which affects spending, housing and social pressure. The OECD publishes it annually with a lag of two to three years, and it uses the current income definition, and the series here starts in 2010."
   ],
   "participation": [
     "The share of the working-age population that is either employed or actively looking for work, seasonally adjusted, from the Household Labour Force Survey.",
@@ -154,5 +154,9 @@
   "mortgage": [
     "The average advertised rate on a new two-year fixed residential mortgage at the end of each month, from the Reserve Bank's table B20, with the floating rate shown alongside. These are the standard advertised rates across the main banks, not the discounted rates a borrower may negotiate, so the level is a little higher than many people actually pay. The series runs from December 2004.",
     "Almost nobody experiences the Official Cash Rate directly; they experience this. It is also where monetary policy arrives late: most New Zealand mortgages are fixed, so a household only meets the new rate when its term ends, which is why a change in the OCR takes a year or more to be felt across the country."
+  ],
+  "real_wages": [
+    "Annual growth in pay rates after inflation: growth in Stats NZ's labour cost index set against CPI inflation over the same year. NZ Vitals works it out from those two published series; it is not an official statistic. Below zero means prices rose faster than pay rates.",
+    "It shows whether pay is keeping up with the cost of living. The labour cost index holds the job and its quality fixed, so it leaves out rises from promotions, new jobs or changes in the mix of work, and many people's own pay will have moved by more or less."
   ]
 }

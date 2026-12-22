@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jobs and wages in New Zealand | NZ Vitals</title>
-  <meta name="description" content="Unemployment, participation, underutilisation, youth not in work or study, wage growth and net migration, from the Stats NZ labour market releases.">
+  <meta name="description" content="Unemployment, participation, underutilisation, youth not in work or study, wage growth and net migration from Stats NZ, with income inequality from the OECD.">
   <meta name="theme-color" content="#005a9c">
-  <meta name="nzv-section" content="unemployment,participation,employment,underutilisation,neet,wages,wages_private,migration">
+  <meta name="nzv-section" content="unemployment,participation,employment,underutilisation,neet,wages,real_wages,wages_private,migration,gini">
   <link rel="canonical" href="https://nzvitals.org/new-zealand-jobs-and-wages">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NZ Vitals">
   <meta property="og:title" content="Jobs and wages in New Zealand | NZ Vitals">
-  <meta property="og:description" content="Unemployment, participation, underutilisation, youth not in work or study, wage growth and net migration, from the Stats NZ labour market releases.">
+  <meta property="og:description" content="Unemployment, participation, underutilisation, youth not in work or study, wage growth and net migration from Stats NZ, with income inequality from the OECD.">
   <meta property="og:url" content="https://nzvitals.org/new-zealand-jobs-and-wages">
   <meta property="og:locale" content="en_NZ">
   <meta property="og:image" content="https://nzvitals.org/og-image.png">
@@ -25,7 +25,7 @@
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Jobs and wages in New Zealand",
-  "description": "Unemployment, participation, underutilisation, youth not in work or study, wage growth and net migration, from the Stats NZ labour market releases.",
+  "description": "Unemployment, participation, underutilisation, youth not in work or study, wage growth and net migration from Stats NZ, with income inequality from the OECD.",
   "url": "https://nzvitals.org/new-zealand-jobs-and-wages",
   "inLanguage": "en-NZ",
   "isPartOf": {
@@ -66,6 +66,11 @@
     },
     {
       "@type": "WebPage",
+      "name": "Real wage growth (annual), New Zealand",
+      "url": "https://nzvitals.org/real-wage-growth"
+    },
+    {
+      "@type": "WebPage",
       "name": "Average hourly earnings (annual), New Zealand",
       "url": "https://nzvitals.org/average-hourly-earnings"
     },
@@ -73,6 +78,11 @@
       "@type": "WebPage",
       "name": "Net migration (annual), New Zealand",
       "url": "https://nzvitals.org/net-migration"
+    },
+    {
+      "@type": "WebPage",
+      "name": "Income inequality (Gini coefficient), New Zealand",
+      "url": "https://nzvitals.org/income-inequality-gini"
     }
   ]
 }
@@ -97,15 +107,15 @@
   <main id="main" class="wrap detail">
     <p class="crumb"><a href="/">&#8592; Dashboard</a></p>
     <h1>Jobs and wages in New Zealand</h1>
-    <p class="lede">Unemployment, participation, underutilisation, youth not in work or study, wage growth and net migration, from the Stats NZ labour market releases.</p>
-    <p>Most of the labour market figures come from the quarterly Household Labour Force Survey, and they are most useful read as a set. The pay and migration series come from other Stats NZ releases. The unemployment rate counts only people who are out of work, available, and actively looking. That makes it a narrow measure: someone who gives up looking leaves the count altogether, so unemployment can fall for a bad reason.</p><p>That is why participation and underutilisation are here. The participation rate shows how much of the working-age population is in the labour force at all, and underutilisation is the wider measure — it adds people working fewer hours than they want and people who want work but are not currently searching. In a softening labour market underutilisation usually turns before unemployment does. The share of young people not in employment, education or training is the most sensitive of the lot, and the one with the longest shadow, because time out of work early tends to follow people for years.</p><p>On the pay side, the labour cost index measures the price of a fixed quantity and quality of labour, so it tracks what is happening to wage rates rather than to the composition of who is employed. Average hourly earnings move with that composition as well, which is why the two series can diverge and why both are shown.</p>
+    <p class="lede">Unemployment, participation, underutilisation, youth not in work or study, wage growth and net migration from Stats NZ, with income inequality from the OECD.</p>
+    <p>Most of the labour market figures come from the quarterly Household Labour Force Survey, and they are most useful read as a set. The pay and migration series come from other Stats NZ releases, and the Gini coefficient of income inequality from the OECD, annually and well in arrears. The unemployment rate counts only people who are out of work, available, and actively looking. That makes it a narrow measure: someone who gives up looking leaves the count altogether, so unemployment can fall for a bad reason.</p><p>That is why participation and underutilisation are here. The participation rate shows how much of the working-age population is in the labour force at all, and underutilisation is the wider measure — it adds people working fewer hours than they want and people who want work but are not currently searching. In a softening labour market underutilisation usually turns before unemployment does. The share of young people not in employment, education or training is the most sensitive of the lot, and the one with the longest shadow, because time out of work early tends to follow people for years.</p><p>On the pay side, the labour cost index measures the price of a fixed quantity and quality of labour, so it tracks what is happening to wage rates rather than to the composition of who is employed. Average hourly earnings move with that composition as well, which is why the two series can diverge and why both are shown. Real wage growth sets wage rates against prices: when it is below zero, prices are rising faster than pay rates.</p>
     <h2>The figures</h2>
     <!-- The table is the version a crawler and a reader without JavaScript get. app.js swaps it for the
          interactive charts, the same way it does on an indicator page. -->
-    <div id="secgrid" class="grid"><table class="dtable"><caption>Latest readings</caption><thead><tr><th scope="col">Indicator</th><th scope="col">Latest</th><th scope="col">Period</th></tr></thead><tbody><tr><th scope="row"><a href="/unemployment-rate">Unemployment rate</a></th><td>5.7%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/labour-force-participation-rate">Labour force participation rate</a></th><td>70.4%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/employment-growth">Employment growth (annual)</a></th><td>0.7%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/underutilisation-rate">Underutilisation rate</a></th><td>13.5%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/neet-rate">Young people not in work or study (NEET rate)</a></th><td>13.2%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/wage-growth">Wage growth (annual)</a></th><td>2.1%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/average-hourly-earnings">Average hourly earnings (annual)</a></th><td>2.6%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/net-migration">Net migration (annual)</a></th><td>20,766</td><td>2026 Q3</td></tr></tbody></table></div>
+    <div id="secgrid" class="grid"><table class="dtable"><caption>Latest readings</caption><thead><tr><th scope="col">Indicator</th><th scope="col">Latest</th><th scope="col">Period</th></tr></thead><tbody><tr><th scope="row"><a href="/unemployment-rate">Unemployment rate</a></th><td>5.7%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/labour-force-participation-rate">Labour force participation rate</a></th><td>70.4%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/employment-growth">Employment growth (annual)</a></th><td>0.7%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/underutilisation-rate">Underutilisation rate</a></th><td>13.5%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/neet-rate">Young people not in work or study (NEET rate)</a></th><td>13.2%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/wage-growth">Wage growth (annual)</a></th><td>2.1%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/real-wage-growth">Real wage growth (annual)</a></th><td>-1.6%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/average-hourly-earnings">Average hourly earnings (annual)</a></th><td>2.6%</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/net-migration">Net migration (annual)</a></th><td>20,766</td><td>2026 Q3</td></tr><tr><th scope="row"><a href="/income-inequality-gini">Income inequality (Gini coefficient)</a></th><td>0.319</td><td>2024</td></tr></tbody></table></div>
     
     <h2>Related</h2><ul class="alsolist"><li><a href="/new-zealand-economic-growth">Economic growth in New Zealand</a> — the output side of the same economy.</li><li><a href="/new-zealand-inflation">Inflation in New Zealand</a> — whether pay is keeping up with prices.</li></ul>
-    <p class="source">Figures from Stats NZ and the Reserve Bank of New Zealand. Updated 18 Dec 2026. <a href="/about#indicators">What each indicator means</a>.</p>
+    <p class="source">Figures from Stats NZ, the Reserve Bank of New Zealand and the OECD. Updated 18 Dec 2026. <a href="/about#indicators">What each indicator means</a>.</p>
   </main>
 
   <footer class="site-footer">
@@ -155,8 +165,26 @@
           <ul>
             <li><a href="/about">About and methodology</a></li>
             <li><a href="/about#authors">The authors</a></li>
+            <li><a href="/about#contact">Contact and corrections</a></li>
             <li><a href="/about#output-gap">How the output gap is estimated</a></li>
             <li><a href="https://www.waikato.ac.nz/">University of Waikato</a></li>
+          </ul>
+        </nav>
+        <nav class="footcol footregions" aria-label="Regions">
+          <h2>Regions</h2>
+          <ul>
+            <li><a href="/northland-economy">Northland</a></li>
+            <li><a href="/auckland-economy">Auckland</a></li>
+            <li><a href="/waikato-economy">Waikato</a></li>
+            <li><a href="/bay-of-plenty-economy">Bay of Plenty</a></li>
+            <li><a href="/gisborne-hawke-s-bay-economy">Gisborne/Hawke&#x27;s Bay</a></li>
+            <li><a href="/taranaki-economy">Taranaki</a></li>
+            <li><a href="/manawatu-whanganui-economy">Manawatu-Whanganui</a></li>
+            <li><a href="/wellington-economy">Wellington</a></li>
+            <li><a href="/nelson-tasman-marlborough-west-coast-economy">Nelson/Tasman/Marlborough/West Coast</a></li>
+            <li><a href="/canterbury-economy">Canterbury</a></li>
+            <li><a href="/otago-economy">Otago</a></li>
+            <li><a href="/southland-economy">Southland</a></li>
           </ul>
         </nav>
       </div>

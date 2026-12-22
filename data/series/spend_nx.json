@@ -5,6 +5,8 @@
   "frequency": "Quarterly",
   "source": "Stats NZ National Accounts (expenditure on GDP)",
   "url": "https://www.stats.govt.nz/topics/gross-domestic-product",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "1987-06-30",

@@ -5,6 +5,8 @@
   "frequency": "Quarterly",
   "source": "Stats NZ International Migration",
   "url": "https://www.stats.govt.nz/topics/migration",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "2001-12-31",

@@ -5,6 +5,8 @@
   "frequency": "Quarterly",
   "source": "Stats NZ Overseas Trade Indexes",
   "url": "https://www.stats.govt.nz/information-releases/overseas-trade-indexes-september-2026-quarter-provisional/",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "series": [
     {
       "date": "1957-03-31",
