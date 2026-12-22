@@ -18,12 +18,20 @@ on:
 permissions:
   contents: write
 
+# One data job at a time, shared with the output gap workflow, so two runs never push over each other. A run that is
+# already going is left to finish; cancelling it could lose a night's figures.
+concurrency:
+  group: data-bot
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: r-lib/actions/setup-r@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}   # the branch as it is now, not as it was when a queued run was triggered
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           r-version: "release"
           use-public-rspm: true    # Linux binaries, so the three packages install in about a minute
@@ -36,11 +44,18 @@ jobs:
           cp scripts/r/outputs/tables/nz_output_gap_web.csv data/raw/
           cp scripts/r/outputs/tables/nz_potential_growth_web.csv data/raw/
       - name: Keep the charts as a downloadable artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: output-gap-charts
           path: scripts/r/outputs/figures/
           if-no-files-found: ignore
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests   # a failure here skips the commit, so the site keeps the last good numbers
+        run: python3 -m unittest discover tests
       - name: Commit if changed
         run: |
           git config user.name "data-bot"
@@ -50,5 +65,8 @@ jobs:
             echo "No change in the output gap or potential growth tables."
           else
             git commit -m "Refresh output gap and potential growth"
+            # Someone may have pushed while this run was working. --autostash sets aside files the job touched but
+            # does not commit. A clash stops the run here, with nothing pushed.
+            git pull --rebase --autostash
             git push
           fi
