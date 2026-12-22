@@ -447,6 +447,17 @@ class StatsNzProvenance(InProcess):
             self.u.statsnz.points("gdp")
         self.assertEqual(self.u._worst(box), "repo_copy")
 
+    def test_annual_growth_raises_no_alarm_when_it_downloads(self):
+        # A second source that always started late was reported every night, and stopped the saved copy being updated.
+        published = next(e for e in json.loads((self.root / "data" / "data.json").read_text())["indicators"]
+                         if e["id"] == "gdp_annual")
+        run = self.u.Run([], [], [], [])
+        with mock.patch.object(self.u, "_CURRENT", ("gdp_annual", published, run)), \
+                mock.patch.object(self.u, "_worst", return_value="live"), self.u.tracking():
+            series = self.u.FETCHERS["gdp_annual"]()
+        self.assertEqual(run.errors, [])
+        self.assertLessEqual(series[0]["date"], published["series"][0]["date"])
+
 
 if __name__ == "__main__":
     unittest.main()

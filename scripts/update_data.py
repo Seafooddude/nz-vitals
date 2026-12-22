@@ -1236,7 +1236,9 @@ FETCHERS = {"output_gap": fetch_output_gap, "potential_growth": fetch_potential_
             "wages": lambda: _newest(lambda: statsnz.change("lci", 4), lambda: rbnz_quarterly(M9_URL, "NZV_M9_FILE", LCI_SERIES_ID)),
             "nontradables": lambda: _newest(lambda: statsnz.change("nontradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", NONTRADABLES_SERIES_ID)),
             "tradables": lambda: _newest(lambda: statsnz.change("tradables", 4), lambda: rbnz_quarterly(M1_URL, "NZV_M1_FILE", TRADABLES_SERIES_ID)),
-            "gdp_annual": lambda: _newest(statsnz.official_annual_average_growth, lambda: statsnz.annual_average_growth("gdp", 1)),
+            # No second source: averaging the quarters needs eight of them, so it starts later than the published series and
+            # would be refused every night, turning the run red and holding back the saved Stats NZ copy.
+            "gdp_annual": statsnz.official_annual_average_growth,
             "underutilisation": lambda: statsnz.level("underutilisation", 1),
             "neet": lambda: statsnz.level("neet", 1),
             "gini": fetch_gini,

@@ -369,13 +369,6 @@ def official_annual_average_growth(nd=1):
     return _pack(out, nd)
 
 
-def annual_average_growth(name, nd=2):
-    """Growth of the average of the latest four quarters on the average of the four before (Stats NZ's 'annual average')."""
-    p = points(name)
-    return _pack([(p[i][0], (sum(v for _, v in p[i - 3:i + 1]) / sum(v for _, v in p[i - 7:i - 3]) - 1) * 100)
-                  for i in range(7, len(p))], nd)
-
-
 # ---- looking up series codes (read-only) ----
 _NOT_DESCRIPTION = {"Series_reference", "Period", "Data_value", "STATUS", "Suppressed"}
 
