@@ -122,19 +122,19 @@
   </url>
   <url>
     <loc>https://nzvitals.org/export-volumes</loc>
-    <lastmod>2026-06-30</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://nzvitals.org/import-volumes</loc>
-    <lastmod>2026-06-30</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://nzvitals.org/real-domestic-demand</loc>
-    <lastmod>2026-06-30</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

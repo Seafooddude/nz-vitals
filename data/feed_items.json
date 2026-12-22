@@ -12,6 +12,39 @@
       "published": "2026-12-22"
     },
     {
+      "id": "exports_vol",
+      "name": "Export volumes (annual)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 1.95,
+      "slug": "export-volumes",
+      "source": "Stats NZ national accounts, via the Reserve Bank (table M5)",
+      "published": "2026-12-22"
+    },
+    {
+      "id": "imports_vol",
+      "name": "Import volumes (annual)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 3.11,
+      "slug": "import-volumes",
+      "source": "Stats NZ national accounts, via the Reserve Bank (table M5)",
+      "published": "2026-12-22"
+    },
+    {
+      "id": "gne",
+      "name": "Real domestic demand (annual)",
+      "unit": "%",
+      "date": "2026-09-30",
+      "label": "2026 Q3",
+      "value": 2.69,
+      "slug": "real-domestic-demand",
+      "source": "Stats NZ national accounts, via the Reserve Bank (table M5)",
+      "published": "2026-12-22"
+    },
+    {
       "id": "gini",
       "name": "Income inequality (Gini coefficient)",
       "unit": "Gini",
