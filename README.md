@@ -293,10 +293,10 @@ income definition from 2012) with no key. If the download fails it uses `data/ra
 three years behind, so the card is labelled by year. It sits in a new "Households" category in `GROUPS` in `js/app.js`; add other
 household measures (such as child poverty, if you find a source) to that group.
 
-## Current account (OECD API, automatic, no fallback file)
+## Current account (Stats NZ, automatic)
 
-Fetched from the OECD balance of payments dataflow (no key). If the download fails the tile keeps its last good data;
-the Actions log lists what went wrong.
+Read from the balance of payments release on the Stats NZ CSV page (series `BOPQ.S06SC300000000D`, seasonally adjusted). If
+the download fails the copy in `data/raw/statsnz_series.csv` is used. The OECD carries the same series but weeks later.
 
 ## Chart history and the range switch
 

@@ -14,7 +14,8 @@ Fallbacks, in order:
                                     or built by hand with: python scripts/statsnz.py --extract <downloaded files>)
 To look up a series code (read-only, writes nothing):  python scripts/statsnz.py --find --help
 Test or work offline by pointing an environment variable at a downloaded file:
-  NZV_STATSNZ_GDP_FILE, NZV_STATSNZ_LABOUR_FILE, NZV_STATSNZ_RETAIL_FILE, NZV_STATSNZ_CPI_FILE
+  NZV_STATSNZ_GDP_FILE, NZV_STATSNZ_LABOUR_FILE, NZV_STATSNZ_RETAIL_FILE, NZV_STATSNZ_CPI_FILE,
+  NZV_STATSNZ_BOP_FILE
 """
 import csv
 import html
@@ -60,6 +61,10 @@ DATASETS = {
     "productivity": dict(
         pattern=r"/assets/[^\"']*Productivity-statistics[^\"']*/Download-data/[^\"']*productivity-statistics[^\"']*\.csv",
         exclude=("visualisation",), members=None, env="NZV_STATSNZ_PRODUCTIVITY_FILE"),
+    # The release is one zip holding one CSV. The annual release files its own zip under the same folder name.
+    "bop": dict(
+        pattern=r"/assets/[^\"']*Balance-of-payments[^\"']*/Download-data/[^\"']*balance-of-payments[^\"']*\.zip",
+        exclude=("year-ended",), members=None, env="NZV_STATSNZ_BOP_FILE"),
     "cpi": dict(
         pattern=r"/assets/[^\"']*Consumers-price-index[^\"']*tradeables-and-non-tradeables\.csv",
         exclude=(), members=None, env="NZV_STATSNZ_CPI_FILE"),
@@ -89,6 +94,7 @@ REFS = {
     "retail_value": ("retail", "RTTQ.SF91CS"),     # retail sales value, SA, $m   (ids as in the authors' R script)
     "retail_volume": ("retail", "RTTQ.SF91KS"),    # retail sales volume, SA, $m
     "consents": ("consents", "BLDQ.SFTZ1100A1S"),   # new dwellings consented, NZ, number, seasonally adjusted
+    "current_account": ("bop", "BOPQ.S06SC300000000D"),  # current account balance, SA, $m
     "nontradables": ("cpi", "CPIQ.SE9NS6500"),     # CPI non-tradables, index
     "tradables": ("cpi", "CPIQ.SE9NS6000"),        # CPI tradables, index
 }

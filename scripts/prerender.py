@@ -342,9 +342,9 @@ SOURCE_AGENCIES = [
     (("bis", "bank for international settlements"), "Bank for International Settlements", "https://www.bis.org/"),
     (("mbie",), "Ministry of Business, Innovation and Employment", "https://www.mbie.govt.nz/"),
 ]
-# Where the source line names only the body the figures were fetched from: the CPI and balance of payments are
-# Stats NZ statistics taken from the OECD, and the OCR is the Reserve Bank's even when the BIS copy is used.
-CREATOR_BY_ID = {"cpi": "stats nz", "current_account": "stats nz", "ocr": "reserve bank"}
+# Where the source line names only the body the figures were fetched from: the CPI is a
+# Stats NZ statistic taken from the OECD, and the OCR is the Reserve Bank's even when the BIS copy is used.
+CREATOR_BY_ID = {"cpi": "stats nz", "ocr": "reserve bank"}
 # The authors' own estimates, and real wages, which this site calculates from two published series.
 OWN_ESTIMATES = ("output_gap", "potential_growth", "real_wages")
 

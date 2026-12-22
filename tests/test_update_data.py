@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
@@ -446,6 +447,19 @@ class StatsNzProvenance(InProcess):
         with self.u.tracking() as box:
             self.u.statsnz.points("gdp")
         self.assertEqual(self.u._worst(box), "repo_copy")
+
+    def test_current_account_reads_the_release_zip_in_billions(self):
+        rows = ["Series_reference,Period,Data_value", "BOPQ.S06SC300000000D,2026.06,-4222",
+                "BOPQ.S06SC300000000D,2026.09,-4500", "BOPQ.S06AC300000000D,2026.09,-9999"]
+        path = self.root / "bop.zip"
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("release-csv-tables.csv", "\n".join(rows))
+        sn = self.u.statsnz
+        os.environ["NZV_STATSNZ_BOP_FILE"] = str(path)
+        with mock.patch.object(sn, "RAW_COPY", self.root / "copy.csv"), mock.patch.object(sn, "_LOADED", set()), \
+                mock.patch.object(sn, "_CACHE", {}), self.u.tracking():
+            series = self.u.fetch_current_account()
+        self.assertEqual([(p["label"], p["value"]) for p in series], [("2026 Q2", -4.22), ("2026 Q3", -4.5)])
 
     def test_annual_growth_raises_no_alarm_when_it_downloads(self):
         # A second source that always started late was reported every night, and stopped the saved copy being updated.
