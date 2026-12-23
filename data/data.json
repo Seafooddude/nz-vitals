@@ -798,7 +798,7 @@
       ],
       "slug": "real-gdp-growth",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "pace": {
         "quarter": 1.3,
         "two": 0.8,
@@ -1589,7 +1589,7 @@
       ],
       "slug": "annual-gdp-growth",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -2299,7 +2299,7 @@
       ],
       "slug": "real-gdp-per-person",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -2974,7 +2974,7 @@
       ],
       "slug": "wage-growth",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "pace": {
         "quarter": 2.2,
         "two": 2.4,
@@ -3810,7 +3810,7 @@
       ],
       "slug": "labour-force-participation-rate",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -4620,7 +4620,7 @@
       ],
       "slug": "employment-growth",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -5450,7 +5450,7 @@
       ],
       "slug": "unemployment-rate",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -6940,7 +6940,7 @@
       },
       "slug": "average-hourly-earnings",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -7615,7 +7615,7 @@
       ],
       "slug": "real-wage-growth",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -8400,7 +8400,7 @@
       ],
       "slug": "export-volumes",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -9185,7 +9185,7 @@
       ],
       "slug": "import-volumes",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -9970,7 +9970,7 @@
       ],
       "slug": "real-domestic-demand",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -10130,7 +10130,7 @@
       ],
       "slug": "labour-productivity",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -14200,7 +14200,7 @@
       ],
       "slug": "terms-of-trade",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "pace": {
         "quarter": 0.8,
         "two": -16.3,
@@ -14676,7 +14676,7 @@
       ],
       "slug": "underutilisation-rate",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -15146,7 +15146,7 @@
       ],
       "slug": "neet-rate",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -16200,7 +16200,7 @@
       },
       "slug": "output-gap",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -16400,7 +16400,7 @@
       ],
       "slug": "potential-gdp-growth",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -18415,7 +18415,7 @@
       ],
       "slug": "cpi-inflation",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -18960,7 +18960,7 @@
       ],
       "slug": "non-tradables-inflation",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "pace": {
         "quarter": 4.2,
         "two": 3.2,
@@ -19511,7 +19511,7 @@
       ],
       "slug": "tradables-inflation",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "pace": {
         "quarter": 1.0,
         "two": 6.0,
@@ -22212,7 +22212,7 @@
       ],
       "slug": "food-price-inflation",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -23492,7 +23492,7 @@
       ],
       "slug": "house-price-growth",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "BIS terms of permitted use",
       "licence_url": "https://data.bis.org/help/legal"
     },
@@ -25807,7 +25807,7 @@
       ],
       "slug": "consumer-confidence",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "OECD terms and conditions",
       "licence_url": "https://www.oecd.org/en/about/terms-conditions.html"
     },
@@ -29742,7 +29742,7 @@
       ],
       "slug": "business-confidence",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "OECD terms and conditions",
       "licence_url": "https://www.oecd.org/en/about/terms-conditions.html"
     },
@@ -30867,7 +30867,7 @@
       ],
       "slug": "current-account-balance",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -30957,7 +30957,7 @@
       ],
       "slug": "income-inequality-gini",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "OECD terms and conditions",
       "licence_url": "https://www.oecd.org/en/about/terms-conditions.html"
     },
@@ -31577,7 +31577,7 @@
       ],
       "slug": "retail-sales-value",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "pace": {
         "quarter": 10.1,
         "two": 7.1,
@@ -32203,7 +32203,7 @@
       ],
       "slug": "retail-sales-volume",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "pace": {
         "quarter": 8.9,
         "two": 3.5,
@@ -33014,7 +33014,7 @@
       ],
       "slug": "household-spending-share-of-gdp",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -33819,7 +33819,7 @@
       ],
       "slug": "investment-share-of-gdp",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -34624,7 +34624,7 @@
       ],
       "slug": "government-spending-share-of-gdp",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -35429,7 +35429,7 @@
       ],
       "slug": "net-exports-share-of-gdp",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -36079,7 +36079,7 @@
       ],
       "slug": "building-consents",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -36594,7 +36594,7 @@
       ],
       "slug": "net-migration",
       "fetched_from": "live",
-      "last_fetch_ok": "2026-12-22",
+      "last_fetch_ok": "2026-12-23",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/"
     },
@@ -45939,7 +45939,7 @@
       }
     },
     "fetched_from": "live",
-    "last_fetch_ok": "2026-12-22"
+    "last_fetch_ok": "2026-12-23"
   },
   "population": {
     "title": "Population by region",
@@ -46112,6 +46112,6 @@
       }
     ],
     "fetched_from": "live",
-    "last_fetch_ok": "2026-12-22"
+    "last_fetch_ok": "2026-12-23"
   }
 }
