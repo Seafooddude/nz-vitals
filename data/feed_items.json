@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "migration",
+      "name": "Net migration (annual)",
+      "unit": "people",
+      "date": "2026-10-31",
+      "label": "Oct 2026",
+      "value": 22501.0,
+      "slug": "net-migration",
+      "source": "Stats NZ International Migration",
+      "published": "2026-12-26"
+    },
+    {
       "id": "output_gap",
       "name": "Output gap (% of potential)",
       "unit": "%",
