@@ -16,6 +16,7 @@ import unittest
 import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from unittest import mock
 
 import openpyxl
@@ -24,6 +25,10 @@ REPO = Path(__file__).resolve().parent.parent
 DRIVER = Path(__file__).resolve().parent / "driver.py"
 OLD_STAMP = "2000-01-01"
 FAR = "2999-12-31"
+
+
+def nz_today():
+    return datetime.now(ZoneInfo("Pacific/Auckland")).date()
 
 
 def clean_env(**extra):
@@ -160,7 +165,7 @@ class MixedNight(RunsMain):
     def test_good_figures_publish_and_bad_ones_are_kept_back(self):
         self.assertEqual(self.run_main(self.PLAN), 1)
         old, new = by_id(self.before), by_id(self.after)
-        today = date.today().isoformat()
+        today = nz_today().isoformat()
 
         self.assertEqual(len(new["gdp"]["series"]), len(old["gdp"]["series"]) + 1)
         self.assertEqual((new["gdp"]["fetched_from"], new["gdp"]["last_fetch_ok"]), ("live", today))
@@ -265,6 +270,32 @@ class Guard(InProcess):
         data = by_id(read(self.root, "data/data.json"))
         expected = self.u.real_wage_series(data["wages"]["series"], data["cpi"]["series"])
         self.assertEqual(data["real_wages"]["series"], expected)
+
+    def test_rounding_matches_the_page(self):
+        fmt = self.u.prerender.fmt
+        self.assertEqual([fmt(0.25, "%"), fmt(3.349, "%"), fmt(2.75, "%", "ocr")], ["0.3%", "3.3%", "2.75%"])
+        ind = {"id": "x", "name": "X", "unit": "%", "series": [{"date": "2026-06-30", "label": "2026 Q2", "value": 2.08},
+                                                                    {"date": "2026-09-30", "label": "2026 Q3", "value": 2.13}]}
+        self.assertIn("unchanged from 2.1%", self.u.prerender.describe(ind, {}))
+
+    def test_region_address_survives_the_macron(self):
+        self.assertEqual(self.u.prerender.region_slug("Manawat\u016b-Whanganui"), "manawatu-whanganui-economy")
+
+    def test_overdue_check_counts_from_the_day_it_is_given(self):
+        calendar = {"items": [{"date": "2030-01-20", "name": "Test release", "ids": ["gdp"]}]}
+        (self.root / "data/releases.json").write_text(json.dumps(calendar))
+        entry = {"id": "gdp", "name": "GDP", "frequency": "Quarterly", "series": [{"date": "2029-06-30", "value": 1.0}]}
+        self.assertEqual(self.u.check_releases_landed([entry], "2030-01-21"), [])
+        self.assertEqual(len(self.u.check_releases_landed([entry], "2030-01-25")), 1)
+
+    def test_migration_is_a_rolling_year_for_every_month(self):
+        rows = ["direction,sex,age,estimate,year_month,month_of_release"]
+        rows += [f"Net,TOTAL,TOTAL,{100 + i},{2028 + i // 12}-{i % 12 + 1:02d},2030-05" for i in range(26)]
+        path = self.root / "migration.csv"
+        path.write_text("\n".join(rows))
+        os.environ[self.u.statsnz.DATASETS["migration"]["env"]] = str(path)
+        out = self.u._statsnz_migration()
+        self.assertEqual((len(out), out[0]["date"], out[-1]["label"], out[-1]["value"]), (15, "2028-12-31", "Feb 2030", sum(range(114, 126))))
 
     def test_negative_figures_read_properly(self):
         fmt = self.u.prerender.fmt

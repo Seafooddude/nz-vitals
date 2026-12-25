@@ -22,7 +22,7 @@ REGIONAL = ROOT / "data" / "raw" / "child_poverty_regional.csv"
 OUT = ROOT / "data" / "child_poverty.json"
 
 REGIONS = {"REGC01": "Northland", "REGC02": "Auckland", "REGC03": "Waikato", "REGC04": "Bay of Plenty", "REGC05": "Gisborne/Hawke's Bay",
-           "REGC06": "Taranaki", "REGC07": "Manawatu-Whanganui", "REGC08": "Wellington", "REGC09": "Nelson/Tasman/Marlborough/West Coast",
+           "REGC06": "Taranaki", "REGC07": "Manawatū-Whanganui", "REGC08": "Wellington", "REGC09": "Nelson/Tasman/Marlborough/West Coast",
            "REGC10": "Canterbury", "REGC11": "Otago", "REGC12": "Southland"}
 SOURCE = "Stats NZ, Child poverty statistics (Household Economic Survey)"
 URL = "https://www.stats.govt.nz/information-releases/child-poverty-statistics-year-ended-june-2025/"

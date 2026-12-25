@@ -22,7 +22,7 @@
            tip: "Share of the labour force without a job and actively looking for one." },
     ocr: { label: "Official Cash Rate", dp: 2, bp: true, change: "year", changeNote: "vs a year ago", step: true,
            tip: "The Reserve Bank's policy interest rate. It sets the tone for mortgage and savings rates." },
-    gdp: { label: "Real GDP", suffix: "q/q", change: "year", changeNote: "vs a year ago", growth: true,
+    gdp: { label: "Real GDP", suffix: "q/q", change: "year", changeNote: "vs a year ago", growth: true, sayWas: true,
            tip: "Quarterly growth in production GDP, Stats NZ's official measure: the volume of goods and services produced in New Zealand, adjusted for inflation and seasonal patterns." },
     gdp_annual: { label: "Real GDP (annual average)", suffix: "annual avg", change: "year", changeNote: "vs a year ago", growth: true,
            tip: "Growth in production GDP over the latest four quarters compared with the four quarters before. This is the annual-average growth rate Stats NZ reports." },
@@ -456,7 +456,7 @@
     var it = $("inflation-risk-table");
     if (it && d.inflation && d.inflation.items) {
       var n2 = { 1: "1 quarter ahead", 4: "4 quarters ahead", 8: "8 quarters ahead" };
-      it.innerHTML = '<div class="tablewrap"><table class="dtable"><caption class="sr-only">Probability annual CPI inflation is outside the 1 to 3 percent band</caption>' +
+      it.innerHTML = '<div class="tablewrap"><table class="dtable"><caption class="shown">Probability annual CPI inflation is outside the 1 to 3 percent band</caption>' +
         '<thead><tr><th scope="col">Horizon</th><th scope="col">Quarter</th><th scope="col">Below 1%</th><th scope="col">Above 3%</th></tr></thead><tbody>' +
         d.inflation.items.map(function (r) {
           return '<tr><th scope="row">' + esc(n2[r.horizon] || r.horizon + " quarters") + "</th><td>" +
@@ -466,7 +466,7 @@
     var ft = $("fiscal-risk-table");
     if (ft && d.fiscal && d.fiscal.groups) {
       ft.innerHTML = d.fiscal.groups.map(function (grp) {
-        return '<div class="tablewrap"><table class="dtable"><caption class="sr-only">' + esc(grp.label) + "</caption>" +
+        return '<div class="tablewrap"><table class="dtable"><caption class="shown">' + esc(grp.label) + "</caption>" +
           '<thead><tr><th scope="col">Forecast year</th><th scope="col">' + esc(grp.label) + '</th><th scope="col">Median ' + esc(grp.unit || "") + "</th></tr></thead><tbody>" +
           grp.items.map(function (r) {
             return '<tr><th scope="row">' + r.year + "</th><td>" + r.prob.toFixed(1) + "%</td><td>" +
@@ -501,8 +501,10 @@
     var when = (data && data.updated || "").slice(0, 10);
     var year = when ? when.slice(0, 4) : String(new Date().getFullYear());
     var url = absUrl(indHref(ind.id));
-    var text = "Cameron, M., Ryan, M., & Dunseath, T. (" + year + "). " + ind.name +
-      ". NZ Vitals. Retrieved " + (when ? isoToText(when) : "") + ", from " + url;
+    // The reader's own date: "retrieved" means the day they looked, not the day the figures last changed.
+    var now = new Date(), read = now.getDate() + " " + MON[now.getMonth()] + " " + now.getFullYear();
+    var text = "Cameron, M., Ryan, M., & Dunseath, T. (" + year + "). " + ind.name + ". NZ Vitals." +
+      (ind.source ? " Data: " + ind.source + "." : "") + " Retrieved " + read + ", from " + url;
     return '<details class="datasec cite"><summary>Cite this page</summary>' +
       '<p class="citetext" id="citetext">' + esc(text) + "</p>" +
       '<div class="data-actions"><button type="button" class="btn" id="citecopy">Copy citation</button></div>' +
@@ -740,6 +742,12 @@
   }
   function fmtI(v, ind) { return fmt(v, (ind || {}).unit, dpOf(ind)); }
 
+  // A value rounded the way it is displayed, for comparing two readings as a reader sees them.
+  function asShown(v, ind) {
+    var u = (ind || {}).unit, dp = u === "%" ? dpOf(ind) : u === "index" ? (v >= 1000 ? 0 : 1) : u === "Gini" ? 3 : null;
+    return dp == null ? v : Number(Number(v).toFixed(dp));
+  }
+
   // "vs the previous quarter", said in the indicator's own frequency, for the one figure on a detail page that
   // compares with the reading before rather than with a year earlier.
   function prevLabel(ind) {
@@ -770,6 +778,14 @@
     return base;
   }
 
+  // A difference between two quarterly growth rates reads as if annual growth had fallen by that much, so for these the
+  // change is given as the rate a year earlier.
+  function wasText(ind, chg) {
+    var ref = yearAgoOf(ind);
+    if (!(CFG[ind.id] || {}).sayWas || !chg || !ref) return null;
+    return { text: (chg.dir === "up" ? "up from " : chg.dir === "down" ? "down from " : "same as ") + fmtI(ref.value, ind), dir: chg.dir };
+  }
+
   // Change vs previous point ("prev") or since last year end ("ytd").
   function delta(ind, mode) {
     var s = ind.series;
@@ -783,9 +799,12 @@
   function deltaVs(ind, ref, mode) {
     var last = latest(ind);
     if (!ref) return null;
-    var diff = last.value - ref.value, abs = Math.abs(diff);
-    var sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
     var dp = dpOf(ind) == null ? 2 : dpOf(ind);
+    // Percentages are compared as displayed. Working from the unrounded values printed "no change" beside
+    // "3.3%, down from 3.4%", and a reader who subtracts the two figures on the page should get this one.
+    var diff = ind.unit === "%" && mode !== "ytd" ? asShown(last.value, ind) - asShown(ref.value, ind) : last.value - ref.value;
+    var abs = Math.abs(diff);
+    var sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
     // Counts are reported as a plain difference. A percentage change on a flow that can be near zero or negative
     // (net migration passed through both) produces figures like "+206%", or a meaningless sign.
     var count = ind.unit === "people" || ind.unit === "units" || ind.unit === "000";
@@ -870,6 +889,10 @@
     if (s.length < 2) return "";
     var move = rateMove(ind);
     if (move) return ind.name + " is " + moveText(ind, move) + ".";
+    if (ind.unit === "ratio") return captionText(ind, s) + " Above 1 means more affordable than in 2012; below 1, less.";
+    return captionText(ind, s);
+  }
+  function captionText(ind, s) {
     var last = s[s.length - 1], prev = s[s.length - 2], diff = last.value - prev.value;
     var base = ind.name + " " + wasWere(ind.name) + " " + fmtI(last.value, ind) + " " + whenText(last);
     // Two readings that round to the same displayed figure are not "up from" one another, however the raw
@@ -920,6 +943,8 @@
       chg = { text: move.way + " from " + fmtI(move.from, ind), dir: move.change.dir };
       note = "";
     }
+    var was = wasText(ind, chg);
+    if (was) { chg = was; note = "a year ago"; }
     el.innerHTML =
       '<div class="tile-top"><span class="label" title="' + esc(c.tip) + '">' + esc(c.label) + "</span>" +
       (isNew(ind) ? '<span class="newdot" title="New reading since your last visit" role="img" aria-label="New reading since your last visit"></span>' : "") + "</div>" +
@@ -999,25 +1024,30 @@
     if (NO_BADGE[ind.id]) return null;
     var s = (ind.series || []).filter(function (p) { return !p.synthetic; });
     if (s.length < 8) return null;
-    var last = s[s.length - 1], best = null, dayMs = 864e5;
+    var last = s[s.length - 1], now = asShown(last.value, ind), best = null, dayMs = 864e5;
     ["Highest", "Lowest"].forEach(function (kind) {
-      var hit = null;
+      var hit = null, tie = null;
       for (var i = s.length - 2; i >= 0; i--) {
-        if (kind === "Highest" ? s[i].value > last.value : s[i].value < last.value) { hit = s[i]; break; }
+        var v = asShown(s[i].value, ind);
+        if (kind === "Highest" ? v > now : v < now) { hit = s[i]; break; }
+        if (v === now && !tie) tie = s[i];
       }
       var from = hit ? hit.date : s[0].date;
-      if (!best || from < best.from) best = { kind: kind, hit: hit, from: from };
+      if (!best || from < best.from) best = { kind: kind, hit: hit, from: from, tie: tie };
     });
     var minYears = MIN_LOOKBACK_YEARS[ind.frequency] || DEFAULT_LOOKBACK_YEARS;
     if (Date.parse(last.date) - Date.parse(best.from) < minYears * 365.25 * dayMs) return null;
-    var low = best.kind.toLowerCase();
+    // A record that has been matched since is only an equal record. Unemployment read "Highest since 2013 Q3" at a rate
+    // it had also reached in 2015 Q3.
+    var low = best.kind.toLowerCase(), eq = best.tie ? "equal " : "", also = "";
+    if (best.tie) also = ", a level also reached in " + monthYear(best.tie);
     if (best.hit) {
-      return { text: best.kind + " since " + monthYear(best.hit),
-               sentence: "This is the " + low + " reading since " + monthYear(best.hit) + "." };
+      return { text: (best.tie ? "Equal " + low : best.kind) + " since " + monthYear(best.hit),
+               sentence: "This is the " + eq + low + " reading since " + monthYear(best.hit) + also + "." };
     }
     var yrs = Math.floor((Date.parse(last.date) - Date.parse(s[0].date)) / (365.25 * dayMs));
-    return { text: best.kind + " in " + yrs + "+ years",
-             sentence: "This is the " + low + " reading in the " + yrs + "+ years of data held here (back to " + fmtDate(s[0]) + ")." };
+    return { text: (best.tie ? "Equal " + low : best.kind) + " in " + yrs + "+ years",
+             sentence: "This is the " + eq + low + " reading in the " + yrs + "+ years of data held here (back to " + fmtDate(s[0]) + ")" + also + "." };
   }
 
   // Recession bands are worked out from the real GDP series: two or more quarters in a row of falling output.
@@ -2076,7 +2106,7 @@
       var topic = GROUP_TOPIC[g.id];
       sec.innerHTML = '<h3 class="group-title">' + esc(g.title) +
         (topic ? ' <a class="topiclink" href="/' + esc(topic[0]) + '">Read about ' +
-          esc(g.title.toLowerCase()) + '<span class="sr-only"> \u2014 ' + esc(topic[1]) + '</span></a>' : "") +
+          esc(g.title.charAt(0).toLowerCase() + g.title.slice(1)) + '<span class="sr-only"> \u2014 ' + esc(topic[1]) + '</span></a>' : "") +
         '</h3><div class="grid"></div>';
       var gg = sec.querySelector(".grid");
       g.inds.forEach(function (ind) {
@@ -2120,16 +2150,21 @@
       $("jump").parentNode.insertBefore(box, $("jump"));
       var applyFind = function () {
         var q = $("find").value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), n = 0;
+        // A short word has to start a word, or "rent" also finds "current account".
+        var has = function (card, w) {
+          var t = " " + card.getAttribute("data-find").replace(/[^a-z0-9%\u0101-\u016b]+/g, " ");
+          return t.indexOf(w.length < 5 ? " " + w : w) >= 0;
+        };
         // The output gap section sits outside the Trends grid, so search has to reach into it too.
         var pot = $("potential"), potCards = pot ? pot.querySelectorAll(".card[data-find]") : [];
         [].forEach.call(potCards, function (card) {
-          card.hidden = !!q && !words.every(function (w) { return card.getAttribute("data-find").indexOf(w) >= 0; });
+          card.hidden = !!q && !words.every(function (w) { return has(card, w); });
           if (q && !card.hidden) n++;
         });
         if (pot && q) pot.hidden = ![].some.call(potCards, function (c) { return !c.hidden; });
         else if (pot) pot.hidden = !potCards.length;
         [].forEach.call(grid.querySelectorAll(".card[data-find]"), function (card) {
-          var hit = words.every(function (w) { return card.getAttribute("data-find").indexOf(w) >= 0; });
+          var hit = words.every(function (w) { return has(card, w); });
           card.hidden = !!q && !hit;
           if (q && hit) n++;
         });
@@ -2423,10 +2458,10 @@
   // ---- region page (region.html?r=Auckland) ---------------------------------------
 
   // A region's own pre-rendered page. Must match region_slug() in scripts/prerender.py.
-  function rurl(name) { return "/" + String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-economy"; }
+  function rurl(name) { return "/" + String(name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-economy"; }
   function pageRegionName() {
     var q = new URLSearchParams(location.search).get("r");
-    if (q) return q;
+    if (q) return q.replace("Manawatu-", "Manawat\u016b-");   // links shared before the macron was added
     var m = document.querySelector('meta[name="nzv-region"]');
     return m ? m.getAttribute("content") : null;
   }
@@ -2842,16 +2877,19 @@
           chg = move.change;
           note = "from " + fmtI(move.from, ind);
         }
+        var was = wasText(ind, chg);
+        if (was) { chg = was; note = "a year ago"; }
+        var unit = c.suffix || (/share of gdp/i.test(ind.name) ? "of GDP" : "");
         sources[ind.source] = ind.url;
-        rows += "<tr><td><a href=\"" + esc(indHref(ind.id)) + '">' + esc(c.label || ind.name) + "</a></td>" +
-          '<td class="num"><b>' + esc(fmtI(l.value, ind)) + "</b>" + (c.suffix ? " " + esc(c.suffix) : "") + "</td>" +
+        rows += '<tr><th scope="row"><a href="' + esc(indHref(ind.id)) + '">' + esc(c.label || ind.name) + "</a></th>" +
+          '<td class="num"><b>' + esc(fmtI(l.value, ind)) + "</b>" + (unit ? " " + esc(unit) : "") + "</td>" +
           "<td>" + esc(period) + '</td><td class="num">' + (chg ? chgHtml(chg) + " <small>" + esc(note) + "</small>" : "–") + "</td>" +
           "<td>" + (cx ? esc(cx.text) : "–") + "</td></tr>";
       });
       // The section's name sits in the first header cell as well as above the table. On paper a table can run
       // over a page break, and the repeated header is then the only thing at the top of the page: without this
       // the reader gets a column of figures with no idea which group they belong to.
-      if (rows) html += '<h2 class="group-title">' + esc(g.title) + '</h2><div class="tablewrap"><table class="dtable brief"><thead><tr>' +
+      if (rows) html += '<h2 class="group-title">' + esc(g.title) + '</h2><div class="tablewrap"><table class="dtable brief"><caption class="sr-only">' + esc(g.title) + ': latest readings</caption><thead><tr>' +
         '<th scope="col"><span class="th-screen">Indicator</span><span class="th-print">' + esc(g.title) + '</span></th><th scope="col" class="num">Latest</th>' +
         '<th scope="col">Period</th><th scope="col" class="num">Change</th><th scope="col">Context</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
     });
@@ -2952,6 +2990,22 @@
   // ---- start ----------------------------------------------------------------
 
   if ($("secgrid")) { startSection(); return; }
+  // A link such as /#trends is followed by the browser before the charts exist, and everything drawn above the section
+  // afterwards pushes it down the page. So go there again once the page is built, and for a moment after while late
+  // charts settle, unless the reader has started scrolling. On Back or a reload the browser restores the position itself.
+  function holdSection() {
+    var h = location.hash.slice(1);
+    if (!h) return;
+    var el = $(/^trends-/.test(h) ? "trends" : $("pane-" + h) ? "regions" : h), moved = false;
+    var nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    if (!el || (nav && nav.type !== "navigate")) return;
+    var stop = function () { moved = true; };
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (e) { window.addEventListener(e, stop, { once: true, passive: true }); });
+    [0, 150, 500, 1200, 2500].forEach(function (ms) {
+      setTimeout(function () { if (!moved) el.scrollIntoView({ behavior: "auto", block: "start" }); }, ms);
+    });
+  }
+
   if ($("updates")) { startUpdates(); return; }
   if ($("briefing")) { startBriefing(); return; }
   if ($("detail")) { startDetail(); return; }
@@ -3055,6 +3109,7 @@
       // One date standing for both claimed every series was as current as the most frequent one.
       $("asof").textContent = real ? isoToText(real) : (data.updated ? isoToText(data.updated) : "–");
       $("status").remove();
+      holdSection();
     })
     .catch(function (err) {
       $("status").textContent = "Could not load data (" + err.message + ").";

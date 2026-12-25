@@ -28,7 +28,7 @@
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="NZ Vitals" href="feed.xml">
-  <link rel="stylesheet" href="css/style.css?v=a7e9e1dd">
+  <link rel="stylesheet" href="css/style.css?v=544f15d4">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -91,7 +91,7 @@
       <details class="datasec"><summary>The figures behind these charts</summary><div id="inflation-risk-table"></div><div id="fiscal-risk-table"></div></details>
 
       <p><strong>How they are estimated.</strong> Both follow the &#8220;growth-at-risk&#8221; approach introduced by Adrian, Boyarchenko and Giannone (2019). The idea is that the key determinants of an outcome can have a different relationship with that outcome at different points in its distribution. Certain variables often matter more when outcomes turn out badly (or better) than on average. The models capture this using quantile regression (which estimates the relationship separately at the low, middle and high ends of an outcome, not just on average), then summarise the result as a single probability curve (a flexible &#8220;skew-t&#8221; shape, meaning one that can be lopsided, so it can give more weight to one side). To get enough history, the relationships are estimated across a panel of comparable advanced economies rather than New Zealand alone, and then applied to New Zealand&#8217;s latest data to assess current risks. Because the regressions are pooled across countries, they say less about the role government or Reserve Bank policy plays in achieving these outcomes, and more about what prevailing macroeconomic and financial conditions imply for the outcomes of interest.</p>
-      <p class="band-by">Adrian, T., Boyarchenko, N. &amp; Giannone, D. (2019), &#8220;Vulnerable Growth,&#8221; <em>American Economic Review</em>. Estimated by Michael Ryan, University of Waikato; <a href="https://github.com/mjryan242/NZvitals">the code is on GitHub</a>. The nightly job reads the probabilities from that repository, so these figures follow whenever the models are re-estimated.</p>
+      <p class="band-by">Adrian, T., Boyarchenko, N. &amp; Giannone, D. (2019), &#8220;Vulnerable Growth,&#8221; <em>American Economic Review</em>. Estimated by Michael Ryan, University of Waikato; <a href="https://github.com/mjryan242/NZvitals">the code is on GitHub</a> and the methods are set out in the <a href="https://github.com/mjryan242/NZvitals/blob/main/NZvitals_methodology.pdf">methodology paper</a>. The nightly job reads the probabilities from that repository, so these figures follow whenever the models are re-estimated.</p>
     </section>
     </div>
   </div>
@@ -196,7 +196,7 @@
     </div>
   </footer>
 
-  <script src="js/app.js?v=6ba0d079"></script>
+  <script src="js/app.js?v=1057dbf8"></script>
   <script src="js/menu.js?v=3a046518"></script>
 </body>
 </html>

@@ -48,6 +48,17 @@ RELEASES = {
 }
 
 
+def nz_today():
+    """Today's date in New Zealand. The job runs on a server set to UTC, where it is still yesterday for the whole of a New
+    Zealand morning, so the site used to say it was refreshed the day before."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Pacific/Auckland")).date()
+    except Exception:       # no time zone data on this machine
+        return date.today()
+
+
+
 def _text(value):
     """Undo iCalendar text escaping (\\, \\; \\n \\\\)."""
     return re.sub(r"\\(.)", lambda m: " " if m.group(1) in "nN" else m.group(1), value)
@@ -144,7 +155,7 @@ def update_releases(path=RELEASES_FILE, today=None, text=None):
     """Merge the Stats NZ calendar into data/releases.json and return a one-line summary.
 
     Raises, without touching the file, if the calendar cannot be fetched or holds no upcoming release we recognise."""
-    today = today or date.today().isoformat()
+    today = today or nz_today().isoformat()
     found = release_items(_download() if text is None else text)
     # The calendar runs months ahead and several of these releases are monthly or quarterly, so only one or two
     # recognised dates means the titles or the format changed.

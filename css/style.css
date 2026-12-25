@@ -425,6 +425,8 @@ a.tile:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
 .dtable { width: 100%; max-width: 720px; border-collapse: collapse; font-size: 0.9rem; }
 .dtable th, .dtable td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .dtable th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); font-weight: 400; }
+.dtable.brief tbody th { font-size: inherit; text-transform: none; letter-spacing: normal; color: inherit; }
+.dtable caption.shown { text-align: left; font-weight: 600; padding: 10px 8px 4px; }
 .dtable .num { text-align: right; }
 .pn { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 28px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
 .pn a { text-decoration: none; padding: 6px 0; }

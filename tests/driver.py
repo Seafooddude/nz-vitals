@@ -27,7 +27,7 @@ def fake(update_data, published, action):
         kind = "live"
         if action == "new_quarter":            # one new reading and two routine revisions
             for p in series[-3:-1]:
-                p["value"] = round(p["value"] + 0.001, 4)
+                p["value"] = round(p["value"] + 0.1, 4)
             series.append(next_point(series[-1]))
         elif action == "short":
             series = series[-5:]

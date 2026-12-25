@@ -430,7 +430,7 @@ INDICATORS = [
     # discrepancy too. The name says so. The slug and page filename stay as they are: this is a display name only.
     _ind("spend_nx", "Net exports and statistical discrepancy (share of GDP)", "%", "Quarterly", "Stats NZ National Accounts (expenditure on GDP)", STATS_GDP_URL, -20, 20),
     _ind("consents_q", "Building consents for new homes (quarterly)", "units", "Quarterly", "Stats NZ Building Consents", "https://www.stats.govt.nz/topics/building-consents", 500, 40000),
-    _ind("migration", "Net migration (annual)", "people", "Quarterly", "Stats NZ International Migration", "https://www.stats.govt.nz/topics/migration", -60000, 150000),
+    _ind("migration", "Net migration (annual)", "people", "Monthly", "Stats NZ International Migration", "https://www.stats.govt.nz/topics/migration", -60000, 150000),
     _ind("ocr", "Official Cash Rate", "%", "Per RBNZ review", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
     _ind("bond10", "10-year government bond yield", "%", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b2", -1, 30),
     _ind("twi", "NZ dollar (TWI)", "index", "Monthly", RBNZ, "https://www.rbnz.govt.nz/statistics/b1", 30, 130),
@@ -991,7 +991,7 @@ AUTHORS_MAX_AGE = {"nz_output_gap_web.csv": 200, "nz_potential_growth_web.csv": 
 
 
 def _authors_used(name, points):
-    old = not points or (date.today() - date.fromisoformat(points[-1]["date"])).days > AUTHORS_MAX_AGE[name]
+    old = not points or (release_calendar.nz_today() - date.fromisoformat(points[-1]["date"])).days > AUTHORS_MAX_AGE[name]
     used("repo_copy" if old else "live", f"data/raw/{name}")
 
 
@@ -1073,7 +1073,7 @@ def fetch_real_wages():
     parts = [_PUBLISHED[i] for i in ("wages", "cpi")]
     for part in parts:
         # An entry kept from an earlier run still carries the label of that run, so only today's stamp counts as fresh.
-        fresh = part.get("last_fetch_ok") == date.today().isoformat()
+        fresh = part.get("last_fetch_ok") == release_calendar.nz_today().isoformat()
         used(part.get("fetched_from", "repo_copy") if fresh else "repo_copy")
     return real_wage_series(*(p["series"] for p in parts))
 
@@ -1202,7 +1202,7 @@ ADE_URL = ("https://api.data.stats.govt.nz/rest/data/STATSNZ,INC_INC_001,1.0/"
 ADE_FALLBACK = RAW_DIR / "INC_INC_001.csv"
 REGION_NAMES = {
     "1": "Northland", "2": "Auckland", "3": "Waikato", "4": "Bay of Plenty",
-    "5": "Gisborne/Hawke's Bay", "6": "Taranaki", "7": "Manawatu-Whanganui",
+    "5": "Gisborne/Hawke's Bay", "6": "Taranaki", "7": "Manawatū-Whanganui",
     "8": "Wellington", "9": "Nelson/Tasman/Marlborough/West Coast",
     "10": "Canterbury", "11": "Otago", "12": "Southland",
     "98": "New Zealand",
@@ -1345,7 +1345,7 @@ POP_FALLBACK = RAW_DIR / "POPPR_SUB_014.csv"
 # The 16 regional councils, merged into the same 12 regions as the earnings data and the map.
 POP_GROUPS = {
     "Northland": ["01"], "Auckland": ["02"], "Waikato": ["03"], "Bay of Plenty": ["04"],
-    "Gisborne/Hawke's Bay": ["05", "06"], "Taranaki": ["07"], "Manawatu-Whanganui": ["08"],
+    "Gisborne/Hawke's Bay": ["05", "06"], "Taranaki": ["07"], "Manawatū-Whanganui": ["08"],
     "Wellington": ["09"], "Nelson/Tasman/Marlborough/West Coast": ["16", "17", "18", "12"],
     "Canterbury": ["13"], "Otago": ["14"], "Southland": ["15"],
 }
@@ -1700,7 +1700,9 @@ def record_revisions(old_by_id, out, today):
         shared = [p for p in after if p["date"] in before]
         if not shared:
             continue
-        moved = [p for p in shared if round(p["value"], 4) != round(before[p["date"]]["value"], 4)]
+        # A rate is shown to one decimal, so a change of a hundredth of a point is rounding, not news.
+        tiny = 0.015 if entry.get("unit") == "%" else 0.00005
+        moved = [p for p in shared if abs(p["value"] - before[p["date"]]["value"]) > tiny]
         if not moved:
             continue
         if len(moved) / len(shared) > REVISIONS_RESHAPE:
@@ -1872,7 +1874,7 @@ def _note_files(run, meta, prev, box, series):
         return
     last = series[-1]["date"]
     published = ((prev or {}).get("series") or [])[-1:]
-    age = (date.today() - date.fromisoformat(last)).days
+    age = (release_calendar.nz_today() - date.fromisoformat(last)).days
     if any(p["date"] > last for p in published) or age > FILE_MAX_AGE.get(meta["frequency"], 200):
         for kind, name in box:
             if kind == "repo_copy" and name:
@@ -1985,7 +1987,7 @@ def main():
     out = []
     run = Run([], [], [], {})
     errors = run.errors
-    run_day = date.today().isoformat()
+    run_day = release_calendar.nz_today().isoformat()
     # statsnz.py writes its repo copy as soon as a download parses, before anything here has judged it.
     statsnz_copy = statsnz.RAW_COPY.read_bytes() if statsnz.RAW_COPY.exists() else None
 
@@ -2029,7 +2031,7 @@ def main():
 
     # Only treat it as an update if the numbers actually changed. This stops
     # a pointless commit and redeploy every day when nothing new was published.
-    today = date.today().isoformat()
+    today = release_calendar.nz_today().isoformat()
     changed = (_without_stamp(out) != _without_stamp(old.get("indicators") or [])
                or _unstamped(regions) != _unstamped(old.get("regions"))
                or _unstamped(population) != _unstamped(old.get("population")))
@@ -2105,13 +2107,15 @@ def main():
 
     # Checked last, against the figures actually written, and after prerender so the pages are built either way.
     try:
-        missed = check_releases_landed(out, result["updated"])
+        missed = check_releases_landed(out, today)   # today, not the day the figures last changed
     except Exception as exc:
         print(f"WARNING: release check skipped ({exc.__class__.__name__}: {exc}).", file=sys.stderr)
         missed = []
     if missed:
         errors.append("Releases that should have landed and did not:\n  " + "\n  ".join(missed))
 
+    if statsnz._FAILED:
+        run.notes.append("Stats NZ downloads that failed, so the saved copy was used: " + ", ".join(sorted(statsnz._FAILED)) + ".")
     summarise(run)
     if errors:
         sys.exit(1)

@@ -43809,7 +43809,7 @@
         "average_weekly": 1510.0,
         "prev_median_hourly": 32.0,
         "prev_median_weekly": 1260.0,
-        "name": "Manawatu-Whanganui"
+        "name": "Manawat\u016b-Whanganui"
       },
       {
         "median_hourly": 40.31,
@@ -44837,7 +44837,7 @@
             1586.0
           ]
         },
-        "Manawatu-Whanganui": {
+        "Manawat\u016b-Whanganui": {
           "median_hourly": [
             11.61,
             12.14,
@@ -46039,7 +46039,7 @@
         }
       },
       {
-        "name": "Manawatu-Whanganui",
+        "name": "Manawat\u016b-Whanganui",
         "values": {
           "2023": 257800,
           "2028": 265600,

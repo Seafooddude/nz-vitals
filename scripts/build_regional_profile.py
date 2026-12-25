@@ -131,7 +131,7 @@ END_MONTH = {"jun": "June", "mar": "March", "aug": "August", "dec": "December", 
 
 GROUPS = {
     "Northland": ["Northland"], "Auckland": ["Auckland"], "Waikato": ["Waikato"], "Bay of Plenty": ["Bay of Plenty"],
-    "Gisborne/Hawke's Bay": ["Gisborne", "Hawke's Bay"], "Taranaki": ["Taranaki"], "Manawatu-Whanganui": ["Manawatu-Wanganui"],
+    "Gisborne/Hawke's Bay": ["Gisborne", "Hawke's Bay"], "Taranaki": ["Taranaki"], "Manawatū-Whanganui": ["Manawatu-Wanganui"],
     "Wellington": ["Wellington"],
     "Nelson/Tasman/Marlborough/West Coast": ["Nelson", "Tasman", "Marlborough", "West Coast"],
     "Canterbury": ["Canterbury"], "Otago": ["Otago"], "Southland": ["Southland"],

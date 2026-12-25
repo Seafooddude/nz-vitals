@@ -60,7 +60,7 @@
     "Consents lead construction by a year or more, so they are an early signal of housing supply and of the building industry's workload."
   ],
   "migration": [
-    "Net migration over the latest 12 months, reported at each quarter end: long-term arrivals minus long-term departures, from Stats NZ's estimated migration figures. A rolling year is used because the monthly figures are strongly seasonal, and it is the basis Stats NZ uses in its own headlines.",
+    "Net migration over the latest 12 months, updated every month: long-term arrivals minus long-term departures, from Stats NZ's estimated migration figures. A rolling year is used because the monthly figures are strongly seasonal, and it is the basis Stats NZ uses in its own headlines.",
     "Migration drives population growth, and through it demand for housing and infrastructure. Migration also affects the supply of workers. The most recent months are provisional: Stats NZ estimates whether an arrival or departure is long-term from travel patterns over the following year, so recent figures are revised, usually upwards."
   ],
   "gini": [

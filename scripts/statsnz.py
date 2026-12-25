@@ -17,6 +17,7 @@ Test or work offline by pointing an environment variable at a downloaded file:
   NZV_STATSNZ_GDP_FILE, NZV_STATSNZ_LABOUR_FILE, NZV_STATSNZ_RETAIL_FILE, NZV_STATSNZ_CPI_FILE,
   NZV_STATSNZ_BOP_FILE, NZV_STATSNZ_CPI_INDEX_FILE
 """
+import calendar
 import csv
 import html
 import io
@@ -255,7 +256,7 @@ def points(name):
 
 
 # ---- derived series ----
-def _pack(pts, nd=2):
+def _pack(pts, nd=3):
     return [{"date": d.isoformat(), "label": f"{d.year} Q{(d.month - 1) // 3 + 1}", "value": round(v, nd)} for d, v in pts]
 
 
@@ -271,7 +272,7 @@ def annual_level(name, nd=1):
     return [{"date": d.isoformat(), "label": str(d.year), "value": round(v, nd)} for d, v in points(name)]
 
 
-def change(name, lag, nd=2):
+def change(name, lag, nd=3):   # three, because rounding to two and then to the one shown gives 3.35 -> 3.4
     """% change over `lag` quarters (1 = quarter on quarter, 4 = on a year earlier).
 
     The food index is filled with zeros for the quarters before it was compiled regularly; those are not prices."""
@@ -341,7 +342,7 @@ def child_poverty_files(dest_dir):
 
 
 def migration_annual(nd=0):
-    """Net migration over the latest 12 months, reported at each quarter end.
+    """Net migration over the latest 12 months, for every month, as Stats NZ reports it.
 
     The release publishes estimated migration as detailed breakdowns rather than one headline series, so this
     totals the all-ages, both-sexes net figure. Each month appears once per release vintage, revised as more
@@ -370,10 +371,10 @@ def migration_annual(nd=0):
     out = []
     for i in range(11, len(months)):
         y, m = (int(x) for x in months[i].split("-"))
-        if m in (3, 6, 9, 12):
-            total = sum(best[months[j]][1] for j in range(i - 11, i + 1))
-            out.append((date(y, m, {3: 31, 6: 30, 9: 30, 12: 31}[m]), total))
-    return _pack(out, nd)
+        total = sum(best[months[j]][1] for j in range(i - 11, i + 1))
+        end = date(y, m, calendar.monthrange(y, m)[1])
+        out.append({"date": end.isoformat(), "label": end.strftime("%b %Y"), "value": round(total, nd)})
+    return out
 
 
 def official_annual_average_growth(nd=1):

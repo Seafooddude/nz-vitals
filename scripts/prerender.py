@@ -18,6 +18,8 @@ import html
 import hashlib
 import json
 import re
+import unicodedata
+from decimal import Decimal, ROUND_HALF_UP
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote
@@ -111,7 +113,8 @@ def fmt(v, unit, ind_id=None):
 
 def _fmt_size(v, unit, ind_id):
     if unit == "%":
-        return f"{v:.{DP.get(ind_id, 1)}f}%"
+        # Halves go up, as in JavaScript. Python's own formatting rounds 0.25 to 0.2, which the page then changed to 0.3.
+        return f"{Decimal(v).quantize(Decimal(1).scaleb(-DP.get(ind_id, 1)), ROUND_HALF_UP)}%"
     if unit == "NZ$bn":
         return f"NZ${v:,.2f}bn"
     if unit == "NZ$m":
@@ -226,6 +229,8 @@ def describe(ind, notes):
     if len(s) > 1:
         prev = s[-2]
         d = last["value"] - prev["value"]
+        if value == fmt(prev["value"], ind["unit"], ind["id"]):
+            d = 0       # "up from 2.1%" beside 2.1% helps nobody
         way = "up from" if d > 0 else "down from" if d < 0 else "unchanged from"
         text += f" That is {way} {fmt(prev['value'], ind['unit'], ind['id'])} {when(prev)}."
     return text
@@ -420,7 +425,10 @@ def table(ind, rows=12):
     """The most recent readings as a plain table, so the numbers themselves are in the HTML."""
     out = ['<table class="dtable"><caption>Recent readings</caption><thead><tr><th scope="col">Period</th>'
            f'<th scope="col">{E(ind["name"])}</th></tr></thead><tbody>']
-    for p in reversed(ind["series"][-rows:]):
+    s = ind["series"]
+    if ind["id"] == "ocr" and len(s) > 1 and s[-1]["value"] == s[-2]["value"]:
+        s = s[:-1]      # the last point is only the latest day held, not a decision
+    for p in reversed(s[-rows:]):
         out.append(f'<tr><td>{E(period(p))}</td><td>{E(fmt(p["value"], ind["unit"], ind["id"]))}</td></tr>')
     out.append("</tbody></table>")
     return "".join(out)
@@ -743,7 +751,7 @@ SECTIONS = [
             "completions a year or more away than about the stock of homes that exists today.",
             "Housing is also the most local market in the economy, and national figures hide most of what "
             "matters in it. Rents, new dwellings per head of population, and how affordability has shifted "
-            "since 2012 are all held by region on this site rather than nationally \u2014 the regions "
+            "since 2012 are all broken down by region on this site \u2014 the regions "
             "section is where to look for those.",
         ],
         "also": [("new-zealand-interest-rates", "the mortgage rates behind it"),
@@ -1057,7 +1065,8 @@ def ordinal(n):
 
 def region_slug(name):
     """A URL for a region. Some region names join two councils with a slash, so flatten those to hyphens."""
-    s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    plain = "".join(c for c in unicodedata.normalize("NFD", name) if not unicodedata.combining(c))   # Manawat\u016b -> manawatu
+    s = re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")
     return (s or "region") + "-economy"
 
 
