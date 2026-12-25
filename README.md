@@ -250,6 +250,9 @@ rather than twice. Dates were correct as at the August 2026 Stats NZ briefing; c
 - **Stats NZ dates are read automatically.** `scripts/release_calendar.py` reads the Stats NZ release calendar export each night and
   adds or moves the releases that feed an indicator here. If the download fails or looks wrong, the file is left as it was. To run it on
   a downloaded copy: `NZV_CALENDAR_FILE=calendar.ics python scripts/release_calendar.py`.
+- **On the day of an OCR decision, if the rate changes**, edit the second line of `data/raw/ocr_decision.csv` on github.com: the day it takes
+  effect (the day after the announcement) and the new rate, such as `2027-02-11,3.25`. Then run "Update data". The Reserve Bank's own file
+  does not have the new rate until about two working days later. Leave the line there afterwards; it is ignored once the figures catch up.
 - **Reserve Bank OCR dates are entered by hand**, because there is no feed for them.
 
 Past dates drop off the site automatically. The `ids` list says which indicator pages show a release as their next one.

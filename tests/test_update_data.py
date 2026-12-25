@@ -297,6 +297,44 @@ class Guard(InProcess):
         out = self.u._statsnz_migration()
         self.assertEqual((len(out), out[0]["date"], out[-1]["label"], out[-1]["value"]), (15, "2028-12-31", "Feb 2030", sum(range(114, 126))))
 
+    def ocr_after(self, line, last=(2027, 2, 9), today=date(2027, 2, 10)):
+        (self.root / "data/raw/ocr_decision.csv").write_text("in_effect_from,rate\n" + line + "\n")
+        run = self.u.Run([], [], [], {})
+        points = [(datetime(2026, 9, 3), 2.75), (datetime(2026, 12, 10), 3.0), (datetime(*last), 3.0)]
+        with mock.patch.object(self.u, "OCR_DECISION_FILE", self.root / "data/raw/ocr_decision.csv"), \
+                mock.patch.object(self.u, "rbnz_series", return_value=points), \
+                mock.patch.object(self.u, "_CURRENT", ("ocr", None, run)), \
+                mock.patch.object(self.u.release_calendar, "nz_today", return_value=today):
+            return [(p["date"], p["value"]) for p in self.u.fetch_ocr()][-1], run.errors
+
+    def test_a_typed_ocr_decision_shows_the_same_afternoon(self):
+        for line in ("2027-02-11,3.25", "11/02/2027,3.25%", "11 Feb 2027, 3.25"):
+            self.assertEqual(self.ocr_after(line), (("2027-02-11", 3.25), []), line)
+        self.assertEqual(self.ocr_after("2027-02-11,3.00")[0], ("2027-02-09", 3.0))      # held: nothing to add
+        self.assertEqual(self.ocr_after("2026-12-10,3.00")[0], ("2027-02-09", 3.0))      # the last one, left in place
+
+    def test_the_ocr_keeps_its_early_years_when_the_backup_is_down(self):
+        prev = {"series": [{"date": "1999-03-17", "value": 4.5}, {"date": "2016-11-11", "value": 1.75}, {"date": "2026-12-11", "value": 3.0}]}
+        points = [(datetime(2018, 1, 3), 1.75), (datetime(2026, 12, 10), 3.0)]
+        with mock.patch.object(self.u, "_CURRENT", ("ocr", prev, None)):
+            self.assertEqual([p[1] for p in self.u._published_start(points)], [4.5, 1.75, 1.75, 3.0])
+            self.assertEqual(self.u._published_start([(datetime(2018, 1, 3), 9.0)]), [(datetime(2018, 1, 3), 9.0)])
+
+    def test_a_mistyped_ocr_decision_is_reported_and_ignored(self):
+        for line in ("2027-02-11,32.5", "2027-02-11,3.3", "2028-02-11,3.25", "next week,3.25", "2027-02-11"):
+            last, errors = self.ocr_after(line)
+            self.assertEqual((last, len(errors)), (("2027-02-09", 3.0), 1), line)
+
+    def test_losing_the_latest_day_of_the_ocr_is_not_a_failure(self):
+        point = lambda d, v: {"date": d, "value": v}
+        old = [point("2026-09-03", 2.75), point("2026-12-10", 3.0), point("2026-12-11", 3.0)]
+        meta = next(m for m in self.u.INDICATORS if m["id"] == "ocr")
+        for new, errors, last in ((old[:2], 0, "2026-12-11"), (old[:1] * 1 + [point("2026-12-08", 2.75)], 1, "2026-12-11")):
+            run = self.u.Run([], [], [], {})
+            with mock.patch.dict(self.u.FETCHERS, {"ocr": lambda new=new: new}):
+                entry = self.u.fetch_indicator(meta, {"id": "ocr", "series": old}, "2026-12-26", run)
+            self.assertEqual((len(run.errors), entry["series"][-1]["date"]), (errors, last))
+
     def test_negative_figures_read_properly(self):
         fmt = self.u.prerender.fmt
         self.assertEqual([fmt(-4.5, "NZ$bn"), fmt(-1.55, "%"), fmt(-0.04, "%"), fmt(-12345, "people"), fmt(3.7, "%")],

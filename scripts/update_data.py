@@ -25,7 +25,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import namedtuple
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import openpyxl
@@ -613,6 +613,61 @@ def _rbnz_chain(url, env_var, series_id, ind_id, alt=None):
     raise ValueError(f"{ind_id}: no source available (Reserve Bank, backup and repo copy all failed)")
 
 
+OCR_DECISION_FILE = ROOT / "data" / "raw" / "ocr_decision.csv"
+OCR_DECISION_SOURCE = ("Reserve Bank of New Zealand announcement (earlier dates: Bank for International Settlements)",
+                       "https://www.rbnz.govt.nz/monetary-policy/monetary-policy-decisions")
+
+
+def announced_ocr(points):
+    """A decision typed into data/raw/ocr_decision.csv, as (datetime, rate), or None once the figures have caught up.
+
+    The Reserve Bank announces at 2pm, the rate applies from the next day, and its daily file runs a working day behind
+    that. The BIS copy can be later still. So for the first two or three days after a decision there is no file, to
+    download or to upload, with the new rate in it. This one line is how it gets on the site the same afternoon."""
+    if not OCR_DECISION_FILE.exists():
+        return None
+    lines = [x.strip() for x in OCR_DECISION_FILE.read_text(encoding="utf-8-sig").splitlines()]
+    rows = [x for x in lines if x and not x.lower().startswith("in_effect_from")]
+    if not rows:
+        return None
+    day, rate = (x.strip().strip('"') for x in rows[-1].split(",")[:2])
+    for style in ("%Y-%m-%d", "%d/%m/%Y", "%d %b %Y", "%d %B %Y"):   # Excel rewrites dates in New Zealand order
+        try:
+            when = datetime.strptime(day, style)
+            break
+        except ValueError:
+            when = None
+    if when is None:
+        raise ValueError(f"the date {day!r} is not one I can read; write it as 2027-02-11")
+    rate = float(rate.rstrip("% "))
+    last_day, last_rate = points[-1]
+    if when <= last_day:
+        return None
+    if when.date() > release_calendar.nz_today() + timedelta(days=7):
+        raise ValueError(f"{when.date()} is more than a week away")
+    if abs(rate - last_rate) > 1 or round(rate * 4, 6) % 1:
+        raise ValueError(f"{rate} does not look like the next rate after {last_rate}")
+    return None if rate == last_rate else (when, rate)
+
+
+def _published_start(points):
+    """Put the published years in front when the source starts later than they do.
+
+    The Reserve Bank's file starts in 2018 and the BIS supplies the years before. On a night when the BIS is down, those
+    years are already on the site and cannot have changed, so losing them is no reason to refuse today's rate."""
+    published = ((_CURRENT and _CURRENT[1]) or {}).get("series") or []
+    first_day, first_rate = points[0]
+    head = [(datetime.strptime(p["date"], "%Y-%m-%d"), p["value"]) for p in published if p["date"] < f"{first_day:%Y-%m-%d}"]
+    return head + points if head and head[-1][1] == first_rate else points
+
+
+def _same_decisions(a, b):
+    """Whether two versions of the OCR differ only in the latest day held, which is the last point when no rate moved on it."""
+    def moves(series):
+        return [(p["date"], p["value"]) for i, p in enumerate(series) if i == 0 or p["value"] != series[i - 1]["value"]]
+    return bool(a and b) and moves(a) == moves(b)
+
+
 def fetch_ocr(max_changes=1000):
     """OCR as a short series: each of the last few changes, plus the latest day.
 
@@ -621,6 +676,16 @@ def fetch_ocr(max_changes=1000):
     since <date of last change>" when the rate has held.
     """
     points = rbnz_series(B2_URL, "NZV_B2_FILE", OCR_SERIES_ID, "ocr", alt_ocr)
+    points = _published_start(points)
+    try:
+        decided = announced_ocr(points)
+    except Exception as exc:       # a slip in one typed line must not cost the rest of the series
+        decided = None
+        if _CURRENT:
+            _CURRENT[2].errors.append(f"ocr: data/raw/ocr_decision.csv was not used: {exc}")
+    if decided:
+        points = points + [decided]
+        SOURCE_NOTES["ocr"] = OCR_DECISION_SOURCE
     changes = [points[0]] + [cur for prev, cur in zip(points, points[1:]) if cur[1] != prev[1]]
     chosen = changes[-max_changes:]
     if chosen[-1][0] != points[-1][0]:
@@ -1894,6 +1959,12 @@ def fetch_indicator(meta, prev, run_day, run):
                 raise NotImplementedError(ind_id)
             series = trimmed(ind_id, fetcher())
             validate(meta, series)
+            if (ind_id == "ocr" and prev and series[-1]["date"] < prev["series"][-1]["date"]
+                    and _same_decisions(series, trimmed(ind_id, prev["series"]))):
+                # Nothing is wrong and nothing is lost: the source that ran a day or two further was down tonight.
+                run.notes.append("ocr: no newer figures tonight, so the published rate stands.")
+                _carry(entry, prev)
+                return entry
             _note_files(run, meta, prev, box, series)
             kind = _worst(box)
             why = refusal(ind_id, prev, series, kind, mixed=any(k != "repo_copy" for k, _ in box))
